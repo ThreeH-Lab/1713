@@ -2,6 +2,7 @@ using System;
 using Game.Core;
 using Game.Dialogue;
 using Game.Explore;
+using Game.Notebook;
 using Game.UI;
 using TMPro;
 using UnityEditor;
@@ -119,7 +120,8 @@ namespace Game.EditorTools
             nextText.text = "다음";
 
             // Whole-screen press area for dialogue. Sits under the buttons so they stay pressable.
-            var press = MakePanel("PressArea", canvas, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero, Clear, true);
+            // Stops below the status bar, so the notebook button works during dialogue too.
+            var press = MakePanel("PressArea", canvas, Vector2.zero, Vector2.one, Vector2.zero, new Vector2(0, -BarHeight), Clear, true);
             var pressButton = press.gameObject.AddComponent<Button>();
             pressButton.transition = Selectable.Transition.None;
             press.gameObject.SetActive(false);
@@ -139,6 +141,86 @@ namespace Game.EditorTools
             layout.childForceExpandHeight = true;
             var choiceTemplate = MakeChoiceTemplate(row);
             row.gameObject.SetActive(false);
+
+            // Notebook button on the status bar, with the evidence count.
+            var notebookButtonRect = MakePanel("NotebookButton", bar, new Vector2(1, 0.5f), new Vector2(1, 0.5f), Vector2.zero, Vector2.zero, Accent, true);
+            notebookButtonRect.pivot = new Vector2(1, 0.5f);
+            notebookButtonRect.sizeDelta = new Vector2(200, 56);
+            notebookButtonRect.anchoredPosition = new Vector2(-30, 0);
+            var notebookButton = notebookButtonRect.gameObject.AddComponent<Button>();
+            notebookButton.transition = Selectable.Transition.None;
+            var countLabel = MakeText("Label", notebookButtonRect, bold, 30, Paper, TextAlignmentOptions.Center);
+            Stretch(countLabel.rectTransform);
+
+            // Notice for new evidence: top of the scene area.
+            var toastLayer = MakeRect("Toast", canvas, new Vector2(0.5f, 1), new Vector2(0.5f, 1), Vector2.zero, Vector2.zero);
+            toastLayer.pivot = new Vector2(0.5f, 1);
+            toastLayer.anchoredPosition = new Vector2(0, -(BarHeight + 24));
+            var toastBox = MakePanel("Box", toastLayer, new Vector2(0.5f, 1), new Vector2(0.5f, 1), Vector2.zero, Vector2.zero, Edge);
+            toastBox.pivot = new Vector2(0.5f, 1);
+            var toastLayout = toastBox.gameObject.AddComponent<HorizontalLayoutGroup>();
+            toastLayout.padding = new RectOffset(36, 36, 14, 14);
+            toastLayout.childControlWidth = true;
+            toastLayout.childControlHeight = true;
+            toastLayout.childForceExpandWidth = false;
+            toastLayout.childForceExpandHeight = false;
+            var toastFitter = toastBox.gameObject.AddComponent<ContentSizeFitter>();
+            toastFitter.horizontalFit = ContentSizeFitter.FitMode.PreferredSize;
+            toastFitter.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
+            var toastLabel = MakeText("Label", toastBox, bold, 32, Paper, TextAlignmentOptions.Center);
+            toastLabel.textWrappingMode = TextWrappingModes.NoWrap;
+            toastBox.gameObject.SetActive(false);
+
+            // Notebook panel: over the scene area. The dim backdrop blocks presses on what is behind.
+            var notebookPanel = MakePanel("Notebook", canvas, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero, new Color(0, 0, 0, 0.55f), true);
+            var bookFrame = MakePanel("Frame", notebookPanel, Vector2.zero, Vector2.one, new Vector2(60, BoxHeight + 10), new Vector2(-60, -(BarHeight + 20)), Edge);
+            var bookPaper = MakePanel("Paper", bookFrame, Vector2.zero, Vector2.one, new Vector2(6, 6), new Vector2(-6, -6), Paper);
+            var bookTitle = MakeText("Title", bookPaper, bold, 40, Ink, TextAlignmentOptions.MidlineLeft);
+            bookTitle.rectTransform.anchorMin = new Vector2(0, 1);
+            bookTitle.rectTransform.anchorMax = new Vector2(1, 1);
+            bookTitle.rectTransform.pivot = new Vector2(0.5f, 1);
+            bookTitle.rectTransform.offsetMin = new Vector2(40, -84);
+            bookTitle.rectTransform.offsetMax = new Vector2(-40, -12);
+            bookTitle.text = UiText.Notebook;
+
+            var closeRect = MakePanel("CloseButton", bookPaper, new Vector2(1, 1), new Vector2(1, 1), Vector2.zero, Vector2.zero, Edge, true);
+            closeRect.pivot = new Vector2(1, 1);
+            closeRect.sizeDelta = new Vector2(150, 56);
+            closeRect.anchoredPosition = new Vector2(-30, -20);
+            var closeButton = closeRect.gameObject.AddComponent<Button>();
+            closeButton.transition = Selectable.Transition.None;
+            var closeLabel = MakeText("Label", closeRect, bold, 30, Paper, TextAlignmentOptions.Center);
+            Stretch(closeLabel.rectTransform);
+            closeLabel.text = UiText.NotebookClose;
+
+            var emptyNote = MakeText("EmptyNote", bookPaper, regular, 36, Ink, TextAlignmentOptions.Center);
+            Stretch(emptyNote.rectTransform, 40, 96, 40, 30);
+            emptyNote.text = UiText.NotebookEmpty;
+
+            // Scrolling list of cards, two across.
+            var scrollRect = MakeRect("Scroll", bookPaper, Vector2.zero, Vector2.one, new Vector2(30, 24), new Vector2(-30, -96));
+            scrollRect.gameObject.AddComponent<RectMask2D>();
+            var scrollCatcher = scrollRect.gameObject.AddComponent<Image>();
+            scrollCatcher.color = Clear;
+            scrollCatcher.raycastTarget = true;
+            var cardList = MakeRect("List", scrollRect, new Vector2(0, 1), new Vector2(1, 1), Vector2.zero, Vector2.zero);
+            cardList.pivot = new Vector2(0.5f, 1);
+            var grid = cardList.gameObject.AddComponent<GridLayoutGroup>();
+            grid.cellSize = new Vector2(850, 170);
+            grid.spacing = new Vector2(20, 16);
+            grid.constraint = GridLayoutGroup.Constraint.FixedColumnCount;
+            grid.constraintCount = 2;
+            grid.childAlignment = TextAnchor.UpperCenter;
+            var listFitter = cardList.gameObject.AddComponent<ContentSizeFitter>();
+            listFitter.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
+            var scroll = scrollRect.gameObject.AddComponent<ScrollRect>();
+            scroll.content = cardList;
+            scroll.viewport = scrollRect;
+            scroll.horizontal = false;
+            scroll.movementType = ScrollRect.MovementType.Clamped;
+            scroll.scrollSensitivity = 40;
+            var cardTemplate = MakeCardTemplate(cardList, catalog);
+            notebookPanel.gameObject.SetActive(false);
 
             // ---- logic ----
             var game = new GameObject("Game");
@@ -163,7 +245,22 @@ namespace Game.EditorTools
             Set(choices, "row", row);
             Set(choices, "template", choiceTemplate);
 
+            var notebook = game.AddComponent<NotebookView>();
+            Set(notebook, "panel", notebookPanel.gameObject);
+            Set(notebook, "list", cardList);
+            Set(notebook, "template", cardTemplate);
+            Set(notebook, "emptyNote", emptyNote.gameObject);
+            Set(notebook, "countLabel", countLabel);
+
+            var toast = game.AddComponent<Toast>();
+            Set(toast, "box", toastBox.gameObject);
+            Set(toast, "label", toastLabel);
+
             var root = game.AddComponent<GameRoot>();
+            Set(root, "notebook", notebook);
+            Set(root, "toast", toast);
+            UnityEventTools.AddPersistentListener(notebookButton.onClick, root.OpenNotebook);
+            UnityEventTools.AddPersistentListener(closeButton.onClick, root.CloseNotebook);
             Set(root, "catalog", catalog);
             Set(root, "dialogue", player);
             Set(root, "explore", explore);
@@ -214,6 +311,33 @@ namespace Game.EditorTools
             return hotspot;
         }
 
+        static EvidenceCard MakeCardTemplate(Transform parent, ContentCatalog catalog)
+        {
+            var rt = MakePanel("CardTemplate", parent, Vector2.zero, Vector2.zero, Vector2.zero, Vector2.zero, Hex("E4DCC6"));
+
+            var picture = MakeArtSlot("Picture", rt, catalog, 22);
+            var pictureRect = (RectTransform)picture.transform;
+            pictureRect.anchorMin = new Vector2(0, 0.5f);
+            pictureRect.anchorMax = new Vector2(0, 0.5f);
+            pictureRect.pivot = new Vector2(0, 0.5f);
+            pictureRect.sizeDelta = new Vector2(140, 140);
+            pictureRect.anchoredPosition = new Vector2(15, 0);
+
+            var nameText = MakeText("Name", rt, bold, 34, Ink, TextAlignmentOptions.TopLeft);
+            Stretch(nameText.rectTransform, 175, 14, 20, 110);
+            nameText.textWrappingMode = TextWrappingModes.NoWrap;
+            var descText = MakeText("Desc", rt, regular, 26, Ink, TextAlignmentOptions.TopLeft);
+            Stretch(descText.rectTransform, 175, 62, 20, 10);
+            descText.textWrappingMode = TextWrappingModes.Normal;
+
+            var card = rt.gameObject.AddComponent<EvidenceCard>();
+            Set(card, "picture", picture);
+            Set(card, "nameText", nameText);
+            Set(card, "descText", descText);
+            rt.gameObject.SetActive(false);
+            return card;
+        }
+
         static Button MakeChoiceTemplate(Transform parent)
         {
             var rt = MakePanel("ChoiceTemplate", parent, Vector2.zero, Vector2.zero, Vector2.zero, Vector2.zero, Edge, true);
@@ -260,6 +384,7 @@ namespace Game.EditorTools
                     for (int guard = 0; guard < 500 && root.Dialogue.IsPlaying; guard++) root.Dialogue.Advance();
                 else if (step.StartsWith("press:")) root.PressHotspot(step.Substring(6));
                 else if (step == "move") root.OpenMoveMenu();
+                else if (step == "notebook") root.OpenNotebook();
                 else if (step.StartsWith("go:")) root.MoveTo(step.Substring(3));
                 else if (step != "") throw new Exception("Unknown capture step: " + step);
             }

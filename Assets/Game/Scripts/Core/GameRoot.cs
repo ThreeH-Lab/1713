@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using Game.Dialogue;
 using Game.Explore;
+using Game.Notebook;
 using Game.UI;
 using TMPro;
 using UnityEngine;
@@ -27,6 +28,8 @@ namespace Game.Core
         [SerializeField] DialoguePlayer dialogue;
         [SerializeField] ExploreView explore;
         [SerializeField] ChoiceBar choices;
+        [SerializeField] NotebookView notebook;
+        [SerializeField] Toast toast;
         [SerializeField] TMP_Text chapterLabel;
         [SerializeField] TMP_Text locationLabel;
 
@@ -36,6 +39,8 @@ namespace Game.Core
         public DialoguePlayer Dialogue => dialogue;
         public ExploreView Explore => explore;
         public ChoiceBar Choices => choices;
+        public NotebookView Notebook => notebook;
+        public Toast Toast => toast;
         public string LocationLabel => locationLabel.text;
         public LocationDef CurrentLocation => Data.FindLocation(State.location);
 
@@ -51,6 +56,10 @@ namespace Game.Core
             locationLabel.text = "";
             explore.Hide();
             choices.Clear();
+            notebook.Close();
+            notebook.SetCount(0);
+            toast.Hide();
+            toast.ResetCount();
 
             string start = Data.chapter.startLocation;
             if (Data.chapter.intro != "") PlayDialogue(Data.chapter.intro, () => EnterLocation(start));
@@ -88,7 +97,7 @@ namespace Game.Core
                 switch (action.type)
                 {
                     case ActionDef.GiveEvidence:
-                        State.AddEvidence(action.id);
+                        GiveEvidence(action.id);
                         break;
                     case ActionDef.SetFlag:
                         State.SetFlag(action.id);
@@ -109,6 +118,21 @@ namespace Game.Core
             }
             finished?.Invoke();
         }
+
+        // ---- evidence and notebook ----
+
+        /// <summary>Adds evidence to the notebook. New evidence updates the count and shows a notice.</summary>
+        public void GiveEvidence(string id)
+        {
+            if (!State.AddEvidence(id)) return;
+            notebook.SetCount(State.evidence.Count);
+            var evidence = Data.FindEvidence(id);
+            toast.Show(string.Format(UiText.EvidenceAdded, evidence != null ? evidence.name : id));
+        }
+
+        public void OpenNotebook() => notebook.Open(Data, State);
+
+        public void CloseNotebook() => notebook.Close();
 
         // ---- explore and move ----
 
@@ -155,7 +179,7 @@ namespace Game.Core
 
         void PressHotspot(HotspotDef hotspot)
         {
-            if (Mode != GameMode.Explore) return;
+            if (Mode != GameMode.Explore || notebook.IsOpen) return;
             State.MarkSeen(State.location, hotspot.id);
             var reaction = ExploreRules.ReactionFor(hotspot, State);
             if (reaction == null)

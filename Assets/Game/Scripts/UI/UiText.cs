@@ -8,6 +8,14 @@ namespace Game.UI
         public const string ExplorePrompt = "조사할 곳을 누른다. 다른 곳으로 가려면 이동을 누른다.";
         public const string MovePrompt = "어디로 갈까?";
         public const string Move = "이동";
+
+        public const string Notebook = "수첩";
+        /// <summary>{0} is the number of pieces of evidence.</summary>
+        public const string NotebookButton = "수첩 {0}";
+        public const string NotebookClose = "닫기";
+        public const string NotebookEmpty = "아직 적은 것이 없다.";
+        /// <summary>{0} is the evidence name.</summary>
+        public const string EvidenceAdded = "수첩에 적었다: {0}";
     }
 
     public static class UiUtil
