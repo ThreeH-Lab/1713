@@ -40,6 +40,18 @@ namespace Game.Dialogue
             if (!IsTyping) CompleteTyping();
         }
 
+        /// <summary>Shows a plain guide sentence at once: no name tag, no "next" marker.</summary>
+        public void ShowPrompt(string text)
+        {
+            box.SetActive(true);
+            nameTag.SetActive(false);
+            nameText.text = "";
+            bodyText.text = text;
+            bodyText.maxVisibleCharacters = 99999;
+            IsTyping = false;
+            nextMarker.SetActive(false);
+        }
+
         /// <summary>Shows the whole line at once.</summary>
         public void CompleteTyping()
         {

@@ -14,6 +14,8 @@ namespace Game.Dialogue
         [SerializeField] DialogueView view;
         [SerializeField] ArtSlot background;
         [SerializeField] ArtSlot portrait;
+        /// <summary>Whole-screen press area. On only while a dialogue plays, so it never covers hotspots.</summary>
+        [SerializeField] GameObject pressArea;
 
         DialogueDef current;
         Action onFinished;
@@ -30,6 +32,7 @@ namespace Game.Dialogue
             onFinished = finished;
             LineIndex = 0;
             IsPlaying = true;
+            pressArea.SetActive(true);
             if (current == null || current.lines.Count == 0) Finish();
             else ShowLine();
         }
@@ -63,6 +66,7 @@ namespace Game.Dialogue
         void Finish()
         {
             IsPlaying = false;
+            pressArea.SetActive(false);
             view.Hide();
             portrait.Hide();
             var callback = onFinished;

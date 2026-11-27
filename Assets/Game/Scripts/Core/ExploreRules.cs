@@ -1,0 +1,52 @@
+using System.Collections.Generic;
+
+namespace Game.Core
+{
+    public sealed class MoveOption
+    {
+        public LocationDef Location;
+        public bool Unlocked;
+        /// <summary>Text for the list. A locked place shows its reason: "17층 복도 (단서 부족)".</summary>
+        public string Label;
+    }
+
+    /// <summary>Rules of the explore screen that depend only on data and state.</summary>
+    public static class ExploreRules
+    {
+        /// <summary>First reaction whose condition holds, checked from the top.</summary>
+        public static ReactionDef ReactionFor(HotspotDef hotspot, GameState state)
+        {
+            foreach (var reaction in hotspot.reactions)
+                if (Condition.Evaluate(reaction.condition, state)) return reaction;
+            return null;
+        }
+
+        /// <summary>Every location in data order. Locked ones are listed but cannot be chosen.</summary>
+        public static List<MoveOption> MoveOptions(ChapterData data, GameState state)
+        {
+            var options = new List<MoveOption>();
+            foreach (var location in data.locations)
+            {
+                bool unlocked = Condition.Evaluate(location.unlock, state);
+                options.Add(new MoveOption
+                {
+                    Location = location,
+                    Unlocked = unlocked,
+                    Label = unlocked || location.lockedLabel == ""
+                        ? location.name
+                        : $"{location.name} ({location.lockedLabel})",
+                });
+            }
+            return options;
+        }
+
+        /// <summary>First trigger that has not fired yet and whose condition holds, or null.</summary>
+        public static TriggerDef PendingTrigger(ChapterData data, GameState state)
+        {
+            foreach (var trigger in data.chapter.triggers)
+                if (!state.HasFlag(GameState.FiredFlag(trigger.id)) && Condition.Evaluate(trigger.condition, state))
+                    return trigger;
+            return null;
+        }
+    }
+}

@@ -1,28 +1,43 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using Game.Dialogue;
+using Game.Explore;
+using Game.UI;
 using TMPro;
 using UnityEngine;
 
 namespace Game.Core
 {
+    public enum GameMode
+    {
+        Dialogue,
+        Explore,
+        Move,
+    }
+
     /// <summary>
-    /// Starts the game: loads the chapter, holds the game state, plays dialogues and runs
-    /// the actions listed in a dialogue's "then".
+    /// Runs the game: loads the chapter, holds the game state and moves between the screens
+    /// (dialogue, explore, move list). Runs the actions listed in a dialogue's "then".
     /// </summary>
     public sealed class GameRoot : MonoBehaviour
     {
         [SerializeField] ContentCatalog catalog;
         [SerializeField] string chapterId = "ch1";
         [SerializeField] DialoguePlayer dialogue;
+        [SerializeField] ExploreView explore;
+        [SerializeField] ChoiceBar choices;
         [SerializeField] TMP_Text chapterLabel;
+        [SerializeField] TMP_Text locationLabel;
 
         public ChapterData Data { get; private set; }
         public GameState State { get; private set; }
+        public GameMode Mode { get; private set; }
         public DialoguePlayer Dialogue => dialogue;
-
-        /// <summary>True once the intro dialogue and its actions have finished.</summary>
-        public bool IntroFinished { get; private set; }
+        public ExploreView Explore => explore;
+        public ChoiceBar Choices => choices;
+        public string LocationLabel => locationLabel.text;
+        public LocationDef CurrentLocation => Data.FindLocation(State.location);
 
         void Start() => Begin();
 
@@ -33,9 +48,16 @@ namespace Game.Core
 
             State = new GameState { chapter = Data.chapter.id, location = Data.chapter.startLocation };
             chapterLabel.text = $"{Data.chapter.number}장 {Data.chapter.title}";
-            IntroFinished = false;
-            PlayDialogue(Data.chapter.intro, () => IntroFinished = true);
+            locationLabel.text = "";
+            explore.Hide();
+            choices.Clear();
+
+            string start = Data.chapter.startLocation;
+            if (Data.chapter.intro != "") PlayDialogue(Data.chapter.intro, () => EnterLocation(start));
+            else EnterLocation(start);
         }
+
+        // ---- dialogue ----
 
         public void PlayDialogue(string id, Action finished = null)
         {
@@ -52,6 +74,9 @@ namespace Game.Core
         /// <summary>Plays the lines, then runs the dialogue's actions, then calls finished.</summary>
         public void Play(DialogueDef def, Action finished = null)
         {
+            Mode = GameMode.Dialogue;
+            explore.Hide();
+            choices.Clear();
             dialogue.Play(def, () => RunActions(def.then, 0, finished));
         }
 
@@ -72,13 +97,93 @@ namespace Game.Core
                         int next = i + 1;
                         PlayDialogue(action.id, () => RunActions(actions, next, finished));
                         return;
+                    case ActionDef.GoTo:
+                        // Moving takes over: whatever would have followed this dialogue is dropped.
+                        EnterLocation(action.id);
+                        return;
                     default:
-                        // startPuzzle, startConfront, goTo, endChapter arrive in later milestones.
+                        // startPuzzle, startConfront, endChapter arrive in later milestones.
                         Debug.Log($"[Game] 아직 만들지 않은 동작: {action.type} {action.id}");
                         break;
                 }
             }
             finished?.Invoke();
+        }
+
+        // ---- explore and move ----
+
+        public void EnterLocation(string id)
+        {
+            var location = Data.FindLocation(id);
+            if (location == null)
+            {
+                Debug.LogError($"[데이터] 없는 장소 id \"{id}\".");
+                return;
+            }
+            State.location = id;
+            locationLabel.text = location.name;
+
+            bool firstVisit = State.SetFlag(GameState.EnteredFlag(id));
+            if (firstVisit && location.enterOnce != "") PlayDialogue(location.enterOnce, ShowExplore);
+            else ShowExplore();
+        }
+
+        /// <summary>Shows the current location's hotspots. Plays a pending chapter trigger first.</summary>
+        public void ShowExplore()
+        {
+            var trigger = ExploreRules.PendingTrigger(Data, State);
+            if (trigger != null)
+            {
+                State.SetFlag(GameState.FiredFlag(trigger.id));
+                PlayDialogue(trigger.dialogue, ShowExplore);
+                return;
+            }
+
+            Mode = GameMode.Explore;
+            var location = CurrentLocation;
+            dialogue.Background.Show(location.background);
+            explore.Show(location, State, PressHotspot);
+            dialogue.View.ShowPrompt(UiText.ExplorePrompt);
+            choices.Show(new[] { new Choice(UiText.Move, OpenMoveMenu) });
+        }
+
+        public void PressHotspot(string hotspotId)
+        {
+            var hotspot = CurrentLocation.hotspots.Find(h => h.id == hotspotId);
+            if (hotspot != null) PressHotspot(hotspot);
+        }
+
+        void PressHotspot(HotspotDef hotspot)
+        {
+            if (Mode != GameMode.Explore) return;
+            State.MarkSeen(State.location, hotspot.id);
+            var reaction = ExploreRules.ReactionFor(hotspot, State);
+            if (reaction == null)
+            {
+                ShowExplore();
+                return;
+            }
+            PlayDialogue(reaction.dialogue, ShowExplore);
+        }
+
+        public void OpenMoveMenu()
+        {
+            if (Mode != GameMode.Explore) return;
+            Mode = GameMode.Move;
+            explore.Hide();
+            dialogue.View.ShowPrompt(UiText.MovePrompt);
+            choices.Show(ExploreRules.MoveOptions(Data, State)
+                .Select(o => new Choice(o.Label, () => MoveTo(o.Location.id), o.Unlocked)));
+        }
+
+        /// <summary>Goes to a place from the move list. A locked place is refused.</summary>
+        public bool MoveTo(string locationId)
+        {
+            if (Mode != GameMode.Move) return false;
+            var option = ExploreRules.MoveOptions(Data, State).Find(o => o.Location.id == locationId);
+            if (option == null || !option.Unlocked) return false;
+            EnterLocation(locationId);
+            return true;
         }
     }
 }

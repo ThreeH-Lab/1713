@@ -2,60 +2,11 @@ using System.Collections.Generic;
 using Game.Core;
 using NUnit.Framework;
 using UnityEditor;
-using UnityEditor.SceneManagement;
-using UnityEngine.SceneManagement;
 
 namespace Game.Tests
 {
-    /// <summary>
-    /// Drives the real game scene without entering play mode: starts the chapter and presses
-    /// through dialogues, checking what the screen shows on every line.
-    /// </summary>
-    public class DialogueSceneTests
+    public class DialogueSceneTests : SceneTestBase
     {
-        const string ScenePath = "Assets/Game/Scenes/Game.unity";
-
-        Scene scene;
-        GameRoot root;
-
-        [SetUp]
-        public void OpenScene()
-        {
-            // Additive, and closed without saving, so the scene the user has open is untouched.
-            scene = EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Additive);
-            foreach (var go in scene.GetRootGameObjects())
-            {
-                root = go.GetComponentInChildren<GameRoot>(true);
-                if (root != null) break;
-            }
-            Assert.That(root, Is.Not.Null, "Game 장면에 GameRoot가 없다.");
-            root.Begin();
-        }
-
-        [TearDown]
-        public void CloseScene()
-        {
-            if (scene.IsValid()) EditorSceneManager.CloseScene(scene, true);
-        }
-
-        /// <summary>One press finishes the line that is appearing, the next press moves on.</summary>
-        void PressThroughLine()
-        {
-            var player = root.Dialogue;
-            if (player.View.IsTyping)
-            {
-                player.Advance();
-                Assert.That(player.View.IsTyping, Is.False, "글자가 나오는 중에 누르면 그 줄을 다 보여줘야 한다.");
-            }
-            player.Advance();
-        }
-
-        void PressToEnd()
-        {
-            for (int guard = 0; guard < 200 && root.Dialogue.IsPlaying; guard++) PressThroughLine();
-            Assert.That(root.Dialogue.IsPlaying, Is.False);
-        }
-
         [Test]
         public void IntroPlaysFiveLinesWithBackgroundAndPortraitChanges()
         {
@@ -70,6 +21,7 @@ namespace Game.Tests
             for (int i = 0; i < 5; i++)
             {
                 Assert.That(player.IsPlaying, Is.True, $"{i + 1}번째 줄에서 대화가 끝나 버렸다.");
+                Assert.That(root.Mode, Is.EqualTo(GameMode.Dialogue));
                 Assert.That(player.LineIndex, Is.EqualTo(i));
                 Assert.That(player.View.IsVisible, Is.True);
                 Assert.That(player.Background.CurrentName, Is.EqualTo(backgrounds[i]), $"{i + 1}번째 줄 배경");
@@ -82,15 +34,14 @@ namespace Game.Tests
             }
 
             Assert.That(player.IsPlaying, Is.False);
-            Assert.That(player.View.IsVisible, Is.False, "대화가 끝나면 대화 상자를 닫는다.");
-            Assert.That(root.IntroFinished, Is.True);
+            Assert.That(player.Portrait.CurrentName, Is.Null, "대화가 끝나면 인물 그림을 치운다.");
+            Assert.That(root.Mode, Is.EqualTo(GameMode.Explore), "도입 대화가 끝나면 조사 화면으로 간다.");
         }
 
         [Test]
         public void MissingArtShowsStandInBoxWithFileName()
         {
-            var background = root.Dialogue.Background;
-            Assert.That(background.CurrentName, Is.EqualTo("bg_street"));
+            Assert.That(root.Dialogue.Background.CurrentName, Is.EqualTo("bg_street"));
             // No bg_street file exists yet, so the stand-in is used.
             Assert.That(root.Dialogue.Background.IsStandIn, Is.True);
         }
@@ -126,7 +77,7 @@ namespace Game.Tests
 
             // The chained dialogue is now on screen; actions after it wait until it ends.
             Assert.That(root.Dialogue.IsPlaying, Is.True);
-            Assert.That(root.Dialogue.View.Body, Is.EqualTo(root.Data.FindDialogue("desk_drawer").lines[0].text));
+            Assert.That(root.Dialogue.View.Body, Is.EqualTo(FirstLineOf("desk_drawer")));
             Assert.That(root.State.HasFlag("before"), Is.True);
             Assert.That(root.State.HasFlag("after"), Is.False);
             Assert.That(finished, Is.False);

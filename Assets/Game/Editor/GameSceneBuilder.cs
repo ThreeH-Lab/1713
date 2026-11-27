@@ -1,6 +1,7 @@
 using System;
 using Game.Core;
 using Game.Dialogue;
+using Game.Explore;
 using Game.UI;
 using TMPro;
 using UnityEditor;
@@ -15,6 +16,7 @@ namespace Game.EditorTools
     /// <summary>
     /// Builds Assets/Game/Scenes/Game.unity from scratch: status bar, scene area, dialogue box.
     /// Layout follows docs/game-spec.md section 5 (1920x1080, bar 80 high, box 280 high).
+    /// Change the layout here, not in the scene: the scene is overwritten on every build.
     /// </summary>
     public static class GameSceneBuilder
     {
@@ -30,6 +32,7 @@ namespace Game.EditorTools
         static readonly Color BarColor = Hex("1B2233");
         static readonly Color Accent = Hex("B4472E");
         static readonly Color SceneBack = Hex("11141C");
+        static readonly Color Clear = new Color(0, 0, 0, 0);
 
         static TMP_FontAsset regular, bold;
 
@@ -42,7 +45,7 @@ namespace Game.EditorTools
             // Loaded after the new scene exists: creating a scene unloads assets nothing refers to yet.
             var catalog = AssetDatabase.LoadAssetAtPath<ContentCatalog>(ContentCatalogBuilder.CatalogPath);
             if (catalog == null) throw new Exception("ContentCatalog.asset missing.");
-            regular =AssetDatabase.LoadAssetAtPath<TMP_FontAsset>("Assets/Game/Fonts/Pretendard-Regular SDF.asset");
+            regular = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>("Assets/Game/Fonts/Pretendard-Regular SDF.asset");
             bold = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>("Assets/Game/Fonts/Pretendard-Bold SDF.asset");
             if (regular == null || bold == null) throw new Exception("Font assets missing. Run Build Fonts And Title Scene first.");
 
@@ -65,25 +68,33 @@ namespace Game.EditorTools
 
             new GameObject("EventSystem", typeof(EventSystem), typeof(StandaloneInputModule));
 
-            // Scene area: between the status bar and the dialogue box.
+            // ---- scene area: between the status bar and the dialogue box ----
             var stage = MakeRect("Stage", canvas, Vector2.zero, Vector2.one, new Vector2(0, BoxHeight), new Vector2(0, -BarHeight));
             var background = MakeArtSlot("Background", stage, catalog, 44);
             Stretch((RectTransform)background.transform);
+
+            var hotspotLayer = MakeRect("Hotspots", stage, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
+            var hotspotTemplate = MakeHotspotTemplate(hotspotLayer);
+
             var portrait = MakeArtSlot("Portrait", stage, catalog, 32);
             var portraitRect = (RectTransform)portrait.transform;
             portraitRect.anchorMin = portraitRect.anchorMax = new Vector2(0.5f, 0f);
             portraitRect.pivot = new Vector2(0.5f, 0f);
             portraitRect.sizeDelta = new Vector2(520, 640);
             portraitRect.anchoredPosition = Vector2.zero;
+
             background.gameObject.SetActive(false);
             portrait.gameObject.SetActive(false);
+            hotspotLayer.gameObject.SetActive(false);
 
-            // Status bar.
+            // ---- status bar: chapter name, current location ----
             var bar = MakePanel("StatusBar", canvas, new Vector2(0, 1), Vector2.one, new Vector2(0, -BarHeight), Vector2.zero, BarColor);
             var chapterLabel = MakeText("ChapterLabel", bar, bold, 34, Paper, TextAlignmentOptions.MidlineLeft);
             Stretch(chapterLabel.rectTransform, 40, 0, 40, 0);
+            var locationLabel = MakeText("LocationLabel", bar, regular, 34, Paper, TextAlignmentOptions.Center);
+            Stretch(locationLabel.rectTransform, 40, 0, 40, 0);
 
-            // Dialogue box: dark edge, paper inside, name tag sitting on the top-left edge.
+            // ---- dialogue box: dark edge, paper inside, name tag on the top-left edge ----
             var box = MakePanel("DialogueBox", canvas, Vector2.zero, new Vector2(1, 0), Vector2.zero, new Vector2(0, BoxHeight), SceneBack);
             var frame = MakePanel("Frame", box, Vector2.zero, Vector2.one, new Vector2(24, 20), new Vector2(-24, -16), Edge);
             var paper = MakePanel("Paper", frame, Vector2.zero, Vector2.one, new Vector2(6, 6), new Vector2(-6, -6), Paper);
@@ -107,12 +118,29 @@ namespace Game.EditorTools
             Stretch(nextText.rectTransform);
             nextText.text = "다음";
 
-            // Whole-screen press area. One press, mouse or touch, moves the dialogue on.
-            var press = MakePanel("PressArea", canvas, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero, new Color(0, 0, 0, 0));
-            var button = press.gameObject.AddComponent<Button>();
-            button.transition = Selectable.Transition.None;
+            // Whole-screen press area for dialogue. Sits under the buttons so they stay pressable.
+            var press = MakePanel("PressArea", canvas, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero, Clear, true);
+            var pressButton = press.gameObject.AddComponent<Button>();
+            pressButton.transition = Selectable.Transition.None;
+            press.gameObject.SetActive(false);
 
-            // Logic.
+            // Button row at the bottom right of the dialogue box. Its own layer, above the press area.
+            var choiceLayer = MakeRect("Choices", canvas, Vector2.zero, new Vector2(1, 0), new Vector2(0, 0), new Vector2(0, BoxHeight));
+            var row = MakeRect("Row", choiceLayer, Vector2.zero, new Vector2(1, 0), Vector2.zero, Vector2.zero);
+            row.pivot = new Vector2(1, 0);
+            row.offsetMin = new Vector2(80, 42);
+            row.offsetMax = new Vector2(-50, 42 + 64);
+            var layout = row.gameObject.AddComponent<HorizontalLayoutGroup>();
+            layout.childAlignment = TextAnchor.LowerRight;
+            layout.spacing = 16;
+            layout.childControlWidth = true;
+            layout.childControlHeight = true;
+            layout.childForceExpandWidth = false;
+            layout.childForceExpandHeight = true;
+            var choiceTemplate = MakeChoiceTemplate(row);
+            row.gameObject.SetActive(false);
+
+            // ---- logic ----
             var game = new GameObject("Game");
             var view = game.AddComponent<DialogueView>();
             Set(view, "box", box.gameObject);
@@ -125,13 +153,25 @@ namespace Game.EditorTools
             Set(player, "view", view);
             Set(player, "background", background);
             Set(player, "portrait", portrait);
+            Set(player, "pressArea", press.gameObject);
+
+            var explore = game.AddComponent<ExploreView>();
+            Set(explore, "layer", hotspotLayer);
+            Set(explore, "template", hotspotTemplate);
+
+            var choices = game.AddComponent<ChoiceBar>();
+            Set(choices, "row", row);
+            Set(choices, "template", choiceTemplate);
 
             var root = game.AddComponent<GameRoot>();
             Set(root, "catalog", catalog);
             Set(root, "dialogue", player);
+            Set(root, "explore", explore);
+            Set(root, "choices", choices);
             Set(root, "chapterLabel", chapterLabel);
+            Set(root, "locationLabel", locationLabel);
 
-            UnityEventTools.AddPersistentListener(button.onClick, player.Advance);
+            UnityEventTools.AddPersistentListener(pressButton.onClick, player.Advance);
             box.gameObject.SetActive(false);
 
             EditorSceneManager.SaveScene(scene, ScenePath);
@@ -144,11 +184,60 @@ namespace Game.EditorTools
             Debug.Log("[Setup] Game scene built.");
         }
 
+        static HotspotButton MakeHotspotTemplate(Transform parent)
+        {
+            var rt = MakePanel("HotspotTemplate", parent, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero, new Color(1, 1, 1, 0.16f), true);
+            var button = rt.gameObject.AddComponent<Button>();
+            button.transition = Selectable.Transition.None;
+
+            var tag = MakePanel("Tag", rt, new Vector2(0, 1), new Vector2(0, 1), Vector2.zero, Vector2.zero, Edge);
+            tag.pivot = new Vector2(0, 1);
+            tag.anchoredPosition = Vector2.zero;
+            var tagLayout = tag.gameObject.AddComponent<HorizontalLayoutGroup>();
+            tagLayout.padding = new RectOffset(18, 18, 8, 8);
+            tagLayout.childControlWidth = true;
+            tagLayout.childControlHeight = true;
+            tagLayout.childForceExpandWidth = false;
+            tagLayout.childForceExpandHeight = false;
+            var fitter = tag.gameObject.AddComponent<ContentSizeFitter>();
+            fitter.horizontalFit = ContentSizeFitter.FitMode.PreferredSize;
+            fitter.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
+            var label = MakeText("Label", tag, bold, 30, Paper, TextAlignmentOptions.Center);
+            label.textWrappingMode = TextWrappingModes.NoWrap;
+
+            var hotspot = rt.gameObject.AddComponent<HotspotButton>();
+            Set(hotspot, "button", button);
+            Set(hotspot, "fill", rt.GetComponent<Image>());
+            Set(hotspot, "tagImage", tag.GetComponent<Image>());
+            Set(hotspot, "label", label);
+            rt.gameObject.SetActive(false);
+            return hotspot;
+        }
+
+        static Button MakeChoiceTemplate(Transform parent)
+        {
+            var rt = MakePanel("ChoiceTemplate", parent, Vector2.zero, Vector2.zero, Vector2.zero, Vector2.zero, Edge, true);
+            var button = rt.gameObject.AddComponent<Button>();
+            button.transition = Selectable.Transition.None;
+            var layout = rt.gameObject.AddComponent<HorizontalLayoutGroup>();
+            layout.padding = new RectOffset(36, 36, 0, 0);
+            layout.childAlignment = TextAnchor.MiddleCenter;
+            layout.childControlWidth = true;
+            layout.childControlHeight = true;
+            layout.childForceExpandWidth = false;
+            layout.childForceExpandHeight = true;
+            var label = MakeText("Label", rt, bold, 32, Paper, TextAlignmentOptions.Center);
+            label.textWrappingMode = TextWrappingModes.NoWrap;
+            rt.gameObject.SetActive(false);
+            return button;
+        }
+
         /// <summary>
-        /// Verification only. Opens the game scene, starts the intro, moves SETUP_ADVANCE lines on
-        /// and writes the screen to SETUP_SCREENSHOT. Nothing is saved.
+        /// Verification only. Opens the game scene, plays the steps in SETUP_SCRIPT and writes the
+        /// screen to SETUP_SCREENSHOT. Nothing is saved. Steps, separated by ';':
+        /// line (one line on), end (to the end of the dialogue), press:hotspotId, move, go:locationId.
         /// </summary>
-        public static void CaptureDialogue()
+        public static void CaptureScreen()
         {
             var scene = EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Single);
             GameRoot root = null;
@@ -162,13 +251,19 @@ namespace Game.EditorTools
             }
 
             root.Begin();
-            int.TryParse(Environment.GetEnvironmentVariable("SETUP_ADVANCE"), out int lines);
-            for (int i = 0; i < lines; i++)
+            string script = Environment.GetEnvironmentVariable("SETUP_SCRIPT") ?? "";
+            foreach (string raw in script.Split(';'))
             {
-                root.Dialogue.Advance(); // finish the line
-                root.Dialogue.Advance(); // next line
+                string step = raw.Trim();
+                if (step == "line") { root.Dialogue.Advance(); root.Dialogue.Advance(); }
+                else if (step == "end")
+                    for (int guard = 0; guard < 500 && root.Dialogue.IsPlaying; guard++) root.Dialogue.Advance();
+                else if (step.StartsWith("press:")) root.PressHotspot(step.Substring(6));
+                else if (step == "move") root.OpenMoveMenu();
+                else if (step.StartsWith("go:")) root.MoveTo(step.Substring(3));
+                else if (step != "") throw new Exception("Unknown capture step: " + step);
             }
-            root.Dialogue.Advance();
+            if (root.Dialogue.View.IsTyping) root.Dialogue.Advance();
             ProjectSetup.Capture(canvas, cam, Environment.GetEnvironmentVariable("SETUP_SCREENSHOT"));
         }
 
@@ -192,12 +287,12 @@ namespace Game.EditorTools
             return rt;
         }
 
-        static RectTransform MakePanel(string name, Transform parent, Vector2 anchorMin, Vector2 anchorMax, Vector2 offsetMin, Vector2 offsetMax, Color color)
+        static RectTransform MakePanel(string name, Transform parent, Vector2 anchorMin, Vector2 anchorMax, Vector2 offsetMin, Vector2 offsetMax, Color color, bool pressable = false)
         {
             var rt = MakeRect(name, parent, anchorMin, anchorMax, offsetMin, offsetMax);
             var image = rt.gameObject.AddComponent<Image>();
             image.color = color;
-            image.raycastTarget = color.a == 0f;
+            image.raycastTarget = pressable;
             return rt;
         }
 
@@ -227,7 +322,6 @@ namespace Game.EditorTools
             var rt = MakeRect(name, parent, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
             var image = rt.gameObject.AddComponent<Image>();
             image.raycastTarget = false;
-            image.preserveAspect = false;
             var label = MakeText("FileName", rt, regular, labelSize, new Color(1, 1, 1, 0.75f), TextAlignmentOptions.Center);
             var slot = rt.gameObject.AddComponent<ArtSlot>();
             Set(slot, "catalog", catalog);
