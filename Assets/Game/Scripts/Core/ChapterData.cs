@@ -207,6 +207,7 @@ namespace Game.Core
                 def.reference.Add(new PaperDef
                 {
                     label = Str(p, "label", w), image = Str(p, "image", w), text = Str(p, "text", w),
+                    slant = Bool(p, "slant", w),
                 });
             }
             foreach (object n in Arr(Get(o, "options"), w + " options"))
@@ -215,6 +216,7 @@ namespace Game.Core
                 def.options.Add(new OptionDef
                 {
                     label = Str(p, "label", w), image = Str(p, "image", w), text = Str(p, "text", w),
+                    slant = Bool(p, "slant", w),
                     correct = Bool(p, "correct", w), wrong = Str(p, "wrong", w),
                 });
             }

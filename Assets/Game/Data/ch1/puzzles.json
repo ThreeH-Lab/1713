@@ -8,7 +8,7 @@
       { "label": "지시서 「가」", "image": "p01_a", "text": "연말 회식은 본사 강당에서 진행할 것.",
         "wrong": "아니다. 「가」의 서명은 방명록과 같은 모양으로 끝난다. 다시 본다." },
       { "label": "지시서 「나」", "image": "p01_b", "text": "회식을 취소하고 그 비용을 유가족 장학재단에 보낼 것.",
-        "correct": true }
+        "slant": true, "correct": true }
     ],
     "hints": [ "글의 내용 말고 서명의 끝을 본다." ],
     "solved": "p01_solved" },

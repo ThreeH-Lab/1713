@@ -50,7 +50,7 @@ namespace Game.Puzzle
             foreach (var paper in puzzle.reference)
             {
                 var card = SpawnPaper(paper.label);
-                card.Setup(paper.label, paper.image, paper.text, null);
+                card.Setup(paper.label, paper.image, paper.text, paper.slant, null);
                 references.Add(card);
             }
 
@@ -63,7 +63,7 @@ namespace Game.Puzzle
                 if (option.image != "")
                 {
                     var card = SpawnPaper(option.label);
-                    card.Setup(option.label, option.image, option.text, () => Pick(index));
+                    card.Setup(option.label, option.image, option.text, option.slant, () => Pick(index));
                     optionPapers.Add(card);
                 }
                 else

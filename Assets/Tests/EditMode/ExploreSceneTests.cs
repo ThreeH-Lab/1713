@@ -117,6 +117,7 @@ namespace Game.Tests
                     Assert.That(root.Dialogue.IsPlaying, Is.True, $"{locationId}.{hotspotId}를 눌러도 대화가 나오지 않는다.");
                     PressToEnd();
                     if (root.Mode == GameMode.Puzzle) SolveOpenPuzzle();
+                    if (root.Mode == GameMode.Confront) root.LeaveConfront();
                     Assert.That(root.Mode, Is.EqualTo(GameMode.Explore), $"{locationId}.{hotspotId} 뒤에 조사 화면으로 돌아오지 않는다.");
                 }
                 Assert.That(root.Explore.Buttons.All(b => b.Seen), Is.True);

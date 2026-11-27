@@ -1,4 +1,5 @@
 using System;
+using Game.Confront;
 using Game.Core;
 using Game.Dialogue;
 using Game.Explore;
@@ -34,6 +35,9 @@ namespace Game.EditorTools
         static readonly Color Paper = Hex("F3EEDF");
         static readonly Color BarColor = Hex("1B2233");
         static readonly Color Accent = Hex("B4472E");
+        static readonly Color RedPen = Hex("C8372D");
+        // How far the placeholder handwriting leans when a paper asks for it (TMP italic, in percent).
+        const byte WritingSlant = 16;
         static readonly Color SceneBack = Hex("11141C");
         static readonly Color Clear = new Color(0, 0, 0, 0);
 
@@ -51,6 +55,11 @@ namespace Game.EditorTools
             regular = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>("Assets/Game/Fonts/Pretendard-Regular SDF.asset");
             bold = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>("Assets/Game/Fonts/Pretendard-Bold SDF.asset");
             if (regular == null || bold == null) throw new Exception("Font assets missing. Run Build Fonts And Title Scene first.");
+            if (regular.italicStyle != WritingSlant)
+            {
+                regular.italicStyle = WritingSlant;
+                EditorUtility.SetDirty(regular);
+            }
 
             var camGo = new GameObject("Main Camera") { tag = "MainCamera" };
             var cam = camGo.AddComponent<Camera>();
@@ -186,6 +195,21 @@ namespace Game.EditorTools
             Stretch(body.rectTransform, 50, 52, 50, 24);
             body.textWrappingMode = TextWrappingModes.Normal;
             body.lineSpacing = 8;
+
+            // Red pen mark for a contradiction. Same rectangle as the body text, drawn over it.
+            var markLayer = MakeRect("ContradictionMark", paper, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
+            Stretch(markLayer, 50, 52, 50, 24);
+            var topLeft = new Vector2(0, 1);
+            var markLine = MakePanel("LineTemplate", markLayer, topLeft, topLeft, Vector2.zero, Vector2.zero, RedPen);
+            markLine.pivot = new Vector2(0, 1);
+            markLine.gameObject.SetActive(false);
+            var markNote = MakeText("Note", markLayer, bold, 36, RedPen, TextAlignmentOptions.TopRight);
+            markNote.rectTransform.anchorMin = markNote.rectTransform.anchorMax = topLeft;
+            markNote.rectTransform.pivot = new Vector2(1, 1);
+            markNote.rectTransform.sizeDelta = new Vector2(600, 52);
+            markNote.rectTransform.localRotation = Quaternion.Euler(0, 0, 3);
+            markNote.textWrappingMode = TextWrappingModes.NoWrap;
+            markLayer.gameObject.SetActive(false);
 
             var nameTag = MakePanel("NameTag", frame, new Vector2(0, 1), new Vector2(0, 1), Vector2.zero, Vector2.zero, Accent);
             nameTag.pivot = new Vector2(0, 0.5f);
@@ -334,6 +358,11 @@ namespace Game.EditorTools
             Set(puzzle, "titleText", puzzleTitle);
             SetList(puzzle, "boards", pickOne, spotRegion);
 
+            var mark = game.AddComponent<ContradictionMark>();
+            Set(mark, "layer", markLayer);
+            Set(mark, "lineTemplate", markLine.GetComponent<Image>());
+            Set(mark, "note", markNote);
+
             var notebook = game.AddComponent<NotebookView>();
             Set(notebook, "panel", notebookPanel.gameObject);
             Set(notebook, "list", cardList);
@@ -347,6 +376,7 @@ namespace Game.EditorTools
 
             var root = game.AddComponent<GameRoot>();
             Set(root, "puzzle", puzzle);
+            Set(root, "mark", mark);
             Set(root, "notebook", notebook);
             Set(root, "toast", toast);
             UnityEventTools.AddPersistentListener(notebookButton.onClick, root.OpenNotebook);
@@ -420,10 +450,23 @@ namespace Game.EditorTools
             Stretch(descText.rectTransform, 175, 62, 20, 10);
             descText.textWrappingMode = TextWrappingModes.Normal;
 
+            // Shown only while questioning someone.
+            var presentRect = MakePanel("PresentButton", rt, new Vector2(1, 0.5f), new Vector2(1, 0.5f), Vector2.zero, Vector2.zero, Accent, true);
+            presentRect.pivot = new Vector2(1, 0.5f);
+            presentRect.sizeDelta = new Vector2(130, 64);
+            presentRect.anchoredPosition = new Vector2(-18, -24);
+            var presentButton = presentRect.gameObject.AddComponent<Button>();
+            presentButton.transition = Selectable.Transition.None;
+            var presentLabel = MakeText("Label", presentRect, bold, 30, Paper, TextAlignmentOptions.Center);
+            Stretch(presentLabel.rectTransform);
+            presentLabel.text = UiText.Present;
+            presentRect.gameObject.SetActive(false);
+
             var card = rt.gameObject.AddComponent<EvidenceCard>();
             Set(card, "picture", picture);
             Set(card, "nameText", nameText);
             Set(card, "descText", descText);
+            Set(card, "presentButton", presentButton);
             rt.gameObject.SetActive(false);
             return card;
         }
@@ -578,7 +621,8 @@ namespace Game.EditorTools
         /// screen to SETUP_SCREENSHOT. Nothing is saved. Steps, separated by ';':
         /// line (one line on), end (to the end of the dialogue), press:hotspotId, move, go:locationId,
         /// notebook, pick:optionIndex (answer a pick_one puzzle), region:regionIndex (answer a
-        /// spot_region puzzle), hint.
+        /// spot_region puzzle), hint, solve (right answer to the open puzzle), next (next statement),
+        /// present:evidenceId, mark (show the finished contradiction mark).
         /// </summary>
         public static void CaptureScreen()
         {
@@ -607,6 +651,15 @@ namespace Game.EditorTools
                 else if (step.StartsWith("pick:")) root.Puzzle.Board<PickOneBoard>().Pick(int.Parse(step.Substring(5)));
                 else if (step.StartsWith("region:")) root.Puzzle.Board<SpotRegionBoard>().Pick(int.Parse(step.Substring(7)));
                 else if (step == "hint") root.ShowPuzzleHint();
+                else if (step == "solve")
+                {
+                    var open = root.CurrentPuzzle;
+                    if (open.type == PuzzleDef.SpotRegion) root.Puzzle.Board<SpotRegionBoard>().Pick(open.regions.FindIndex(r => r.correct));
+                    else root.Puzzle.Board<PickOneBoard>().Pick(open.options.FindIndex(o => o.correct));
+                }
+                else if (step == "next") root.NextStatement();
+                else if (step.StartsWith("present:")) root.PresentEvidence(step.Substring(8));
+                else if (step == "mark") root.Mark.DrawAll();
                 else if (step.StartsWith("go:")) root.MoveTo(step.Substring(3));
                 else if (step != "") throw new Exception("Unknown capture step: " + step);
             }

@@ -27,10 +27,12 @@ namespace Game.Puzzle
         public bool PictureIsStandIn => picture.IsStandIn;
         /// <summary>The words shown on the paper. Empty when the picture already carries them.</summary>
         public string Writing => writing.gameObject.activeSelf ? writing.text : "";
+        /// <summary>True when the words on the paper lean.</summary>
+        public bool WritingSlanted => (writing.fontStyle & FontStyles.Italic) != 0;
         public bool Pressable => button.interactable;
 
         /// <summary>pressed is null for a paper that is only there to compare against.</summary>
-        public void Setup(string label, string image, string text, Action pressed)
+        public void Setup(string label, string image, string text, bool slant, Action pressed)
         {
             onPress = pressed;
             caption.text = label;
@@ -39,6 +41,7 @@ namespace Game.Puzzle
 
             // Final art has the handwriting drawn in. Placeholder art leaves room for these words.
             writing.text = text;
+            writing.fontStyle = slant ? FontStyles.Italic : FontStyles.Normal;
             writing.gameObject.SetActive(!string.IsNullOrEmpty(text) && !picture.IsFinal);
 
             button.interactable = pressed != null;

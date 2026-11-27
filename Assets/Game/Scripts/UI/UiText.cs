@@ -24,6 +24,18 @@ namespace Game.UI
         public const string HintLine = "힌트: {0}";
         /// <summary>Used only when the data gives no sentence for a wrong answer.</summary>
         public const string PuzzleWrong = "아니다. 다시 본다.";
+
+        /// <summary>{0} is who is being questioned, {1} the statement's number, {2} how many there are.</summary>
+        public const string StatementTag = "{0}의 말 {1}/{2}";
+        public const string Previous = "이전";
+        public const string Next = "다음";
+        public const string PressStatement = "캐묻는다";
+        public const string PresentEvidence = "증거 제시";
+        public const string StopAsking = "그만 묻는다";
+        /// <summary>Button on an evidence card while questioning someone.</summary>
+        public const string Present = "제시";
+        /// <summary>Written in red pen beside a statement the evidence contradicts.</summary>
+        public const string ContradictionNote = "앞뒤가 맞지 않는다";
     }
 
     public static class UiUtil

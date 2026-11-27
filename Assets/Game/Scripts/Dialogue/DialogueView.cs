@@ -21,6 +21,7 @@ namespace Game.Dialogue
         public bool NameTagVisible => nameTag.activeSelf;
         public string Speaker => nameText.text;
         public string Body => bodyText.text;
+        public TMP_Text BodyText => bodyText;
 
         /// <summary>An empty speaker means narration: the name tag is hidden.</summary>
         public void ShowLine(string speaker, string text)
@@ -50,6 +51,14 @@ namespace Game.Dialogue
             bodyText.maxVisibleCharacters = 99999;
             IsTyping = false;
             nextMarker.SetActive(false);
+        }
+
+        /// <summary>Shows a sentence at once under a name tag, with no "next" marker. Used for statements.</summary>
+        public void ShowStatement(string tag, string text)
+        {
+            ShowPrompt(text);
+            nameTag.SetActive(true);
+            nameText.text = tag;
         }
 
         /// <summary>Shows the whole line at once.</summary>

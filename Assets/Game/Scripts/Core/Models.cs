@@ -129,6 +129,8 @@ namespace Game.Core
         public string image = "";
         /// <summary>What is written on the paper. Shown by the placeholder art.</summary>
         public string text = "";
+        /// <summary>The placeholder art shows the words leaning a little.</summary>
+        public bool slant;
     }
 
     public sealed class OptionDef
@@ -136,6 +138,7 @@ namespace Game.Core
         public string label = "";
         public string image = "";
         public string text = "";
+        public bool slant;
         public bool correct;
         public string wrong = "";
     }

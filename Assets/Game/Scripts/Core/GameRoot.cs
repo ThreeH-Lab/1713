@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using Game.Confront;
 using Game.Dialogue;
 using Game.Explore;
 using Game.Notebook;
@@ -17,11 +18,12 @@ namespace Game.Core
         Explore,
         Move,
         Puzzle,
+        Confront,
     }
 
     /// <summary>
     /// Runs the game: loads the chapter, holds the game state and moves between the screens
-    /// (dialogue, explore, move list, puzzle). Runs the actions listed in a dialogue's "then".
+    /// (dialogue, explore, move list, puzzle, confrontation). Runs the actions listed in a dialogue's "then".
     /// </summary>
     public sealed class GameRoot : MonoBehaviour
     {
@@ -31,6 +33,7 @@ namespace Game.Core
         [SerializeField] ExploreView explore;
         [SerializeField] ChoiceBar choices;
         [SerializeField] PuzzleView puzzle;
+        [SerializeField] ContradictionMark mark;
         [SerializeField] NotebookView notebook;
         [SerializeField] Toast toast;
         [SerializeField] TMP_Text chapterLabel;
@@ -45,6 +48,11 @@ namespace Game.Core
         public PuzzleView Puzzle => puzzle;
         /// <summary>The puzzle being solved, or null.</summary>
         public PuzzleDef CurrentPuzzle { get; private set; }
+        /// <summary>The confrontation in progress, or null.</summary>
+        public ConfrontDef CurrentConfront { get; private set; }
+        public int StageIndex { get; private set; }
+        public int StatementIndex { get; private set; }
+        public ContradictionMark Mark => mark;
         public NotebookView Notebook => notebook;
         public Toast Toast => toast;
         public string LocationLabel => locationLabel.text;
@@ -66,6 +74,8 @@ namespace Game.Core
             choices.Clear();
             puzzle.Hide();
             CurrentPuzzle = null;
+            CurrentConfront = null;
+            mark.Hide();
             notebook.Close();
             notebook.SetCount(0);
             toast.Hide();
@@ -124,8 +134,12 @@ namespace Game.Core
                         // The puzzle takes over. It returns to the explore screen by itself.
                         StartPuzzle(action.id);
                         return;
+                    case ActionDef.StartConfront:
+                        // The confrontation takes over. It returns to the explore screen by itself.
+                        StartConfront(action.id);
+                        return;
                     default:
-                        // startConfront, endChapter arrive in later milestones.
+                        // endChapter arrives in a later milestone.
                         Debug.Log($"[Game] 아직 만들지 않은 동작: {action.type} {action.id}");
                         break;
                 }
@@ -144,7 +158,12 @@ namespace Game.Core
             toast.Show(string.Format(UiText.EvidenceAdded, evidence != null ? evidence.name : id));
         }
 
-        public void OpenNotebook() => notebook.Open(Data, State);
+        /// <summary>Opens the notebook. While questioning someone, each card can be presented.</summary>
+        public void OpenNotebook()
+        {
+            bool canPresent = Mode == GameMode.Confront && !mark.IsPlaying;
+            notebook.Open(Data, State, canPresent ? PresentEvidence : (Action<string>)null);
+        }
 
         public void CloseNotebook() => notebook.Close();
 
@@ -202,6 +221,125 @@ namespace Game.Core
             puzzle.Hide();
             if (def.solved != "") PlayDialogue(def.solved, ShowExplore);
             else ShowExplore();
+        }
+
+        // ---- confrontation ----
+
+        StageDef CurrentStage => CurrentConfront.stages[StageIndex];
+        StatementDef CurrentStatement => CurrentStage.statements[StatementIndex];
+
+        // Statement buttons do nothing during a dialogue, behind the notebook, or while the mark plays.
+        bool ConfrontIdle => Mode == GameMode.Confront && !notebook.IsOpen && !mark.IsPlaying;
+
+        /// <summary>Starts questioning someone, from the first statement.</summary>
+        public void StartConfront(string id)
+        {
+            var def = Data.FindConfront(id);
+            if (def == null)
+            {
+                Debug.LogError($"[데이터] 없는 추궁 id \"{id}\".");
+                ShowExplore();
+                return;
+            }
+            if (def.stages.Count == 0 || def.stages[0].statements.Count == 0)
+            {
+                ShowExplore();
+                return;
+            }
+
+            CurrentConfront = def;
+            StageIndex = 0;
+            StatementIndex = 0;
+            explore.Hide();
+            ShowStatement();
+        }
+
+        // One statement in the dialogue box, with the buttons to move between statements and act on this one.
+        void ShowStatement()
+        {
+            Mode = GameMode.Confront;
+            var def = CurrentConfront;
+            int count = CurrentStage.statements.Count;
+            if (def.portrait != "") dialogue.Portrait.Show(def.portrait + "_normal");
+            dialogue.View.ShowStatement(
+                string.Format(UiText.StatementTag, def.target, StatementIndex + 1, count), CurrentStatement.text);
+            choices.Show(new[]
+            {
+                new Choice(UiText.Previous, PreviousStatement, StatementIndex > 0),
+                new Choice(UiText.Next, NextStatement, StatementIndex < count - 1),
+                new Choice(UiText.PressStatement, PressStatement),
+                new Choice(UiText.PresentEvidence, OpenNotebook),
+                new Choice(UiText.StopAsking, LeaveConfront),
+            });
+        }
+
+        public void PreviousStatement()
+        {
+            if (!ConfrontIdle || StatementIndex == 0) return;
+            StatementIndex--;
+            ShowStatement();
+        }
+
+        public void NextStatement()
+        {
+            if (!ConfrontIdle || StatementIndex >= CurrentStage.statements.Count - 1) return;
+            StatementIndex++;
+            ShowStatement();
+        }
+
+        /// <summary>Asks more about the current statement, then comes back to it.</summary>
+        public void PressStatement()
+        {
+            if (!ConfrontIdle || CurrentStatement.press == "") return;
+            PlayDialogue(CurrentStatement.press, ShowStatement);
+        }
+
+        /// <summary>
+        /// Holds a piece of evidence against the current statement. The right one exposes the
+        /// statement and moves the confrontation on. A wrong one is shrugged off; nothing is lost.
+        /// </summary>
+        public void PresentEvidence(string evidenceId)
+        {
+            if (Mode != GameMode.Confront || mark.IsPlaying || !State.HasEvidence(evidenceId)) return;
+            notebook.Close();
+            var stage = CurrentStage;
+
+            if (CurrentStatement.contradiction != evidenceId)
+            {
+                if (stage.wrongEvidence != "") PlayDialogue(stage.wrongEvidence, ShowStatement);
+                else ShowStatement();
+                return;
+            }
+
+            choices.Clear();
+            mark.Play(dialogue.View.BodyText, () =>
+            {
+                if (stage.win != "") PlayDialogue(stage.win, AfterStageWon);
+                else AfterStageWon();
+            });
+        }
+
+        void AfterStageWon()
+        {
+            if (StageIndex < CurrentConfront.stages.Count - 1)
+            {
+                StageIndex++;
+                StatementIndex = 0;
+                ShowStatement();
+                return;
+            }
+            CurrentConfront = null;
+            dialogue.Portrait.Hide();
+            ShowExplore();
+        }
+
+        /// <summary>Stops asking. Nothing is lost, and the confrontation can be started again.</summary>
+        public void LeaveConfront()
+        {
+            if (!ConfrontIdle) return;
+            CurrentConfront = null;
+            dialogue.Portrait.Hide();
+            ShowExplore();
         }
 
         // ---- explore and move ----

@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using Game.Core;
 using Game.UI;
@@ -21,16 +22,22 @@ namespace Game.Notebook
         readonly List<EvidenceCard> cards = new List<EvidenceCard>();
 
         public bool IsOpen => panel.activeSelf;
+        /// <summary>True when the open cards carry a present button.</summary>
+        public bool Presenting { get; private set; }
         public IReadOnlyList<EvidenceCard> Cards => cards;
         public bool EmptyNoteVisible => emptyNote.activeSelf;
         public string CountLabel => countLabel.text;
 
         public void SetCount(int count) => countLabel.text = string.Format(UiText.NotebookButton, count);
 
-        /// <summary>Opens the panel with the evidence the player holds, in the order it was found.</summary>
-        public void Open(ChapterData data, GameState state)
+        /// <summary>
+        /// Opens the panel with the evidence the player holds, in the order it was found.
+        /// With onPresent, every card gets a button that presents that evidence.
+        /// </summary>
+        public void Open(ChapterData data, GameState state, Action<string> onPresent = null)
         {
             Clear();
+            Presenting = onPresent != null;
             foreach (string id in state.evidence)
             {
                 var evidence = data.FindEvidence(id);
@@ -38,14 +45,19 @@ namespace Game.Notebook
                 var card = Instantiate(template, list);
                 card.gameObject.name = id;
                 card.gameObject.SetActive(true);
-                card.Setup(evidence);
+                string captured = id;
+                card.Setup(evidence, onPresent != null ? () => onPresent(captured) : (Action)null);
                 cards.Add(card);
             }
             emptyNote.SetActive(cards.Count == 0);
             panel.SetActive(true);
         }
 
-        public void Close() => panel.SetActive(false);
+        public void Close()
+        {
+            Presenting = false;
+            panel.SetActive(false);
+        }
 
         void Clear()
         {

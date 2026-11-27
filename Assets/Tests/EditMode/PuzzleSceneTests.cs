@@ -41,6 +41,10 @@ namespace Game.Tests
             Assert.That(Board.OptionPapers.All(p => p.Pressable), Is.True);
             Assert.That(Board.OptionPapers.Select(p => p.PictureName), Is.EqualTo(new[] { "p01_a", "p01_b" }));
             Assert.That(Board.OptionPapers[1].Writing, Is.EqualTo(def.options[1].text));
+            // Haewon's sheet leans; the chairman's two do not.
+            Assert.That(Board.OptionPapers[1].WritingSlanted, Is.True);
+            Assert.That(Board.OptionPapers[0].WritingSlanted, Is.False);
+            Assert.That(Board.References[0].WritingSlanted, Is.False);
             Assert.That(Board.TextOptionLabels, Is.Empty);
             Assert.That(Board.Table.IsVisible, Is.False);
         }
