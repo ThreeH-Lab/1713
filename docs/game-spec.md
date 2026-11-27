@@ -254,7 +254,7 @@
 - 어느 폴더에도 그 이름의 파일이 없으면 파일 이름이 적힌 단색 상자를 대신 보여준다. 같은 이름은 항상 같은 색이다.
 - 단색 상자로는 부족한 임시 그림(퍼즐 01의 손글씨 종이 세 장, 퍼즐 03의 평면도)은 메뉴 `Tools > 1713 > Build Placeholder Art`가 `Art/Placeholder/`에 그려 넣는다. 평면도의 호실 번호와 치수 표기는 그림에 들어 있고, 누를 수 있는 영역의 이름표는 데이터의 `regions`에서 온다. 종이에 적힌 글은 그림에 넣지 않고 데이터의 `text`를 그림 위에 겹쳐 보여준다. `Art/Final/`의 그림을 쓸 때는 글을 겹치지 않는다.
 - 그림 파일과 장 데이터의 목록은 `Assets/Game/Data/ContentCatalog.asset`에 모인다. `Data/`나 `Art/` 아래의 파일이 바뀌면 에디터가 자동으로 다시 만든다. 손으로 고치지 않는다.
-- 게임 화면(`Assets/Game/Scenes/Game.unity`)은 메뉴 `Tools > 1713 > Build Game Scene`이 처음부터 다시 만든다. 장면을 에디터에서 직접 고치면 다음에 이 메뉴를 실행할 때 사라지므로, 배치를 바꿀 때는 `Assets/Game/Editor/GameSceneBuilder.cs`를 고친다.
+- 게임 화면(`Assets/Game/Scenes/Game.unity`)은 메뉴 `Tools > 1713 > Build Game Scene`이 처음부터 다시 만든다. 제목 화면과 장 마무리 화면도 이 장면 안의 판이고, 빌드에 들어가는 장면은 이것 하나다. `Title.unity`는 M0의 한글 폰트 확인용으로만 남아 있다. 장면을 에디터에서 직접 고치면 다음에 이 메뉴를 실행할 때 사라지므로, 배치를 바꿀 때는 `Assets/Game/Editor/GameSceneBuilder.cs`를 고친다.
 - 인물 그림 파일 이름은 `인물_표정` 규칙을 따른다. 예: `senior_normal`, `senior_troubled`
 - 소리는 1장 완성 뒤에 넣는다. 지금은 효과음과 배경음을 재생하는 자리만 만들어 둔다.
 

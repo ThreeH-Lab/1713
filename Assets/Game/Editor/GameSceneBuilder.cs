@@ -24,7 +24,6 @@ namespace Game.EditorTools
     public static class GameSceneBuilder
     {
         public const string ScenePath = "Assets/Game/Scenes/Game.unity";
-        const string TitleScenePath = "Assets/Game/Scenes/Title.unity";
 
         const float BarHeight = 80f;
         const float BoxHeight = 280f;
@@ -329,6 +328,41 @@ namespace Game.EditorTools
             var cardTemplate = MakeCardTemplate(cardList, catalog);
             notebookPanel.gameObject.SetActive(false);
 
+            // ---- title and closing screens: over the whole canvas, status bar included ----
+            var titlePanel = MakePanel("TitleScreen", canvas, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero, SceneBack, true);
+            var titleText = MakeText("Title", titlePanel, bold, 180, Paper, TextAlignmentOptions.Center);
+            Stretch(titleText.rectTransform, 0, 240, 0, 520);
+            titleText.text = UiText.GameTitle;
+            var titleRule = MakePanel("Rule", titlePanel, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.zero, Accent);
+            titleRule.sizeDelta = new Vector2(520, 6);
+            titleRule.anchoredPosition = new Vector2(0, -10);
+            var titleButtons = MakeButtonColumn("Buttons", titlePanel, new Vector2(0, -210));
+            var newGameButton = MakeBigButton("NewGame", titleButtons, UiText.NewGame);
+            var continueButton = MakeBigButton("Continue", titleButtons, UiText.ContinueGame);
+            titlePanel.gameObject.SetActive(false);
+
+            var endingPanel = MakePanel("EndingScreen", canvas, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero, SceneBack, true);
+            var endingTitle = MakeText("Title", endingPanel, bold, 84, Paper, TextAlignmentOptions.Center);
+            Stretch(endingTitle.rectTransform, 80, 110, 80, 850);
+            var endingRule = MakePanel("Rule", endingPanel, new Vector2(0.5f, 1), new Vector2(0.5f, 1), Vector2.zero, Vector2.zero, Accent);
+            endingRule.sizeDelta = new Vector2(420, 6);
+            endingRule.anchoredPosition = new Vector2(0, -250);
+            var endingBody = MakeText("Body", endingPanel, regular, 44, Paper, TextAlignmentOptions.Top);
+            Stretch(endingBody.rectTransform, 200, 290, 200, 660);
+            endingBody.textWrappingMode = TextWrappingModes.Normal;
+            var endingCount = MakeText("Count", endingPanel, bold, 38, Hex("D9A441"), TextAlignmentOptions.Center);
+            Stretch(endingCount.rectTransform, 200, 450, 200, 570);
+            var endingList = MakeText("List", endingPanel, regular, 34, Paper, TextAlignmentOptions.Top);
+            Stretch(endingList.rectTransform, 200, 530, 200, 220);
+            endingList.lineSpacing = 6;
+            var endingButtons = MakeButtonColumn("Buttons", endingPanel, Vector2.zero);
+            var endingRowRect = (RectTransform)endingButtons;
+            endingRowRect.anchorMin = endingRowRect.anchorMax = new Vector2(0.5f, 0);
+            endingRowRect.pivot = new Vector2(0.5f, 0);
+            endingRowRect.anchoredPosition = new Vector2(0, 90);
+            var endingButton = MakeBigButton("Back", endingButtons, UiText.BackToTitle);
+            endingPanel.gameObject.SetActive(false);
+
             // ---- logic ----
             var game = new GameObject("Game");
             var view = game.AddComponent<DialogueView>();
@@ -374,7 +408,25 @@ namespace Game.EditorTools
             Set(toast, "box", toastBox.gameObject);
             Set(toast, "label", toastLabel);
 
+            var titleScreen = game.AddComponent<TitleScreen>();
+            Set(titleScreen, "panel", titlePanel.gameObject);
+            Set(titleScreen, "newGameButton", newGameButton);
+            Set(titleScreen, "continueButton", continueButton);
+
+            var endingScreen = game.AddComponent<EndingScreen>();
+            Set(endingScreen, "panel", endingPanel.gameObject);
+            Set(endingScreen, "titleText", endingTitle);
+            Set(endingScreen, "bodyText", endingBody);
+            Set(endingScreen, "countText", endingCount);
+            Set(endingScreen, "listText", endingList);
+            Set(endingScreen, "buttonLabel", endingButton.GetComponentInChildren<TMP_Text>(true));
+
             var root = game.AddComponent<GameRoot>();
+            Set(root, "title", titleScreen);
+            Set(root, "ending", endingScreen);
+            UnityEventTools.AddPersistentListener(newGameButton.onClick, root.NewGame);
+            UnityEventTools.AddPersistentListener(continueButton.onClick, root.ContinueGame);
+            UnityEventTools.AddPersistentListener(endingButton.onClick, root.ReturnToTitle);
             Set(root, "puzzle", puzzle);
             Set(root, "mark", mark);
             Set(root, "notebook", notebook);
@@ -392,11 +444,8 @@ namespace Game.EditorTools
             box.gameObject.SetActive(false);
 
             EditorSceneManager.SaveScene(scene, ScenePath);
-            EditorBuildSettings.scenes = new[]
-            {
-                new EditorBuildSettingsScene(TitleScenePath, true),
-                new EditorBuildSettingsScene(ScenePath, true),
-            };
+            // The title screen lives in this scene, so this is the only scene the game needs.
+            EditorBuildSettings.scenes = new[] { new EditorBuildSettingsScene(ScenePath, true) };
             AssetDatabase.SaveAssets();
             Debug.Log("[Setup] Game scene built.");
         }
@@ -595,6 +644,37 @@ namespace Game.EditorTools
             var label = MakeText("Label", rt, bold, 38, Ink, TextAlignmentOptions.Center);
             label.textWrappingMode = TextWrappingModes.NoWrap;
             rt.gameObject.SetActive(false);
+            return button;
+        }
+
+        // A centered column of large buttons.
+        static Transform MakeButtonColumn(string name, Transform parent, Vector2 position)
+        {
+            var rt = MakeRect(name, parent, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.zero);
+            rt.pivot = new Vector2(0.5f, 1);
+            rt.sizeDelta = new Vector2(420, 0);
+            rt.anchoredPosition = position;
+            var layout = rt.gameObject.AddComponent<VerticalLayoutGroup>();
+            layout.spacing = 24;
+            layout.childAlignment = TextAnchor.UpperCenter;
+            layout.childControlWidth = true;
+            layout.childControlHeight = true;
+            layout.childForceExpandWidth = true;
+            layout.childForceExpandHeight = false;
+            var fitter = rt.gameObject.AddComponent<ContentSizeFitter>();
+            fitter.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
+            return rt;
+        }
+
+        static Button MakeBigButton(string name, Transform parent, string text)
+        {
+            var rt = MakePanel(name, parent, Vector2.zero, Vector2.zero, Vector2.zero, Vector2.zero, Accent, true);
+            rt.gameObject.AddComponent<LayoutElement>().preferredHeight = 96;
+            var button = rt.gameObject.AddComponent<Button>();
+            button.transition = Selectable.Transition.None;
+            var label = MakeText("Label", rt, bold, 44, Paper, TextAlignmentOptions.Center);
+            Stretch(label.rectTransform);
+            label.text = text;
             return button;
         }
 

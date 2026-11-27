@@ -19,6 +19,8 @@ namespace Game.Core
         Move,
         Puzzle,
         Confront,
+        Title,
+        Ending,
     }
 
     /// <summary>
@@ -36,6 +38,8 @@ namespace Game.Core
         [SerializeField] ContradictionMark mark;
         [SerializeField] NotebookView notebook;
         [SerializeField] Toast toast;
+        [SerializeField] TitleScreen title;
+        [SerializeField] EndingScreen ending;
         [SerializeField] TMP_Text chapterLabel;
         [SerializeField] TMP_Text locationLabel;
 
@@ -55,13 +59,63 @@ namespace Game.Core
         public ContradictionMark Mark => mark;
         public NotebookView Notebook => notebook;
         public Toast Toast => toast;
+        public TitleScreen Title => title;
+        public EndingScreen Ending => ending;
+        /// <summary>Whether "continue" on the title screen can be pressed. Saving arrives in M9.</summary>
+        public bool CanContinue => false;
         public string LocationLabel => locationLabel.text;
         public LocationDef CurrentLocation => Data.FindLocation(State.location);
 
         int hintsShown;
 
-        void Start() => Begin();
+        void Start() => ShowTitle();
 
+        // ---- title and ending ----
+
+        /// <summary>Shows the title screen over everything. Nothing underneath can be pressed.</summary>
+        public void ShowTitle()
+        {
+            Mode = GameMode.Title;
+            ending.Hide();
+            title.Show(CanContinue);
+        }
+
+        /// <summary>"처음부터" on the title screen.</summary>
+        public void NewGame()
+        {
+            if (Mode != GameMode.Title) return;
+            Begin();
+        }
+
+        /// <summary>"이어하기" on the title screen. Does nothing until there is a save to continue.</summary>
+        public void ContinueGame()
+        {
+            if (Mode != GameMode.Title || !CanContinue) return;
+        }
+
+        /// <summary>The button on the chapter's closing screen.</summary>
+        public void ReturnToTitle()
+        {
+            if (Mode != GameMode.Ending) return;
+            ShowTitle();
+        }
+
+        /// <summary>Closes the chapter: its title and body, and the evidence left in the notebook.</summary>
+        public void EndChapter()
+        {
+            Mode = GameMode.Ending;
+            explore.Hide();
+            choices.Clear();
+            puzzle.Hide();
+            notebook.Close();
+            toast.Hide();
+            var names = State.evidence.Select(id => Data.FindEvidence(id)?.name ?? id);
+            ending.Show(Data.chapter.ending.title, Data.chapter.ending.body,
+                string.Format(UiText.EndingEvidence, State.evidence.Count, Data.evidence.Count),
+                names, UiText.BackToTitle);
+        }
+
+        /// <summary>Starts the chapter from the beginning with nothing in hand.</summary>
         public void Begin()
         {
             Data = catalog.LoadChapter(chapterId);
@@ -80,6 +134,8 @@ namespace Game.Core
             notebook.SetCount(0);
             toast.Hide();
             toast.ResetCount();
+            title.Hide();
+            ending.Hide();
 
             string start = Data.chapter.startLocation;
             if (Data.chapter.intro != "") PlayDialogue(Data.chapter.intro, () => EnterLocation(start));
@@ -138,9 +194,12 @@ namespace Game.Core
                         // The confrontation takes over. It returns to the explore screen by itself.
                         StartConfront(action.id);
                         return;
+                    case ActionDef.EndChapter:
+                        // The closing screen takes over. Whatever would have followed is dropped.
+                        EndChapter();
+                        return;
                     default:
-                        // endChapter arrives in a later milestone.
-                        Debug.Log($"[Game] 아직 만들지 않은 동작: {action.type} {action.id}");
+                        Debug.LogError($"[데이터] 모르는 동작: {action.type} {action.id}");
                         break;
                 }
             }

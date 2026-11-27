@@ -36,6 +36,13 @@ namespace Game.UI
         public const string Present = "제시";
         /// <summary>Written in red pen beside a statement the evidence contradicts.</summary>
         public const string ContradictionNote = "앞뒤가 맞지 않는다";
+
+        public const string GameTitle = "1713호";
+        public const string NewGame = "처음부터";
+        public const string ContinueGame = "이어하기";
+        /// <summary>{0} is the evidence in the notebook, {1} how much the chapter has.</summary>
+        public const string EndingEvidence = "수첩에 남은 증거 {0}/{1}";
+        public const string BackToTitle = "제목으로";
     }
 
     public static class UiUtil

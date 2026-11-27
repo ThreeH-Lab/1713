@@ -166,7 +166,8 @@ namespace Game.EditorTools
 
             Directory.CreateDirectory(Path.GetDirectoryName(ScenePath));
             EditorSceneManager.SaveScene(scene, ScenePath);
-            EditorBuildSettings.scenes = new[] { new EditorBuildSettingsScene(ScenePath, true) };
+            // Font check scene only. The game's own title screen is in Game.unity, and
+            // GameSceneBuilder owns the build scene list.
 
             string shot = Environment.GetEnvironmentVariable("SETUP_SCREENSHOT");
             if (!string.IsNullOrEmpty(shot)) Capture(canvas, cam, shot);
