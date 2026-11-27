@@ -25,6 +25,8 @@ namespace Game.Puzzle
         public string Caption => caption.text;
         public string PictureName => picture.CurrentName;
         public bool PictureIsStandIn => picture.IsStandIn;
+        /// <summary>True when the picture comes from Art/Final. Its writing is then part of the picture.</summary>
+        public bool PictureIsFinal => picture.IsFinal;
         /// <summary>The words shown on the paper. Empty when the picture already carries them.</summary>
         public string Writing => writing.gameObject.activeSelf ? writing.text : "";
         /// <summary>True when the words on the paper lean.</summary>
