@@ -5,6 +5,8 @@ using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.EventSystems;
+using UnityEngine.Rendering;
+using UnityEngine.Rendering.Universal;
 using UnityEngine.TextCore.LowLevel;
 using UnityEngine.UI;
 
@@ -41,6 +43,39 @@ namespace Game.EditorTools
                 if (Application.isBatchMode) EditorApplication.Exit(1);
             };
             UnityEditor.AssetPackage.Package.Import(TmpEssentials, false);
+        }
+
+        [MenuItem("Tools/1713/Set Up URP 2D Renderer")]
+        public static void SetUpUrp2D()
+        {
+            const string dir = "Assets/Game/Settings";
+            const string rendererPath = dir + "/Renderer2D.asset";
+            const string pipelinePath = dir + "/URP.asset";
+            Directory.CreateDirectory(dir);
+            AssetDatabase.Refresh();
+
+            var pipeline = AssetDatabase.LoadAssetAtPath<UniversalRenderPipelineAsset>(pipelinePath);
+            if (pipeline == null)
+            {
+                var renderer = ScriptableObject.CreateInstance<Renderer2DData>();
+                AssetDatabase.CreateAsset(renderer, rendererPath);
+                ResourceReloader.ReloadAllNullIn(renderer, "Packages/com.unity.render-pipelines.universal");
+                EditorUtility.SetDirty(renderer);
+
+                pipeline = UniversalRenderPipelineAsset.Create(renderer);
+                AssetDatabase.CreateAsset(pipeline, pipelinePath);
+            }
+
+            GraphicsSettings.defaultRenderPipeline = pipeline;
+            int current = QualitySettings.GetQualityLevel();
+            for (int i = 0; i < QualitySettings.names.Length; i++)
+            {
+                QualitySettings.SetQualityLevel(i, false);
+                QualitySettings.renderPipeline = pipeline;
+            }
+            QualitySettings.SetQualityLevel(current, false);
+            AssetDatabase.SaveAssets();
+            Debug.Log("[Setup] URP 2D renderer assigned: " + GraphicsSettings.currentRenderPipeline);
         }
 
         [MenuItem("Tools/1713/Build Fonts And Title Scene")]
