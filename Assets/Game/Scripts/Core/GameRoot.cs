@@ -61,8 +61,16 @@ namespace Game.Core
         public Toast Toast => toast;
         public TitleScreen Title => title;
         public EndingScreen Ending => ending;
-        /// <summary>Whether "continue" on the title screen can be pressed. Saving arrives in M9.</summary>
-        public bool CanContinue => false;
+        /// <summary>The save slot. Tests point it at a file of their own.</summary>
+        public SaveStore Saves
+        {
+            get => saves ??= new SaveStore(SaveStore.DefaultPath);
+            set => saves = value;
+        }
+        /// <summary>Whether "continue" on the title screen can be pressed: there is a usable save.</summary>
+        public bool CanContinue => LoadSave(out _) != null;
+
+        SaveStore saves;
         public string LocationLabel => locationLabel.text;
         public LocationDef CurrentLocation => Data.FindLocation(State.location);
 
@@ -87,10 +95,43 @@ namespace Game.Core
             Begin();
         }
 
-        /// <summary>"이어하기" on the title screen. Does nothing until there is a save to continue.</summary>
+        /// <summary>"이어하기" on the title screen: back to the saved place with the saved evidence.</summary>
         public void ContinueGame()
         {
-            if (Mode != GameMode.Title || !CanContinue) return;
+            if (Mode != GameMode.Title) return;
+            var saved = LoadSave(out var data);
+            if (saved == null) return;
+
+            Data = data;
+            State = saved;
+            ResetScreens();
+            locationLabel.text = CurrentLocation.name;
+            ShowExplore();
+        }
+
+        // The saved state and its chapter, or null when there is no save or it no longer fits the data.
+        GameState LoadSave(out ChapterData data)
+        {
+            data = null;
+            var saved = Saves.Load();
+            if (saved == null || !catalog.HasChapter(saved.chapter)) return null;
+            try
+            {
+                data = catalog.LoadChapter(saved.chapter);
+            }
+            catch (DataException e)
+            {
+                Debug.LogWarning("[Save] 저장된 장을 읽을 수 없다: " + e.Message);
+                return null;
+            }
+            if (SaveStore.Fits(saved, data)) return saved;
+            Debug.LogWarning("[Save] 저장 파일이 지금 데이터와 맞지 않아 쓰지 않는다.");
+            return null;
+        }
+
+        void AutoSave()
+        {
+            if (State != null && Mode != GameMode.Title) Saves.Save(State);
         }
 
         /// <summary>The button on the chapter's closing screen.</summary>
@@ -122,6 +163,16 @@ namespace Game.Core
             foreach (string error in ChapterValidator.Validate(Data)) Debug.LogError("[데이터] " + error);
 
             State = new GameState { chapter = Data.chapter.id, location = Data.chapter.startLocation };
+            ResetScreens();
+
+            string start = Data.chapter.startLocation;
+            if (Data.chapter.intro != "") PlayDialogue(Data.chapter.intro, () => EnterLocation(start));
+            else EnterLocation(start);
+        }
+
+        // Every screen closed, the status bar showing the chapter and the current evidence count.
+        void ResetScreens()
+        {
             chapterLabel.text = $"{Data.chapter.number}장 {Data.chapter.title}";
             locationLabel.text = "";
             explore.Hide();
@@ -131,15 +182,11 @@ namespace Game.Core
             CurrentConfront = null;
             mark.Hide();
             notebook.Close();
-            notebook.SetCount(0);
+            notebook.SetCount(State.evidence.Count);
             toast.Hide();
             toast.ResetCount();
             title.Hide();
             ending.Hide();
-
-            string start = Data.chapter.startLocation;
-            if (Data.chapter.intro != "") PlayDialogue(Data.chapter.intro, () => EnterLocation(start));
-            else EnterLocation(start);
         }
 
         // ---- dialogue ----
@@ -212,6 +259,7 @@ namespace Game.Core
         public void GiveEvidence(string id)
         {
             if (!State.AddEvidence(id)) return;
+            AutoSave();
             notebook.SetCount(State.evidence.Count);
             var evidence = Data.FindEvidence(id);
             toast.Show(string.Format(UiText.EvidenceAdded, evidence != null ? evidence.name : id));
@@ -415,6 +463,7 @@ namespace Game.Core
             locationLabel.text = location.name;
 
             bool firstVisit = State.SetFlag(GameState.EnteredFlag(id));
+            AutoSave();
             if (firstVisit && location.enterOnce != "") PlayDialogue(location.enterOnce, ShowExplore);
             else ShowExplore();
         }
@@ -431,6 +480,8 @@ namespace Game.Core
             }
 
             Mode = GameMode.Explore;
+            // Also saved here, so flags set at the end of a dialogue are kept.
+            AutoSave();
             var location = CurrentLocation;
             dialogue.Background.Show(location.background);
             explore.Show(location, State, PressHotspot);

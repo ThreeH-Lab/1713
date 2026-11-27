@@ -1,0 +1,81 @@
+using System;
+using System.IO;
+using UnityEngine;
+
+namespace Game.Core
+{
+    /// <summary>
+    /// The one save slot (game-spec 3.8): the whole game state as JSON in the device's save folder.
+    /// A missing, unreadable or no longer matching save counts as no save, so the game starts over.
+    /// </summary>
+    public sealed class SaveStore
+    {
+        public const string FileName = "save.json";
+
+        public static string DefaultPath => Path.Combine(Application.persistentDataPath, FileName);
+
+        public string FilePath { get; }
+
+        public SaveStore(string filePath) => FilePath = filePath;
+
+        public bool Exists => File.Exists(FilePath);
+
+        /// <summary>Writes the state. A half-written file never replaces a good one.</summary>
+        public void Save(GameState state)
+        {
+            try
+            {
+                string dir = Path.GetDirectoryName(FilePath);
+                if (!string.IsNullOrEmpty(dir)) Directory.CreateDirectory(dir);
+                string temp = FilePath + ".tmp";
+                File.WriteAllText(temp, JsonUtility.ToJson(state, true));
+                if (File.Exists(FilePath)) File.Delete(FilePath);
+                File.Move(temp, FilePath);
+            }
+            catch (Exception e)
+            {
+                // Losing one autosave must not stop the game.
+                Debug.LogWarning("[Save] 저장하지 못했다: " + e.Message);
+            }
+        }
+
+        /// <summary>The saved state, or null when there is none or it cannot be used.</summary>
+        public GameState Load()
+        {
+            if (!Exists) return null;
+            try
+            {
+                var state = JsonUtility.FromJson<GameState>(File.ReadAllText(FilePath));
+                if (state == null || string.IsNullOrEmpty(state.chapter) || string.IsNullOrEmpty(state.location)) return null;
+                state.evidence ??= new System.Collections.Generic.List<string>();
+                state.flags ??= new System.Collections.Generic.List<string>();
+                state.seenHotspots ??= new System.Collections.Generic.List<string>();
+                return state;
+            }
+            catch (Exception e)
+            {
+                Debug.LogWarning("[Save] 저장 파일을 읽을 수 없다: " + e.Message);
+                return null;
+            }
+        }
+
+        public void Delete()
+        {
+            if (Exists) File.Delete(FilePath);
+        }
+
+        /// <summary>
+        /// Whether a loaded state fits the chapter data: the place exists and can be entered,
+        /// and every piece of evidence exists. A save from older data that no longer fits is not used.
+        /// </summary>
+        public static bool Fits(GameState state, ChapterData data)
+        {
+            if (state == null || data == null || state.chapter != data.chapter.id) return false;
+            var location = data.FindLocation(state.location);
+            if (location == null || !Condition.Evaluate(location.unlock, state)) return false;
+            foreach (string id in state.evidence)
+                if (data.FindEvidence(id) == null) return false;
+            return true;
+        }
+    }
+}

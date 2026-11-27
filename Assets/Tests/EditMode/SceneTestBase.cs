@@ -1,8 +1,10 @@
+using System.IO;
 using System.Linq;
 using Game.Core;
 using Game.Puzzle;
 using NUnit.Framework;
 using UnityEditor.SceneManagement;
+using UnityEngine;
 using UnityEngine.SceneManagement;
 
 namespace Game.Tests
@@ -18,8 +20,19 @@ namespace Game.Tests
         Scene scene;
         protected GameRoot root;
 
+        /// <summary>The tests' own save file, never the player's.</summary>
+        protected static string TestSavePath => Path.Combine(Application.temporaryCachePath, "test_save.json");
+
         [SetUp]
         public void OpenScene()
+        {
+            new SaveStore(TestSavePath).Delete();
+            root = OpenGameScene();
+            root.Begin();
+        }
+
+        /// <summary>Opens the game scene and returns its GameRoot, saving to the test file. Does not start.</summary>
+        protected GameRoot OpenGameScene()
         {
             // Additive, and closed without saving, so the scene the user has open is untouched.
             scene = EditorSceneManager.OpenScene(ScenePath, OpenSceneMode.Additive);
@@ -30,7 +43,16 @@ namespace Game.Tests
                 if (root != null) break;
             }
             Assert.That(root, Is.Not.Null, "Game 장면에 GameRoot가 없다.");
-            root.Begin();
+            root.Saves = new SaveStore(TestSavePath);
+            return root;
+        }
+
+        /// <summary>Closes the scene as if the game were quit, and opens it again on the title screen.</summary>
+        protected void RestartGame()
+        {
+            CloseScene();
+            root = OpenGameScene();
+            root.ShowTitle();
         }
 
         [TearDown]
@@ -38,6 +60,9 @@ namespace Game.Tests
         {
             if (scene.IsValid()) EditorSceneManager.CloseScene(scene, true);
         }
+
+        [OneTimeTearDown]
+        public void RemoveTestSave() => new SaveStore(TestSavePath).Delete();
 
         /// <summary>One press finishes the line that is appearing, the next press moves on.</summary>
         protected void PressThroughLine()
