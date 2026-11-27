@@ -1,0 +1,181 @@
+using System.Collections.Generic;
+
+namespace Game.Core
+{
+    // Plain data read from Assets/Game/Data/<chapter>/*.json. See docs/game-spec.md section 4.
+
+    public sealed class ChapterDef
+    {
+        public string id = "";
+        public int number;
+        public string title = "";
+        public string intro = "";
+        public string startLocation = "";
+        public List<TriggerDef> triggers = new List<TriggerDef>();
+        public EndingDef ending = new EndingDef();
+    }
+
+    /// <summary>Dialogue played once, the first time its condition holds on the explore screen.</summary>
+    public sealed class TriggerDef
+    {
+        public string id = "";
+        public string condition = "";
+        public string dialogue = "";
+    }
+
+    public sealed class EndingDef
+    {
+        public string title = "";
+        public string body = "";
+    }
+
+    public sealed class EvidenceDef
+    {
+        public string id = "";
+        public string name = "";
+        public string desc = "";
+        public string image = "";
+    }
+
+    public sealed class LocationDef
+    {
+        public string id = "";
+        public string name = "";
+        public string background = "";
+        public string unlock = "";
+        public string lockedLabel = "";
+        public string enterOnce = "";
+        public List<HotspotDef> hotspots = new List<HotspotDef>();
+    }
+
+    public sealed class HotspotDef
+    {
+        public string id = "";
+        public string label = "";
+        /// <summary>Left, top, width, height as fractions of the background.</summary>
+        public float[] rect = new float[0];
+        public List<ReactionDef> reactions = new List<ReactionDef>();
+    }
+
+    public sealed class ReactionDef
+    {
+        public string condition = "";
+        public string dialogue = "";
+    }
+
+    public sealed class DialogueDef
+    {
+        public string id = "";
+        public List<LineDef> lines = new List<LineDef>();
+        public List<ActionDef> then = new List<ActionDef>();
+    }
+
+    public sealed class LineDef
+    {
+        /// <summary>Empty means narration; the name tag is hidden.</summary>
+        public string who = "";
+        public string text = "";
+        /// <summary>null keeps the current background.</summary>
+        public string background;
+        /// <summary>null keeps the current portrait, "" hides it.</summary>
+        public string portrait;
+        /// <summary>null means "normal".</summary>
+        public string face;
+
+        /// <summary>Image name for the portrait on this line, or null when the line does not set one.</summary>
+        public string PortraitImage =>
+            string.IsNullOrEmpty(portrait) ? null : portrait + "_" + (string.IsNullOrEmpty(face) ? "normal" : face);
+    }
+
+    public sealed class ActionDef
+    {
+        public const string GiveEvidence = "giveEvidence";
+        public const string SetFlag = "setFlag";
+        public const string StartPuzzle = "startPuzzle";
+        public const string StartConfront = "startConfront";
+        public const string GoTo = "goTo";
+        public const string PlayDialogue = "playDialogue";
+        public const string EndChapter = "endChapter";
+
+        public string type = "";
+        public string id = "";
+    }
+
+    public sealed class PuzzleDef
+    {
+        public const string PickOne = "pick_one";
+        public const string SpotRegion = "spot_region";
+
+        public string id = "";
+        public int number;
+        public string title = "";
+        public string type = "";
+        public string question = "";
+        /// <summary>Picture the regions sit on (spot_region).</summary>
+        public string image = "";
+        /// <summary>Message for a wrong answer that has no message of its own.</summary>
+        public string wrong = "";
+        public string solved = "";
+        public List<PaperDef> reference = new List<PaperDef>();
+        public List<OptionDef> options = new List<OptionDef>();
+        public List<RegionDef> regions = new List<RegionDef>();
+        public TableDef table;
+        public List<string> hints = new List<string>();
+    }
+
+    public sealed class PaperDef
+    {
+        public string label = "";
+        public string image = "";
+        /// <summary>What is written on the paper. Shown by the placeholder art.</summary>
+        public string text = "";
+    }
+
+    public sealed class OptionDef
+    {
+        public string label = "";
+        public string image = "";
+        public string text = "";
+        public bool correct;
+        public string wrong = "";
+    }
+
+    public sealed class RegionDef
+    {
+        public string label = "";
+        public float[] rect = new float[0];
+        public bool correct;
+        public string wrong = "";
+    }
+
+    public sealed class TableDef
+    {
+        public List<string> columns = new List<string>();
+        public List<List<string>> rows = new List<List<string>>();
+        public string footer = "";
+    }
+
+    public sealed class ConfrontDef
+    {
+        public string id = "";
+        public string target = "";
+        public string portrait = "";
+        public bool optional;
+        public List<StageDef> stages = new List<StageDef>();
+    }
+
+    public sealed class StageDef
+    {
+        public List<StatementDef> statements = new List<StatementDef>();
+        public string wrongEvidence = "";
+        public string win = "";
+    }
+
+    public sealed class StatementDef
+    {
+        public string text = "";
+        public string press = "";
+        /// <summary>Evidence id that exposes this statement. Empty when there is none.</summary>
+        public string contradiction = "";
+    }
+}

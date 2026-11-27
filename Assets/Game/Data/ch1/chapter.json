@@ -1,0 +1,14 @@
+{
+  "id": "ch1",
+  "number": 1,
+  "title": "첫 출근",
+  "intro": "intro",
+  "startLocation": "desk",
+  "triggers": [
+    { "id": "all_clues", "if": "has:note & has:power & has:plan", "dialogue": "all_clues" }
+  ],
+  "ending": {
+    "title": "벽 너머에 누군가 있다",
+    "body": "벽 너머에 누군가 있다. 그리고 그 사람은 내 사원증을 알고 있다."
+  }
+}

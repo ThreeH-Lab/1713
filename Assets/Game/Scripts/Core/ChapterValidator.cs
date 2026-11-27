@@ -1,0 +1,431 @@
+using System.Collections.Generic;
+using System.Linq;
+
+namespace Game.Core
+{
+    /// <summary>
+    /// Checks one chapter's data for broken references, puzzles that cannot be solved,
+    /// places that cannot be reached and chapters that cannot be finished.
+    /// Returns a list of problems; an empty list means the data is sound.
+    /// </summary>
+    public static class ChapterValidator
+    {
+        static readonly HashSet<string> ActionTypes = new HashSet<string>
+        {
+            ActionDef.GiveEvidence, ActionDef.SetFlag, ActionDef.StartPuzzle, ActionDef.StartConfront,
+            ActionDef.GoTo, ActionDef.PlayDialogue, ActionDef.EndChapter,
+        };
+
+        static readonly HashSet<string> PuzzleTypes = new HashSet<string> { PuzzleDef.PickOne, PuzzleDef.SpotRegion };
+
+        public static List<string> Validate(ChapterData d)
+        {
+            var errors = new List<string>();
+            var v = new Run(d, errors);
+            v.CheckIds();
+            v.CheckChapter();
+            v.CheckLocations();
+            v.CheckDialogues();
+            v.CheckPuzzles();
+            v.CheckConfronts();
+            v.CheckFlags();
+            // Reachability only means something when the references are sound.
+            if (errors.Count == 0) v.CheckReachability();
+            return errors;
+        }
+
+        sealed class Run
+        {
+            readonly ChapterData d;
+            readonly List<string> errors;
+            readonly HashSet<string> evidenceIds, locationIds, dialogueIds, puzzleIds, confrontIds;
+            readonly HashSet<string> usedFlags = new HashSet<string>();
+
+            public Run(ChapterData data, List<string> errorList)
+            {
+                d = data;
+                errors = errorList;
+                evidenceIds = new HashSet<string>(d.evidence.Select(e => e.id));
+                locationIds = new HashSet<string>(d.locations.Select(l => l.id));
+                dialogueIds = new HashSet<string>(d.dialogues.Select(x => x.id));
+                puzzleIds = new HashSet<string>(d.puzzles.Select(p => p.id));
+                confrontIds = new HashSet<string>(d.confronts.Select(c => c.id));
+            }
+
+            void Add(string message) => errors.Add(message);
+
+            // ---- ids ----
+
+            public void CheckIds()
+            {
+                Unique("증거", d.evidence.Select(e => e.id));
+                Unique("장소", d.locations.Select(l => l.id));
+                Unique("퍼즐", d.puzzles.Select(p => p.id));
+                Unique("추궁", d.confronts.Select(c => c.id));
+                Unique("트리거", d.chapter.triggers.Select(t => t.id));
+                foreach (var e in d.evidence)
+                {
+                    if (e.name == "") Add($"증거 {e.id}: 이름이 없다.");
+                    if (e.desc == "") Add($"증거 {e.id}: 설명이 없다.");
+                }
+            }
+
+            void Unique(string kind, IEnumerable<string> ids)
+            {
+                var seen = new HashSet<string>();
+                foreach (string id in ids)
+                {
+                    if (id == "") Add($"{kind}: id가 비어 있는 항목이 있다.");
+                    else if (!seen.Add(id)) Add($"{kind} id \"{id}\"가 두 번 나온다.");
+                }
+            }
+
+            // ---- references ----
+
+            void NeedDialogue(string id, string where)
+            {
+                if (id == "") Add($"{where}: 대화 id가 비어 있다.");
+                else if (!dialogueIds.Contains(id)) Add($"{where}: 없는 대화 id \"{id}\".");
+            }
+
+            void NeedEvidence(string id, string where)
+            {
+                if (!evidenceIds.Contains(id)) Add($"{where}: 없는 증거 id \"{id}\".");
+            }
+
+            void CheckCondition(string expression, string where)
+            {
+                if (!Condition.TryParse(expression, out var condition, out string error))
+                {
+                    Add($"{where}: {error}");
+                    return;
+                }
+                foreach (var term in condition.Terms)
+                {
+                    if (term.IsFlag) usedFlags.Add(term.Id);
+                    else NeedEvidence(term.Id, $"{where} 조건식");
+                }
+            }
+
+            void CheckRect(float[] rect, string where)
+            {
+                if (rect.Length != 4)
+                {
+                    Add($"{where}: rect는 숫자 네 개(왼쪽, 위, 너비, 높이)여야 한다.");
+                    return;
+                }
+                if (rect[0] < 0 || rect[1] < 0 || rect[2] <= 0 || rect[3] <= 0 ||
+                    rect[0] + rect[2] > 1.0001f || rect[1] + rect[3] > 1.0001f)
+                    Add($"{where}: rect가 그림 밖으로 나가거나 크기가 0이다.");
+            }
+
+            static bool Overlap(float[] a, float[] b) =>
+                a.Length == 4 && b.Length == 4 &&
+                a[0] + Eps < b[0] + b[2] && b[0] + Eps < a[0] + a[2] &&
+                a[1] + Eps < b[1] + b[3] && b[1] + Eps < a[1] + a[3];
+
+            // Rects that only touch at an edge do not count as overlapping.
+            const float Eps = 0.0001f;
+
+            public void CheckChapter()
+            {
+                var c = d.chapter;
+                if (c.id == "") Add("chapter.json: id가 없다.");
+                if (c.title == "") Add("chapter.json: title이 없다.");
+                if (c.intro != "") NeedDialogue(c.intro, "chapter.json intro");
+                if (!locationIds.Contains(c.startLocation))
+                    Add($"chapter.json: startLocation \"{c.startLocation}\"은 없는 장소다.");
+                foreach (var t in c.triggers)
+                {
+                    CheckCondition(t.condition, $"트리거 {t.id}");
+                    NeedDialogue(t.dialogue, $"트리거 {t.id}");
+                    if (string.IsNullOrWhiteSpace(t.condition)) Add($"트리거 {t.id}: 조건식이 비어 있다.");
+                }
+                if (c.ending.title == "" || c.ending.body == "") Add("chapter.json: ending의 title과 body가 있어야 한다.");
+            }
+
+            public void CheckLocations()
+            {
+                foreach (var loc in d.locations)
+                {
+                    string lw = $"장소 {loc.id}";
+                    if (loc.name == "") Add($"{lw}: 이름이 없다.");
+                    if (loc.background == "") Add($"{lw}: 배경 그림 이름이 없다.");
+                    CheckCondition(loc.unlock, $"{lw} unlock");
+                    if (!string.IsNullOrWhiteSpace(loc.unlock) && loc.lockedLabel == "")
+                        Add($"{lw}: 잠금 조건이 있으면 lockedLabel(잠긴 이유)이 있어야 한다.");
+                    if (loc.enterOnce != "") NeedDialogue(loc.enterOnce, $"{lw} enterOnce");
+                    if (loc.hotspots.Count == 0) Add($"{lw}: 조사 지점이 없다.");
+                    Unique($"{lw}의 조사 지점", loc.hotspots.Select(h => h.id));
+
+                    for (int i = 0; i < loc.hotspots.Count; i++)
+                    {
+                        var h = loc.hotspots[i];
+                        string hw = $"{lw} 조사 지점 {h.id}";
+                        if (h.label == "") Add($"{hw}: 이름표가 없다.");
+                        CheckRect(h.rect, hw);
+                        for (int k = 0; k < i; k++)
+                            if (Overlap(h.rect, loc.hotspots[k].rect))
+                                Add($"{hw}: 조사 지점 {loc.hotspots[k].id}와 영역이 겹친다.");
+
+                        if (h.reactions.Count == 0) { Add($"{hw}: 반응이 없다."); continue; }
+                        foreach (var r in h.reactions)
+                        {
+                            CheckCondition(r.condition, hw);
+                            NeedDialogue(r.dialogue, hw);
+                        }
+                        // The last reaction has no condition, so pressing a hotspot always does something.
+                        if (!string.IsNullOrWhiteSpace(h.reactions[h.reactions.Count - 1].condition))
+                            Add($"{hw}: 마지막 반응은 조건이 없어야 한다. 그렇지 않으면 눌러도 아무 일이 없을 수 있다.");
+                    }
+                }
+            }
+
+            public void CheckDialogues()
+            {
+                foreach (var dlg in d.dialogues)
+                {
+                    string w = $"대화 {dlg.id}";
+                    if (dlg.lines.Count == 0) Add($"{w}: 줄이 없다.");
+                    foreach (var line in dlg.lines)
+                        if (string.IsNullOrWhiteSpace(line.text)) Add($"{w}: 본문이 빈 줄이 있다.");
+
+                    foreach (var a in dlg.then)
+                    {
+                        switch (a.type)
+                        {
+                            case ActionDef.GiveEvidence: NeedEvidence(a.id, $"{w} giveEvidence"); break;
+                            case ActionDef.SetFlag:
+                                if (a.id == "") Add($"{w} setFlag: 플래그 id가 없다.");
+                                break;
+                            case ActionDef.StartPuzzle:
+                                if (!puzzleIds.Contains(a.id)) Add($"{w} startPuzzle: 없는 퍼즐 id \"{a.id}\".");
+                                break;
+                            case ActionDef.StartConfront:
+                                if (!confrontIds.Contains(a.id)) Add($"{w} startConfront: 없는 추궁 id \"{a.id}\".");
+                                break;
+                            case ActionDef.GoTo:
+                                if (!locationIds.Contains(a.id)) Add($"{w} goTo: 없는 장소 id \"{a.id}\".");
+                                break;
+                            case ActionDef.PlayDialogue: NeedDialogue(a.id, $"{w} playDialogue"); break;
+                            case ActionDef.EndChapter: break;
+                            default:
+                                Add($"{w}: 알 수 없는 동작 \"{a.type}\". 쓸 수 있는 동작: {string.Join(", ", ActionTypes)}");
+                                break;
+                        }
+                    }
+                }
+            }
+
+            public void CheckPuzzles()
+            {
+                Unique("퍼즐 번호", d.puzzles.Select(p => p.number.ToString()));
+                foreach (var p in d.puzzles)
+                {
+                    string w = $"퍼즐 {p.id}";
+                    if (p.number <= 0) Add($"{w}: 번호가 없다.");
+                    if (p.title == "") Add($"{w}: 제목이 없다.");
+                    if (p.question == "") Add($"{w}: 문제 문장이 없다.");
+                    if (p.hints.Count == 0 || p.hints.Any(string.IsNullOrWhiteSpace)) Add($"{w}: 힌트가 최소 한 개 있어야 한다.");
+                    NeedDialogue(p.solved, $"{w} solved");
+
+                    if (!PuzzleTypes.Contains(p.type))
+                    {
+                        Add($"{w}: 알 수 없는 퍼즐 종류 \"{p.type}\".");
+                        continue;
+                    }
+
+                    if (p.type == PuzzleDef.PickOne)
+                    {
+                        if (p.options.Count < 2) Add($"{w}: 보기가 두 개 이상 있어야 한다.");
+                        int correct = p.options.Count(o => o.correct);
+                        if (correct != 1) Add($"{w}: 정답인 보기가 정확히 하나여야 한다. 지금은 {correct}개다.");
+                        foreach (var o in p.options)
+                        {
+                            if (o.label == "") Add($"{w}: 이름이 없는 보기가 있다.");
+                            if (!o.correct && o.wrong == "" && p.wrong == "")
+                                Add($"{w} 보기 \"{o.label}\": 틀렸을 때 보여줄 문구가 없다.");
+                        }
+                    }
+                    else
+                    {
+                        if (p.image == "") Add($"{w}: 영역을 올릴 그림(image)이 없다.");
+                        if (p.regions.Count < 2) Add($"{w}: 누를 수 있는 영역이 두 개 이상 있어야 한다.");
+                        int correct = p.regions.Count(r => r.correct);
+                        if (correct != 1) Add($"{w}: 정답인 영역이 정확히 하나여야 한다. 지금은 {correct}개다.");
+                        for (int i = 0; i < p.regions.Count; i++)
+                        {
+                            var r = p.regions[i];
+                            CheckRect(r.rect, $"{w} 영역 \"{r.label}\"");
+                            if (r.label == "") Add($"{w}: 이름이 없는 영역이 있다.");
+                            if (!r.correct && r.wrong == "" && p.wrong == "")
+                                Add($"{w} 영역 \"{r.label}\": 틀렸을 때 보여줄 문구가 없다.");
+                            for (int k = 0; k < i; k++)
+                                if (Overlap(r.rect, p.regions[k].rect))
+                                    Add($"{w}: 영역 \"{r.label}\"와 \"{p.regions[k].label}\"가 겹친다.");
+                        }
+                    }
+
+                    if (p.table != null)
+                        foreach (var row in p.table.rows)
+                            if (row.Count != p.table.columns.Count)
+                                Add($"{w}: 표의 줄마다 칸 수가 제목 줄과 같아야 한다.");
+                }
+            }
+
+            public void CheckConfronts()
+            {
+                foreach (var c in d.confronts)
+                {
+                    string w = $"추궁 {c.id}";
+                    if (c.target == "") Add($"{w}: 상대 이름(target)이 없다.");
+                    if (c.stages.Count == 0) Add($"{w}: 단계가 없다.");
+                    for (int i = 0; i < c.stages.Count; i++)
+                    {
+                        var s = c.stages[i];
+                        string sw = $"{w} {i + 1}단계";
+                        NeedDialogue(s.wrongEvidence, $"{sw} wrongEvidence");
+                        NeedDialogue(s.win, $"{sw} win");
+                        if (s.statements.Count == 0) Add($"{sw}: 문장이 없다.");
+                        if (s.statements.Count(st => st.contradiction != "") != 1)
+                            Add($"{sw}: 모순이 있는 문장이 정확히 하나여야 한다.");
+                        foreach (var st in s.statements)
+                        {
+                            if (st.text == "") Add($"{sw}: 본문이 빈 문장이 있다.");
+                            NeedDialogue(st.press, $"{sw} press");
+                            if (st.contradiction != "") NeedEvidence(st.contradiction, $"{sw} contradiction");
+                        }
+                    }
+                }
+            }
+
+            public void CheckFlags()
+            {
+                var known = new HashSet<string>();
+                foreach (var dlg in d.dialogues)
+                    foreach (var a in dlg.then)
+                        if (a.type == ActionDef.SetFlag) known.Add(a.id);
+                foreach (var loc in d.locations) known.Add(GameState.EnteredFlag(loc.id));
+                foreach (var t in d.chapter.triggers) known.Add(GameState.FiredFlag(t.id));
+                foreach (string flag in usedFlags)
+                    if (!known.Contains(flag)) Add($"조건식에 쓰인 플래그 \"{flag}\"를 설정하는 곳이 없다.");
+            }
+
+            // ---- reachability ----
+
+            public void CheckReachability()
+            {
+                var all = Simulate(false);
+                foreach (var loc in d.locations)
+                    if (!all.locations.Contains(loc.id)) Add($"장소 {loc.id}: 갈 수 없는 장소다. 잠금 조건을 채울 방법이 없다.");
+                foreach (var e in d.evidence)
+                    if (!all.evidence.Contains(e.id)) Add($"증거 {e.id}: 얻을 방법이 없다.");
+                foreach (var p in d.puzzles)
+                    if (!all.puzzles.Contains(p.id)) Add($"퍼즐 {p.id}: 시작할 방법이 없다.");
+                foreach (var c in d.confronts)
+                    if (!all.confronts.Contains(c.id)) Add($"추궁 {c.id}: 시작할 방법이 없다.");
+                foreach (var dlg in d.dialogues)
+                    if (!all.dialogues.Contains(dlg.id)) Add($"대화 {dlg.id}: 어디에서도 재생되지 않는다.");
+                if (!all.ended) Add("이 장을 끝낼 방법이 없다. endChapter에 닿는 길이 없다.");
+                else if (!Simulate(true).ended)
+                    Add("선택 사항인 추궁(optional)을 하지 않으면 이 장을 끝낼 수 없다.");
+            }
+
+            sealed class Reached
+            {
+                public readonly HashSet<string> evidence = new HashSet<string>();
+                public readonly HashSet<string> flags = new HashSet<string>();
+                public readonly HashSet<string> locations = new HashSet<string>();
+                public readonly HashSet<string> dialogues = new HashSet<string>();
+                public readonly HashSet<string> puzzles = new HashSet<string>();
+                public readonly HashSet<string> confronts = new HashSet<string>();
+                public bool ended;
+
+                public int Size => evidence.Count + flags.Count + locations.Count + dialogues.Count +
+                                   puzzles.Count + confronts.Count + (ended ? 1 : 0);
+            }
+
+            // Collects everything a player could ever reach. A negated term (!has:, !flag:) counts as
+            // possible, because there is some earlier moment when the player does not have it yet.
+            Reached Simulate(bool skipOptionalConfronts)
+            {
+                var r = new Reached();
+                Play(r, d.chapter.intro, skipOptionalConfronts);
+                r.locations.Add(d.chapter.startLocation);
+
+                int before;
+                do
+                {
+                    before = r.Size;
+                    foreach (var loc in d.locations)
+                    {
+                        if (!r.locations.Contains(loc.id) && Possible(r, loc.unlock)) r.locations.Add(loc.id);
+                        if (!r.locations.Contains(loc.id)) continue;
+                        r.flags.Add(GameState.EnteredFlag(loc.id));
+                        Play(r, loc.enterOnce, skipOptionalConfronts);
+                        foreach (var h in loc.hotspots)
+                            foreach (var reaction in h.reactions)
+                                if (Possible(r, reaction.condition)) Play(r, reaction.dialogue, skipOptionalConfronts);
+                    }
+                    foreach (var t in d.chapter.triggers)
+                    {
+                        if (!Possible(r, t.condition)) continue;
+                        r.flags.Add(GameState.FiredFlag(t.id));
+                        Play(r, t.dialogue, skipOptionalConfronts);
+                    }
+                    foreach (var c in d.confronts)
+                    {
+                        if (!r.confronts.Contains(c.id)) continue;
+                        foreach (var stage in c.stages)
+                        {
+                            foreach (var st in stage.statements) Play(r, st.press, skipOptionalConfronts);
+                            Play(r, stage.wrongEvidence, skipOptionalConfronts);
+                            // Later stages open only after this one is won.
+                            if (!stage.statements.Any(st => st.contradiction != "" && r.evidence.Contains(st.contradiction)))
+                                break;
+                            Play(r, stage.win, skipOptionalConfronts);
+                        }
+                    }
+                } while (r.Size != before);
+                return r;
+            }
+
+            static bool Possible(Reached r, string expression)
+            {
+                foreach (var term in Condition.Parse(expression).Terms)
+                {
+                    if (term.Negated) continue;
+                    if (!(term.IsFlag ? r.flags : r.evidence).Contains(term.Id)) return false;
+                }
+                return true;
+            }
+
+            void Play(Reached r, string dialogueId, bool skipOptionalConfronts)
+            {
+                if (string.IsNullOrEmpty(dialogueId) || !r.dialogues.Add(dialogueId)) return;
+                var dlg = d.FindDialogue(dialogueId);
+                if (dlg == null) return;
+                foreach (var a in dlg.then)
+                {
+                    switch (a.type)
+                    {
+                        case ActionDef.GiveEvidence: r.evidence.Add(a.id); break;
+                        case ActionDef.SetFlag: r.flags.Add(a.id); break;
+                        case ActionDef.GoTo: r.locations.Add(a.id); break;
+                        case ActionDef.PlayDialogue: Play(r, a.id, skipOptionalConfronts); break;
+                        case ActionDef.EndChapter: r.ended = true; break;
+                        case ActionDef.StartPuzzle:
+                            r.puzzles.Add(a.id);
+                            Play(r, d.FindPuzzle(a.id)?.solved, skipOptionalConfronts);
+                            break;
+                        case ActionDef.StartConfront:
+                            var confront = d.FindConfront(a.id);
+                            if (confront != null && !(skipOptionalConfronts && confront.optional))
+                                r.confronts.Add(a.id);
+                            break;
+                    }
+                }
+            }
+        }
+    }
+}

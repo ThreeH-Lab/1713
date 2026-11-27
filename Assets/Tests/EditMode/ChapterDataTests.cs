@@ -1,0 +1,182 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using Game.Core;
+using NUnit.Framework;
+using UnityEngine;
+
+namespace Game.Tests
+{
+    /// <summary>
+    /// Data validation. Every chapter folder under Assets/Game/Data is checked, so a new
+    /// chapter is covered as soon as its folder exists.
+    /// </summary>
+    public class ChapterDataTests
+    {
+        static string DataRoot => Path.Combine(Application.dataPath, "Game", "Data");
+
+        static IEnumerable<string> ChapterFolders()
+        {
+            if (!Directory.Exists(DataRoot)) return new string[0];
+            return Directory.GetDirectories(DataRoot).Select(Path.GetFileName).OrderBy(n => n).ToArray();
+        }
+
+        static ChapterFiles Ch1Files() => ChapterLoader.ReadFolder(Path.Combine(DataRoot, "ch1"));
+
+        static string Replace(string text, string from, string to)
+        {
+            Assert.That(text, Does.Contain(from), "테스트가 바꾸려는 글자가 데이터에 없다: " + from);
+            return text.Replace(from, to);
+        }
+
+        static List<string> Errors(ChapterFiles files) => ChapterValidator.Validate(ChapterLoader.Parse(files));
+
+        static void AssertHasError(ChapterFiles files, string expectedPart)
+        {
+            var errors = Errors(files);
+            Assert.That(errors.Any(e => e.Contains(expectedPart)), Is.True,
+                $"\"{expectedPart}\"가 들어간 오류가 나와야 한다. 실제 오류:\n" + string.Join("\n", errors));
+        }
+
+        // ---- real data ----
+
+        [Test]
+        public void AtLeastOneChapterExists()
+        {
+            Assert.That(ChapterFolders(), Is.Not.Empty);
+        }
+
+        [TestCaseSource(nameof(ChapterFolders))]
+        public void ChapterLoadsAndPassesValidation(string folder)
+        {
+            var data = ChapterLoader.LoadFolder(Path.Combine(DataRoot, folder));
+            var errors = ChapterValidator.Validate(data);
+            Assert.That(errors, Is.Empty, "데이터 오류:\n" + string.Join("\n", errors));
+            Assert.That(data.chapter.id, Is.EqualTo(folder), "chapter.json의 id는 폴더 이름과 같아야 한다.");
+        }
+
+        [Test]
+        public void Chapter1HasExpectedContent()
+        {
+            var data = ChapterLoader.Parse(Ch1Files());
+            Assert.That(data.evidence.Select(e => e.id),
+                Is.EquivalentTo(new[] { "memo", "order", "note", "power", "plan", "talk" }));
+            Assert.That(data.locations.Select(l => l.id), Is.EqualTo(new[] { "desk", "common", "corr" }));
+            Assert.That(data.puzzles.Count, Is.EqualTo(3));
+            Assert.That(data.confronts.Count, Is.EqualTo(1));
+            Assert.That(data.FindDialogue("intro").lines.Count, Is.EqualTo(5));
+            Assert.That(data.FindDialogue("intro").lines[2].PortraitImage, Is.EqualTo("senior_normal"));
+            Assert.That(data.FindLocation("corr").unlock, Is.EqualTo("has:note & has:power & has:plan"));
+        }
+
+        // ---- broken data must be caught ----
+
+        [Test]
+        public void CatchesUnknownEvidenceId()
+        {
+            var f = Ch1Files();
+            f.dialogues = Replace(f.dialogues, "{ \"do\": \"giveEvidence\", \"id\": \"note\" }",
+                "{ \"do\": \"giveEvidence\", \"id\": \"nope\" }");
+            AssertHasError(f, "없는 증거 id \"nope\"");
+        }
+
+        [Test]
+        public void CatchesUnknownEvidenceInCondition()
+        {
+            var f = Ch1Files();
+            f.locations = Replace(f.locations, "\"if\": \"!has:order\", \"dialogue\": \"desk_tray_before\"",
+                "\"if\": \"!has:ordr\", \"dialogue\": \"desk_tray_before\"");
+            AssertHasError(f, "없는 증거 id \"ordr\"");
+        }
+
+        [Test]
+        public void CatchesUnknownDialogueId()
+        {
+            var f = Ch1Files();
+            f.locations = Replace(f.locations, "\"dialogue\": \"desk_drawer\"", "\"dialogue\": \"desk_drawerx\"");
+            AssertHasError(f, "없는 대화 id \"desk_drawerx\"");
+        }
+
+        [Test]
+        public void CatchesUnknownPuzzleAndAction()
+        {
+            var f = Ch1Files();
+            f.dialogues = Replace(f.dialogues, "\"id\": \"p01\"", "\"id\": \"p99\"");
+            AssertHasError(f, "없는 퍼즐 id \"p99\"");
+
+            f = Ch1Files();
+            f.dialogues = Replace(f.dialogues, "\"do\": \"endChapter\"", "\"do\": \"finish\"");
+            AssertHasError(f, "알 수 없는 동작 \"finish\"");
+        }
+
+        [Test]
+        public void CatchesLocationThatCannotBeUnlocked()
+        {
+            var f = Ch1Files();
+            // "ghost" exists as evidence but nothing ever gives it.
+            f.evidence = Replace(f.evidence, "{ \"id\": \"memo\"",
+                "{ \"id\": \"ghost\", \"name\": \"x\", \"desc\": \"x\", \"image\": \"\" }, { \"id\": \"memo\"");
+            f.locations = Replace(f.locations, "\"unlock\": \"has:note & has:power & has:plan\"",
+                "\"unlock\": \"has:note & has:power & has:ghost\"");
+            AssertHasError(f, "장소 corr: 갈 수 없는 장소");
+            AssertHasError(f, "증거 ghost: 얻을 방법이 없다");
+            AssertHasError(f, "이 장을 끝낼 방법이 없다");
+        }
+
+        [Test]
+        public void CatchesPuzzleWithoutCorrectAnswer()
+        {
+            var f = Ch1Files();
+            f.puzzles = Replace(f.puzzles, "\"correct\": true", "\"correct\": false");
+            AssertHasError(f, "퍼즐 p01: 정답인 보기가 정확히 하나여야 한다");
+            AssertHasError(f, "퍼즐 p03: 정답인 영역이 정확히 하나여야 한다");
+        }
+
+        [Test]
+        public void CatchesPuzzleWithoutHint()
+        {
+            var f = Ch1Files();
+            f.puzzles = Replace(f.puzzles, "\"hints\": [ \"글의 내용 말고 서명의 끝을 본다.\" ]", "\"hints\": []");
+            AssertHasError(f, "퍼즐 p01: 힌트가 최소 한 개");
+        }
+
+        [Test]
+        public void CatchesBadConditionSyntax()
+        {
+            var f = Ch1Files();
+            f.locations = Replace(f.locations, "\"unlock\": \"has:note & has:power & has:plan\"",
+                "\"unlock\": \"note and power\"");
+            AssertHasError(f, "읽을 수 없다");
+        }
+
+        [Test]
+        public void CatchesChapterBlockedByOptionalConfront()
+        {
+            var f = Ch1Files();
+            // Make the corridor need the evidence that only the optional confront gives.
+            f.locations = Replace(f.locations, "\"unlock\": \"has:note & has:power & has:plan\"",
+                "\"unlock\": \"has:note & has:power & has:talk\"");
+            AssertHasError(f, "선택 사항인 추궁");
+        }
+
+        [Test]
+        public void CatchesHotspotThatCanDoNothing()
+        {
+            var f = Ch1Files();
+            f.locations = Replace(f.locations, "{ \"if\": \"\", \"dialogue\": \"desk_tray_after\" }",
+                "{ \"if\": \"has:order\", \"dialogue\": \"desk_tray_after\" }");
+            AssertHasError(f, "마지막 반응은 조건이 없어야 한다");
+        }
+
+        [Test]
+        public void BrokenJsonReportsFileAndLine()
+        {
+            var f = Ch1Files();
+            f.evidence = "[\n  { \"id\": \"memo\" \"name\": \"x\" }\n]";
+            var e = Assert.Throws<DataException>(() => ChapterLoader.Parse(f));
+            Assert.That(e.Message, Does.Contain("evidence.json"));
+            Assert.That(e.Message, Does.Contain("2번째 줄"));
+        }
+    }
+}

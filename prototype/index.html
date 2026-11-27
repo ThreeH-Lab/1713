@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>1713호 프로토타입</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Gowun+Dodum&family=Nanum+Pen+Script&display=swap" rel="stylesheet">
+<style>
+/* 레이아웃: 위 상태줄, 가운데 장면(조사·퍼즐·추궁), 아래 이름표 달린 대화 상자. 수치 게이지 없음. 단일 테마. */
+:root{
+  color-scheme: light;
+  --frame:#18203a;     /* 바깥 틀 */
+  --edge:#0c1226;      /* 굵은 외곽선 */
+  --box:#f6f2e9;       /* 대화 상자 */
+  --ink:#1a2036;       /* 글자 */
+  --tab:#2c6f74;       /* 이름표, 증언 */
+  --gold:#e8b541;      /* 누를 수 있는 것 */
+  --alert:#d8463a;     /* 모순 도장 */
+  --paper:#fbf6e6;     /* 메모지 */
+  --display:"Black Han Sans","Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+  --body:"Gowun Dodum","Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+  --hand:"Nanum Pen Script","Gowun Dodum",cursive;
+}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:var(--frame);color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.55;word-break:keep-all}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid var(--alert);outline-offset:2px}
+button:disabled{opacity:.45;cursor:default}
+[hidden]{display:none!important}
+.app{height:100%;max-width:900px;margin:0 auto;padding:10px 16px 14px;display:flex;flex-direction:column;gap:10px}
+
+.top{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;color:#dfe5f5}
+.chip{font-family:var(--display);font-size:15px;background:var(--gold);color:var(--edge);padding:2px 12px;border-radius:14px}
+.place{font-size:14px}
+.btn{font-family:var(--display);font-size:16px;background:var(--gold);color:var(--edge);border:3px solid var(--edge);border-radius:10px;padding:5px 16px;box-shadow:0 3px 0 var(--edge)}
+.btn:active:not(:disabled){transform:translateY(2px);box-shadow:0 1px 0 var(--edge)}
+.btn.alt{background:var(--box)}
+.btn.red{background:var(--alert);color:#fff}
+.top .btn{margin-left:auto;font-size:14px;padding:3px 12px}
+
+.stage{position:relative;flex:1;min-height:230px;border:4px solid var(--edge);border-radius:14px;overflow:hidden;background:#27324f}
+.layer{position:absolute;inset:0}
+/* 배경 */
+.street{background:linear-gradient(#9fc3d8 0 58%,#6d7688 58% 62%,#4a5163 62%)}
+.street i{position:absolute;left:50%;bottom:38%;width:36%;height:56%;transform:translateX(-50%);border:4px solid var(--edge);background:
+  repeating-linear-gradient(90deg,transparent 0 14px,#31456e 14px 18px),repeating-linear-gradient(0deg,#cfe3ee 0 10px,#31456e 10px 18px)}
+.street b{position:absolute;left:13%;bottom:20%;width:7px;height:30%;background:var(--edge)}
+.street b::before{content:"28년";position:absolute;left:-38px;top:-36px;width:84px;height:42px;background:var(--paper);border:3px solid var(--edge);font-family:var(--hand);font-size:26px;text-align:center;line-height:36px;font-weight:400}
+.office{background:linear-gradient(#cdd9df 0 60%,#8b97a6 60%)}
+.office::before{content:"";position:absolute;left:8%;right:8%;top:12%;height:26%;background:repeating-linear-gradient(90deg,#a9c9dc 0 19%,#eef3f5 19% 20%);border:4px solid var(--edge)}
+.office::after{content:"";position:absolute;left:0;right:0;bottom:0;height:22%;background:#5c6a82;border-top:4px solid var(--edge)}
+.desk{background:#7b5a3c;background-image:repeating-linear-gradient(90deg,#0000 0 60px,#0001 60px 62px)}
+/* 인물 임시 그림 */
+.por{position:absolute;left:50%;bottom:0;width:190px;height:74%;transform:translateX(-50%)}
+.por .head{position:absolute;left:50%;top:0;width:92px;height:104px;transform:translateX(-50%);background:#edcfae;border:4px solid var(--edge);border-radius:46px 46px 40px 40px;z-index:1}
+.por .head::before{content:"";position:absolute;left:-4px;right:-4px;top:-4px;height:44px;background:var(--edge);border-radius:46px 46px 12px 30px}
+.por .body{position:absolute;left:0;right:0;top:92px;bottom:0;background:var(--tab);border:4px solid var(--edge);border-bottom:0;border-radius:60px 60px 0 0}
+.por .body::before{content:"";position:absolute;left:50%;top:0;width:34px;height:70px;transform:translateX(-50%);background:#fff;border:4px solid var(--edge);border-top:0;clip-path:polygon(0 0,100% 0,50% 100%)}
+.por.sec .body{background:#4b4f63}
+/* 조사 지점 */
+.hs{position:absolute;border:4px solid var(--edge);box-shadow:0 5px 0 #0005;font-family:var(--display);font-size:15px;display:flex;align-items:flex-end;justify-content:center;padding:4px}
+.hs span{background:var(--gold);border:2px solid var(--edge);border-radius:8px;padding:0 8px}
+.hs:hover{filter:brightness(1.08)}
+.hs.done span{background:#cfd3db}
+.hs.memo{left:8%;top:22%;width:22%;height:34%;background:var(--paper);transform:rotate(-4deg)}
+.hs.tray{right:9%;top:16%;width:26%;height:40%;background:#d9dde6}
+.hs.tray::before{content:"";position:absolute;left:10%;right:10%;top:12%;height:42%;background:repeating-linear-gradient(0deg,var(--paper) 0 8px,#b9b29c 8px 10px)}
+.hs.drawer{left:34%;bottom:6%;width:32%;height:22%;background:#5e4329}
+.hs.drawer::before{content:"";position:absolute;left:35%;right:35%;top:22%;height:10px;background:#c9a24a;border:2px solid var(--edge);border-radius:5px}
+.hs.next{left:38%;top:8%;width:20%;height:24%;background:#94a3b8}
+.common{background:linear-gradient(#d6dde0 0 64%,#7f8b9c 64%)}
+.corr{background:#2a3350}
+.corr::before{content:"";position:absolute;inset:0;background:#3b4668;clip-path:polygon(0 100%,100% 100%,64% 60%,36% 60%)}
+.corr::after{content:"";position:absolute;inset:0;background:#222a44;clip-path:polygon(0 0,100% 0,64% 26%,36% 26%)}
+.hs.board{left:7%;top:10%;width:26%;height:36%;background:#b58a55}
+.hs.board::before{content:"";position:absolute;left:12%;top:12%;width:34%;height:44%;background:var(--paper);box-shadow:60px 8px 0 #fff}
+.hs.copier{right:7%;bottom:8%;width:24%;height:46%;background:#e3e6ec}
+.hs.copier::before{content:"";position:absolute;left:8%;right:8%;top:8%;height:16%;background:var(--paper);border:2px solid var(--edge)}
+.hs.water{left:40%;bottom:8%;width:13%;height:44%;background:#9fd0e6;border-radius:30px 30px 6px 6px}
+.hs.sasu{left:58%;bottom:8%;width:13%;height:56%;background:var(--tab);border-radius:40px 40px 0 0}
+.hs.sasu::before{content:"";position:absolute;left:50%;top:-34px;width:44px;height:48px;transform:translateX(-50%);background:#edcfae;border:4px solid var(--edge);border-radius:22px}
+.hs.door{left:13%;top:30%;width:13%;height:52%;background:#6d7a99;transform:skewY(12deg)}
+.hs.cctv{left:44%;top:6%;width:12%;height:13%;background:#11162a;border-radius:8px}
+.hs.wall{left:36%;top:26%;width:28%;height:34%;background:#4a5578}
+.tbl{display:grid;grid-template-columns:repeat(4,auto);gap:4px 14px;background:var(--paper);border:3px solid var(--edge);padding:10px 14px;font-variant-numeric:tabular-nums;font-size:16px}
+.tbl b{font-weight:700;text-align:right}
+.tbl .sum{grid-column:1/-1;border-top:2px solid var(--edge);padding-top:4px;font-weight:700;text-align:right}
+.opts{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.plan{width:min(640px,100%);background:var(--paper);border:3px solid var(--edge);padding:8px;display:flex;flex-direction:column;gap:6px;font-size:13px}
+.plan .dim{text-align:center;border-bottom:2px solid var(--edge)}
+.plan .row{display:flex;gap:3px;align-items:stretch;min-height:120px}
+.plan button{border:2px solid var(--edge);background:#fff;font-size:13px;padding:2px}
+.plan button:hover{background:var(--gold)}
+.plan .core{flex:6;display:flex;flex-direction:column;gap:3px}
+.plan .core button{flex:1}
+.plan .mid{flex:36;display:flex;flex-direction:column;gap:3px;min-width:0}
+.plan .rooms{flex:1;display:grid;grid-template-columns:repeat(6,1fr);gap:3px}
+.plan .rooms span{border:2px solid var(--edge);display:flex;align-items:center;justify-content:center;background:#eee8d6;font-size:12px}
+.plan .hall{flex:0 0 26px}
+.plan .endw{flex:3;background:#8d8771}
+/* 퍼즐 */
+.puz{background:#2c6f74;display:flex;flex-direction:column;align-items:center;gap:8px;padding:10px;overflow-y:auto}
+.puz h2{font-family:var(--display);font-weight:400;font-size:22px;margin:0;color:#fff}
+.puz h2 em{font-style:normal;background:var(--gold);color:var(--edge);padding:0 10px;border-radius:12px;margin-right:8px}
+.memos{display:flex;flex-wrap:wrap;justify-content:center;gap:12px}
+.mm{background:var(--paper);border:3px solid var(--edge);font-family:var(--hand);font-size:24px;line-height:1.2;padding:10px 12px 6px;width:min(215px,42vw);text-align:left;box-shadow:0 5px 0 #0004}
+.mm small{display:block;font-family:var(--body);font-size:12px;margin-bottom:2px;color:#6a6048}
+.mm.h div{transform:skewX(-6deg)}
+.mm svg{display:block;width:118px;height:28px;margin-left:auto}
+.mm svg path{fill:none;stroke:var(--ink);stroke-width:2.4;stroke-linecap:round}
+button.mm:hover{background:#fff}
+/* 수첩 */
+.book{position:absolute;inset:10px;z-index:6;background:var(--box);border:4px solid var(--edge);border-radius:12px;padding:12px 14px;overflow-y:auto;display:flex;flex-direction:column;gap:8px}
+.book h2{font-family:var(--display);font-weight:400;font-size:20px;margin:0;display:flex;justify-content:space-between;align-items:center}
+.ev{border:3px solid var(--edge);border-radius:10px;padding:8px 10px;background:#fff;display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center}
+.ev b{font-family:var(--display);font-weight:400;font-size:17px;flex:0 0 100%}
+.ev p{margin:0;flex:1 1 240px;font-size:15px}
+/* 도장 */
+.stamp{position:absolute;inset:0;z-index:7;display:flex;align-items:center;justify-content:center;background:#fff8;pointer-events:none}
+.stamp span{font-family:var(--display);font-size:clamp(60px,16vw,120px);color:var(--alert);border:8px solid var(--alert);padding:0 24px;border-radius:14px;transform:rotate(-8deg);background:#fff}
+/* 표지 */
+.cover{position:absolute;inset:0;z-index:8;background:var(--frame);color:#eef1fa;display:flex;flex-direction:column;justify-content:center;gap:12px;padding:22px;overflow-y:auto}
+.cover h1{font-family:var(--display);font-weight:400;font-size:clamp(40px,9vw,70px);margin:0;line-height:1.05}
+.cover h1 span{color:var(--gold)}
+.cover p{margin:0;max-width:58ch}
+.cover ul{margin:0;padding-left:20px;max-width:58ch}
+.cover .btn{align-self:flex-start}
+
+/* 대화 상자 */
+.box{position:relative;background:var(--box);border:4px solid var(--edge);border-radius:14px;padding:22px 16px 12px;min-height:150px;display:flex;flex-direction:column;gap:10px}
+.who{position:absolute;left:14px;top:-16px;font-family:var(--display);font-size:16px;background:var(--tab);color:#fff;border:3px solid var(--edge);border-radius:10px;padding:0 14px}
+.txt{max-width:62ch;min-height:3.1em;white-space:pre-wrap}
+.box.tes .txt{color:var(--tab);font-weight:700}
+.ctrl{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;margin-top:auto}
+@media (max-width:480px){body{font-size:16px}.mm{font-size:20px}.hs{font-size:13px}}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="top">
+    <span class="chip">1장 · 첫 출근</span><span class="place" id="place"></span>
+    <button class="btn alt" id="bookBtn" type="button">수첩 <span id="evN">0</span></button>
+  </div>
+  <div class="stage">
+    <div class="layer" id="bg"></div>
+    <div class="layer" id="por" hidden></div>
+    <div class="layer" id="hot" hidden></div>
+    <div class="layer puz" id="puz" hidden></div>
+    <div class="book" id="book" hidden></div>
+    <div class="stamp" id="stamp" hidden><span>모순!</span></div>
+    <div class="cover" id="cover"></div>
+  </div>
+  <div class="box" id="box">
+    <div class="who" id="who" hidden></div>
+    <div class="txt" id="txt"></div>
+    <div class="ctrl" id="ctrl"></div>
+  </div>
+</div>
+<script>
+(function(){
+"use strict";
+var $=function(id){return document.getElementById(id);};
+var S,queue,qi,onDone;
+
+var EV={
+  memo:{n:'환영 메모',d:'회장의 친필 환영 메모. 신입 중에서 내 책상에만 놓여 있었다. 글자가 조금 누워 있다.'},
+  order:{n:'지시서 「나」',d:'같은 날 내려온 지시서 두 장 중 하나. 서명 끝이 방명록의 회장 글씨와 다르다.'},
+  note:{n:'전임자의 쪽지',d:'서랍 밑에 붙어 있던 쪽지. "목요일, 17층, 벽을 두드려볼 것."'},
+  power:{n:'17층 전력 명세',d:'12개 호실의 합계보다 층 전체 사용량이 380kWh 많다. 방 하나가 더 있는 셈이다.'},
+  plan:{n:'17층 평면도',d:'복도 끝 벽의 두께가 3m다. 방 하나가 들어갈 자리다.'},
+  talk:{n:'사수의 말',d:'전에 내 자리를 쓰던 사람도 지시서 글씨를 물었고, 석 달 뒤 회사를 나갔다.'}
+};
+var LOC={
+  desk:{n:'내 자리',hs:[['memo','메모지'],['next','옆자리'],['tray','결재함'],['drawer','서랍']]},
+  common:{n:'12층 공용 공간',hs:[['board','게시판'],['water','정수기'],['sasu','사수'],['copier','복사기']]},
+  corr:{n:'17층 복도',hs:[['door','1712호'],['cctv','CCTV'],['wall','복도 끝']]}
+};
+var BG={street:['본사 정문 앞','<div class="layer street"><i></i><b></b></div>'],
+        office:['12층 사무실','<div class="layer office"></div>'],
+        desk:['내 자리','<div class="layer desk"></div>'],
+        common:['12층 공용 공간','<div class="layer common"></div>'],
+        corr:['17층 복도','<div class="layer corr"></div>']};
+var POR={sasu:'<div class="por"><div class="head"></div><div class="body"></div></div>'};
+var SIG_C='<svg viewBox="0 0 118 28" aria-hidden="true"><path d="M6 19 C22 3,40 29,62 13 S98 21,112 5"/></svg>';
+var SIG_H='<svg viewBox="0 0 118 28" aria-hidden="true"><path d="M6 19 C22 3,40 29,62 13 S98 21,104 18"/><path d="M112 18 l.1 0"/></svg>';
+function mm(label,text,h,btn){var t=btn?'button':'div';return '<'+t+(btn?' type="button"':'')+' class="mm'+(h?' h':'')+'"><small>'+label+'</small><div>'+text+'</div>'+(h?SIG_H:SIG_C)+'</'+t+'>';}
+
+function setBg(k){if(S.bg===k){return;}S.bg=k;$('bg').innerHTML=BG[k][1];$('place').textContent=BG[k][0];}
+function setPor(k){var p=$('por');if(k){p.innerHTML=POR[k];p.hidden=false;}else{p.hidden=true;}}
+function setBox(who,text,tes){var w=$('who');w.hidden=!who;w.textContent=who||'';$('txt').textContent=text;$('box').className='box'+(tes?' tes':'');}
+function ctrl(list){
+  var c=$('ctrl');c.innerHTML='';
+  list.forEach(function(b){
+    var e=document.createElement('button');e.type='button';e.className='btn'+(b.cls?' '+b.cls:'');e.textContent=b.l;
+    if(b.off){e.disabled=true;}
+    e.addEventListener('click',b.f);c.appendChild(e);
+  });
+  var f=c.querySelector('button:not(:disabled):last-child')||c.querySelector('button:not(:disabled)');if(f){f.focus();}
+}
+function addEv(id){if(S.ev.indexOf(id)<0){S.ev.push(id);}$('evN').textContent=S.ev.length;}
+
+/* 대화 */
+function say(lines,done){queue=lines;qi=0;onDone=done;$('hot').hidden=true;line();}
+function line(){
+  var l=queue[qi];
+  if(l.bg){setBg(l.bg);}
+  if(l.p!==undefined){setPor(l.p);}
+  setBox(l.w,l.t);
+  ctrl([{l:'다음 ▸',f:function(){qi++;if(qi<queue.length){line();}else{onDone();}}}]);
+}
+
+/* 조사 */
+function has(id){return S.ev.indexOf(id)>=0;}
+function open17(){return has('note')&&has('power')&&has('plan');}
+function explore(loc){
+  if(loc){S.loc=loc;}
+  loc=S.loc;
+  if(open17()&&!S.told){S.told=true;
+    say([{p:null,w:'한서진',t:'쪽지, 전력 명세, 평면도. 전부 17층 복도 끝을 가리킨다. 직접 가 보자.'}],function(){explore();});return;}
+  setBg(loc);setPor(null);$('puz').hidden=true;
+  var h=$('hot');h.hidden=false;
+  h.innerHTML=LOC[loc].hs.map(function(x){return '<button type="button" class="hs '+x[0]+(S.seen[x[0]]?' done':'')+'" data-k="'+x[0]+'"><span>'+x[1]+'</span></button>';}).join('');
+  Array.prototype.forEach.call(h.querySelectorAll('.hs'),function(b){b.addEventListener('click',function(){S.seen[b.getAttribute('data-k')]=true;look(b.getAttribute('data-k'));});});
+  setBox('', '조사할 곳을 누른다. 다른 곳으로 가려면 이동을 누른다.'+(open17()?'':' 17층으로 가려면 단서가 더 필요하다.'));
+  ctrl([{l:'이동',f:move}]);
+}
+function move(){
+  $('hot').hidden=true;setBox('', '어디로 갈까?');
+  ctrl([{l:'내 자리',cls:'alt',f:function(){explore('desk');}},
+        {l:'12층 공용 공간',cls:'alt',f:function(){explore('common');}},
+        {l:open17()?'17층 복도':'17층 복도 (단서 부족)',cls:'red',off:!open17(),f:function(){
+          say([{bg:'corr',p:null,w:'',t:'밤 10시. 엘리베이터에서 내린다. 17층 복도에는 아무도 없다.'}],function(){explore('corr');});}}]);
+}
+function back(){explore();}
+function look(k){
+  if(k==='memo'){
+    say([{w:'',t:'손으로 쓴 메모다. "한서진 씨, 입사를 환영합니다. 오래 기다렸습니다." 서명은 도윤식. 회장님이다.'},
+         {w:'한서진',t:'오래 기다렸다니. 나를?'}],function(){addEv('memo');back();});
+  }else if(k==='next'){
+    say([{w:'',t:'옆자리 신입의 책상. 사원증 케이스와 안내 책자뿐이다. 메모 같은 것은 없다.'}],back);
+  }else if(k==='drawer'){
+    say([{w:'',t:'서랍은 비어 있다. 닫으려는데 바닥 밑에서 종이가 만져진다.'},
+         {w:'',t:'테이프로 붙인 쪽지다. "목요일, 17층, 벽을 두드려볼 것." 전에 이 자리를 쓰던 사람의 글씨 같다.'}],function(){addEv('note');back();});
+  }else if(k==='tray'){
+    if(has('order')){say([{w:'',t:'지시서 두 장. 「나」의 서명은 회장님 글씨가 아니다.'}],back);return;}
+    say([{w:'',t:'오늘 내려온 회장님 지시서 두 장이 있다. 날짜는 같은데 내용이 정반대다.'},
+         {w:'한서진',t:'환영식 방명록에 회장님이 직접 쓰신 글씨가 있었지. 비교해 보자.'}],puzzle);
+  }else if(k==='board'){
+    if(has('power')){say([{w:'',t:'17층 전력 명세. 380kWh가 남는다.'}],back);return;}
+    say([{w:'',t:'게시판에 시설관리팀의 층별 전력 명세가 붙어 있다. 17층 것에만 누가 형광펜을 칠해 놓았다.'}],puzzle2);
+  }else if(k==='copier'){
+    if(has('plan')){say([{w:'',t:'17층 평면도. 복도 끝 벽이 3m다.'}],back);return;}
+    say([{w:'',t:'복사기 위에 누가 두고 간 종이가 있다. 17층 평면도다. 귀퉁이에 "사옥 이전 준비용"이라고 적혀 있다.'}],puzzle3);
+  }else if(k==='water'){
+    say([{w:'동기',t:'들었어요? 17층에 회장님 비자금 금고가 있대요. 그래서 복도 끝에 서 있으면 안 된대요.'},
+         {w:'한서진',t:'금고라. 금고가 그렇게 전기를 많이 쓸까?'}],back);
+  }else if(k==='sasu'){
+    if(S.talk){say([{p:'sasu',w:'사수',t:'아까 한 얘기는 잊어요. 나도 잊을 테니까.'}],back);return;}
+    if(!has('order')){say([{p:'sasu',w:'사수',t:'자리 정리는 다 했어요? 결재함의 지시서부터 확인해요.'}],back);return;}
+    say([{p:'sasu',w:'한서진',t:'선배, 지시서에 대해 여쭤볼 게 있어요.'},
+         {w:'사수',t:'첫날부터요? 좋아요, 말해 봐요.'},
+         {w:'',t:'사수의 말을 하나씩 듣는다. 이상한 말이 나오면 수첩의 증거를 제시한다.'}],function(){cross(0,0);});
+  }else if(k==='door'){
+    say([{w:'',t:'1712호. 문이 잠겨 있다. 명패에는 "자료 보관실"이라고 적혀 있다. 복도의 마지막 문이다.'}],back);
+  }else if(k==='cctv'){
+    say([{w:'',t:'천장의 CCTV. 렌즈가 복도 끝이 아니라 엘리베이터 쪽을 보고 있다. 복도 끝은 찍히지 않는다.'}],back);
+  }else if(k==='wall'){
+    say([{w:'',t:'복도 끝. 1712호 다음에는 문이 없다. 벽뿐이다.'},
+         {w:'',t:'쪽지에 적힌 대로 벽을 두드린다. 속이 빈 소리가 난다.'},
+         {w:'',t:'삑. 목에 건 사원증이 벽에서 인식된다.'},
+         {w:'',t:'벽 안쪽에서 들리던 피아노 소리가 멎는다.'}],function(){end('벽 너머에 누군가 있다. 그리고 그 사람은 내 사원증을 알고 있다.');});
+  }
+}
+
+/* 퍼즐 */
+function puzzle(){
+  $('hot').hidden=true;var p=$('puz');p.hidden=false;
+  p.innerHTML='<h2><em>퍼즐 01</em>필체 대조</h2><div class="memos">'+
+    mm('기준 · 환영식 방명록','해원의 새 식구를<br>환영합니다.',false,false)+
+    mm('지시서 「가」','연말 회식은 본사<br>강당에서 진행할 것.',false,true)+
+    mm('지시서 「나」','회식을 취소하고<br>그 비용을 유가족<br>장학재단에 보낼 것.',true,true)+'</div>';
+  var bs=p.querySelectorAll('button.mm');
+  bs[0].addEventListener('click',function(){setBox('', '아니다. 「가」의 서명은 방명록과 같은 모양으로 끝난다. 다시 본다.');});
+  bs[1].addEventListener('click',function(){
+    p.hidden=true;
+    say([{w:'',t:'정답. 「나」는 서명 끝이 올라가지 않고 점으로 끝난다. 글자도 더 누워 있다.'},
+         {w:'한서진',t:'이건 회장님이 쓴 게 아니야. 그럼 누가?'}],function(){addEv('order');back();});
+  });
+  setBox('', '방명록은 회장이 눈앞에서 쓴 글씨다. 두 지시서 중 다른 사람이 쓴 것을 누른다.');
+  ctrl([{l:'힌트',cls:'alt',f:function(){setBox('', '힌트: 글의 내용 말고 서명의 끝을 본다.');}}]);
+}
+
+function puzzle2(){
+  $('hot').hidden=true;var p=$('puz');p.hidden=false;
+  var v=[320,350,410,290,360,340,380,350,300,400,370,330],h='';
+  v.forEach(function(x,i){h+='<span>17'+(i<9?'0':'')+(i+1)+'호</span><b>'+x+'</b>';});
+  p.innerHTML='<h2><em>퍼즐 02</em>남는 전기</h2><div class="tbl">'+h+'<div class="sum">17층 전체 사용량 4,580 kWh</div></div><div class="opts" id="opts"></div>';
+  [['차이 없음',0],['180 kWh',0],['380 kWh',1],['580 kWh',0]].forEach(function(o){
+    var e=document.createElement('button');e.type='button';e.className='btn alt';e.textContent=o[0];
+    e.addEventListener('click',function(){
+      if(!o[1]){setBox('', '계산이 맞지 않는다. 호실 12개를 다시 더해 본다.');return;}
+      p.hidden=true;
+      say([{w:'',t:'정답. 호실 12개의 합은 4,200이다. 층 전체는 4,580. 380kWh가 남는다.'},
+           {w:'한서진',t:'호실 하나가 쓰는 만큼이야. 17층에 방이 하나 더 있는 셈이잖아.'}],function(){addEv('power');back();});
+    });
+    $('opts').appendChild(e);
+  });
+  setBox('', '호실 12개의 사용량을 더한 값과 17층 전체 사용량은 얼마나 차이가 날까?');
+  ctrl([{l:'힌트',cls:'alt',f:function(){setBox('', '힌트: 둘씩 묶으면 700이 되는 짝이 여섯 쌍 있다. 320과 380처럼.');}}]);
+}
+function puzzle3(){
+  $('hot').hidden=true;var p=$('puz');p.hidden=false;
+  var top='',bot='',i;
+  for(i=1;i<=6;i++){top+='<span>170'+i+'</span>';}
+  for(i=7;i<=12;i++){bot+='<span>17'+(i<10?'0':'')+i+'</span>';}
+  p.innerHTML='<h2><em>퍼즐 03</em>도면의 빈자리</h2><div class="plan"><div class="dim">건물 전체 길이 45m</div><div class="row">'+
+    '<div class="core"><button type="button" data-a="0">엘리베이터 홀</button><button type="button" data-a="0">계단실</button></div>'+
+    '<div class="mid"><div class="rooms">'+top+'</div><button type="button" class="hall" data-a="0">복도</button><div class="rooms">'+bot+'</div></div>'+
+    '<button type="button" class="endw" data-a="1" aria-label="복도 끝 벽">벽</button></div>'+
+    '<div>홀과 계단실 폭 6m · 호실 폭 6m씩 여섯 칸</div></div>';
+  Array.prototype.forEach.call(p.querySelectorAll('button[data-a]'),function(e){e.addEventListener('click',function(){
+    if(e.getAttribute('data-a')!=='1'){setBox('', '여기는 치수가 맞는다. 길이를 다시 더해 본다.');return;}
+    p.hidden=true;
+    say([{w:'',t:'정답. 홀 6m에 호실 여섯 칸 36m를 더하면 42m다. 건물은 45m. 복도 끝 벽이 3m나 된다.'},
+         {w:'한서진',t:'벽이 3m일 리가 없지. 저 안에 공간이 있어.'}],function(){addEv('plan');back();});
+  });});
+  setBox('', '이 평면도에는 치수가 이상한 곳이 한 군데 있다. 그곳을 누른다.');
+  ctrl([{l:'힌트',cls:'alt',f:function(){setBox('', '힌트: 건물 전체 길이에서 홀과 호실의 길이를 빼 본다.');}}]);
+}
+
+/* 추궁 */
+var R=[
+ {st:[
+   {t:'지시서가 하루 만에 뒤집히는 건 회장님 변덕이에요. 다들 익숙해요.',
+    press:[{w:'한서진',t:'얼마나 자주 그런가요?'},{w:'사수',t:'한 달에 두세 번? 누가 세어 보겠어요.'}]},
+   {t:'지시서는 전부 회장님이 직접 손으로 쓰세요. 이 회사 전통이죠.',ev:'order',
+    press:[{w:'한서진',t:'전부요? 한 장도 빠짐없이?'},{w:'사수',t:'그럼요. 비서실장님이 직접 받아서 내려보내니까.'}]},
+   {t:'그러니까 신입은 받은 대로 전달만 하면 돼요.',
+    press:[{w:'사수',t:'생각이 많으면 이 회사에서 피곤해져요.'}]}],
+  win:[{w:'한서진',t:'이 지시서 「나」는 서명 끝이 방명록과 달라요. 회장님 글씨가 아니에요.'},
+       {w:'사수',t:'…그걸 비교해 봤어요? 첫날에?'},
+       {w:'사수',t:'……전에 그 자리 쓰던 사람도 똑같은 걸 물었어요. 석 달 뒤에 회사를 나갔고요.'},
+       {w:'사수',t:'더는 묻지 마요. 서진 씨를 위해서 하는 말이에요.'}]}
+];
+function cross(r,i){
+  S.r=r;S.i=i;$('hot').hidden=true;setPor('sasu');
+  var st=R[r].st[i];
+  setBox('사수의 말 '+(i+1)+'/'+R[r].st.length,st.t,true);
+  ctrl([
+    {l:'◂ 이전',cls:'alt',off:i===0,f:function(){cross(r,i-1);}},
+    {l:'다음 ▸',cls:'alt',off:i===R[r].st.length-1,f:function(){cross(r,i+1);}},
+    {l:'캐묻는다',f:function(){say(st.press,function(){cross(r,i);});}},
+    {l:'증거 제시',cls:'red',f:function(){book(true);}},
+    {l:'그만 묻는다',cls:'alt',f:function(){back();}}]);
+}
+function present(id){
+  $('book').hidden=true;
+  var r=S.r,st=R[r].st[S.i];
+  if(st.ev===id){
+    $('stamp').hidden=false;
+    setTimeout(function(){
+      $('stamp').hidden=true;
+      say(R[r].win,function(){S.talk=true;addEv('talk');back();});
+    },900);
+  }else{
+    say([{w:'사수',t:'그게 지금 이 얘기랑 무슨 상관이에요?'},{w:'',t:'이 말과는 맞지 않는 증거다. 다른 말이나 다른 증거를 골라 본다.'}],function(){cross(r,S.i);});
+  }
+}
+
+/* 수첩 */
+function book(sel){
+  var b=$('book');
+  var h='<h2>수첩 <button type="button" class="btn alt" id="bookX">닫기</button></h2>';
+  if(!S.ev.length){h+='<p>아직 적은 것이 없다.</p>';}
+  S.ev.forEach(function(id){h+='<div class="ev"><b>'+EV[id].n+'</b><p>'+EV[id].d+'</p>'+(sel?'<button type="button" class="btn red" data-ev="'+id+'">제시</button>':'')+'</div>';});
+  b.innerHTML=h;b.hidden=false;
+  $('bookX').addEventListener('click',function(){b.hidden=true;});
+  Array.prototype.forEach.call(b.querySelectorAll('[data-ev]'),function(e){e.addEventListener('click',function(){present(e.getAttribute('data-ev'));});});
+  $('bookX').focus();
+}
+
+/* 마무리 */
+function end(t){
+  setBox('', '');ctrl([]);
+  $('cover').innerHTML='<p>프로토타입은 여기까지</p><h1>벽 너머에 <span>누군가</span> 있다</h1><p>'+t+'</p><p>수첩에 남은 증거 '+S.ev.length+'/6</p><ul>'+
+    S.ev.map(function(id){return '<li>'+EV[id].n+'</li>';}).join('')+'</ul><button type="button" class="btn" id="again">처음부터 다시</button>';
+  $('cover').hidden=false;$('again').addEventListener('click',start);$('again').focus();
+}
+function start(){
+  S={ev:[],bg:null,seen:{},loc:'desk'};$('evN').textContent='0';$('cover').hidden=true;$('book').hidden=true;$('puz').hidden=true;
+  say([{bg:'street',p:null,w:'',t:'월요일 아침. 해원그룹 본사 앞. 오늘이 첫 출근이다.'},
+       {w:'',t:'정문 옆에 피켓을 든 노인이 서 있다. 직원들은 아무도 그쪽을 보지 않는다. 나도 고개를 숙이고 지나간다.'},
+       {bg:'office',p:'sasu',w:'사수',t:'한서진 씨죠? 반가워요. 자리는 창가 쪽이에요.'},
+       {w:'사수',t:'하나만 기억해요. 17층 복도 끝에서는 걸음을 멈추지 마요. 이유는 묻지 말고.'},
+       {w:'사수',t:'자리 정리부터 해요. 결재함에 오늘 전달할 지시서도 있으니까 확인하고.'}],function(){explore('desk');});
+}
+function title(){
+  S={ev:[],bg:null,seen:{},loc:'desk'};setBox('', '');
+  $('cover').innerHTML='<p>미스터리 추리 어드벤처 · 프로토타입 3</p><h1>《<span>1713</span>호》</h1>'+
+    '<p>사무실 세 곳을 돌아다니며 조사하고, 퍼즐 세 개를 풀어 17층으로 가는 단서를 모은다. 점수나 게이지는 없다.</p>'+
+    '<p>약 10분 분량. 그림은 임시 도형이다.</p><button type="button" class="btn" id="begin">출근한다</button>';
+  $('begin').addEventListener('click',start);
+}
+$('bookBtn').addEventListener('click',function(){if($('book').hidden){book(false);}else{$('book').hidden=true;}});
+title();
+})();
+</script>
+</body>
+</html>

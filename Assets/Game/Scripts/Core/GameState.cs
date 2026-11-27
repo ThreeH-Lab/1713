@@ -1,0 +1,56 @@
+using System;
+using System.Collections.Generic;
+
+namespace Game.Core
+{
+    /// <summary>
+    /// Everything the game remembers (game-spec 3.7): chapter and location, evidence, flags,
+    /// seen hotspots. No numeric meters. Serializable so the save system can write it as JSON.
+    /// </summary>
+    [Serializable]
+    public sealed class GameState
+    {
+        public string chapter = "";
+        public string location = "";
+        public List<string> evidence = new List<string>();
+        public List<string> flags = new List<string>();
+        public List<string> seenHotspots = new List<string>();
+
+        public bool HasEvidence(string id) => evidence.Contains(id);
+
+        /// <summary>Returns true when the evidence is new.</summary>
+        public bool AddEvidence(string id)
+        {
+            if (evidence.Contains(id)) return false;
+            evidence.Add(id);
+            return true;
+        }
+
+        public bool HasFlag(string id) => flags.Contains(id);
+
+        /// <summary>Returns true when the flag was not set before.</summary>
+        public bool SetFlag(string id)
+        {
+            if (flags.Contains(id)) return false;
+            flags.Add(id);
+            return true;
+        }
+
+        public bool IsSeen(string locationId, string hotspotId) =>
+            seenHotspots.Contains(HotspotKey(locationId, hotspotId));
+
+        public void MarkSeen(string locationId, string hotspotId)
+        {
+            string key = HotspotKey(locationId, hotspotId);
+            if (!seenHotspots.Contains(key)) seenHotspots.Add(key);
+        }
+
+        public static string HotspotKey(string locationId, string hotspotId) => locationId + "." + hotspotId;
+
+        /// <summary>Flag the game sets after a location's enterOnce dialogue has played.</summary>
+        public static string EnteredFlag(string locationId) => "entered_" + locationId;
+
+        /// <summary>Flag the game sets after a chapter trigger has fired.</summary>
+        public static string FiredFlag(string triggerId) => "fired_" + triggerId;
+    }
+}

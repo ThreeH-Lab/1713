@@ -1,0 +1,68 @@
+[
+  { "id": "desk", "name": "내 자리", "background": "bg_desk",
+    "unlock": "", "lockedLabel": "",
+    "enterOnce": "",
+    "hotspots": [
+      { "id": "memo", "label": "메모지", "rect": [0.38, 0.30, 0.22, 0.22],
+        "reactions": [
+          { "if": "", "dialogue": "desk_memo" }
+        ] },
+      { "id": "next", "label": "옆자리", "rect": [0.72, 0.28, 0.22, 0.30],
+        "reactions": [
+          { "if": "", "dialogue": "desk_next" }
+        ] },
+      { "id": "tray", "label": "결재함", "rect": [0.08, 0.34, 0.22, 0.24],
+        "reactions": [
+          { "if": "!has:order", "dialogue": "desk_tray_before" },
+          { "if": "", "dialogue": "desk_tray_after" }
+        ] },
+      { "id": "drawer", "label": "서랍", "rect": [0.34, 0.72, 0.32, 0.22],
+        "reactions": [
+          { "if": "", "dialogue": "desk_drawer" }
+        ] }
+    ] },
+
+  { "id": "common", "name": "12층 공용 공간", "background": "bg_common",
+    "unlock": "", "lockedLabel": "",
+    "enterOnce": "",
+    "hotspots": [
+      { "id": "board", "label": "게시판", "rect": [0.06, 0.18, 0.22, 0.34],
+        "reactions": [
+          { "if": "!has:power", "dialogue": "common_board_before" },
+          { "if": "", "dialogue": "common_board_after" }
+        ] },
+      { "id": "water", "label": "정수기", "rect": [0.34, 0.42, 0.14, 0.40],
+        "reactions": [
+          { "if": "", "dialogue": "common_water" }
+        ] },
+      { "id": "senior", "label": "사수", "rect": [0.54, 0.30, 0.16, 0.56],
+        "reactions": [
+          { "if": "flag:talked_to_senior", "dialogue": "common_senior_after" },
+          { "if": "!has:order", "dialogue": "common_senior_before" },
+          { "if": "", "dialogue": "common_senior_ask" }
+        ] },
+      { "id": "copier", "label": "복사기", "rect": [0.76, 0.44, 0.18, 0.40],
+        "reactions": [
+          { "if": "!has:plan", "dialogue": "common_copier_before" },
+          { "if": "", "dialogue": "common_copier_after" }
+        ] }
+    ] },
+
+  { "id": "corr", "name": "17층 복도", "background": "bg_corr",
+    "unlock": "has:note & has:power & has:plan", "lockedLabel": "단서 부족",
+    "enterOnce": "corr_enter",
+    "hotspots": [
+      { "id": "door", "label": "1712호", "rect": [0.16, 0.28, 0.18, 0.56],
+        "reactions": [
+          { "if": "", "dialogue": "corr_door" }
+        ] },
+      { "id": "cctv", "label": "CCTV", "rect": [0.44, 0.06, 0.14, 0.16],
+        "reactions": [
+          { "if": "", "dialogue": "corr_cctv" }
+        ] },
+      { "id": "wall", "label": "복도 끝", "rect": [0.70, 0.22, 0.22, 0.64],
+        "reactions": [
+          { "if": "", "dialogue": "corr_wall" }
+        ] }
+    ] }
+]

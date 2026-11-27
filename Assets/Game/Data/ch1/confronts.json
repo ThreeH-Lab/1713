@@ -1,0 +1,15 @@
+[
+  { "id": "c_senior", "target": "사수", "portrait": "senior", "optional": true,
+    "stages": [
+      { "statements": [
+          { "text": "지시서가 하루 만에 뒤집히는 건 회장님 변덕이에요. 다들 익숙해요.",
+            "press": "c_senior_press1" },
+          { "text": "지시서는 전부 회장님이 직접 손으로 쓰세요. 이 회사 전통이죠.",
+            "press": "c_senior_press2", "contradiction": "order" },
+          { "text": "그러니까 신입은 받은 대로 전달만 하면 돼요.",
+            "press": "c_senior_press3" }
+        ],
+        "wrongEvidence": "c_senior_wrong",
+        "win": "c_senior_win" }
+    ] }
+]

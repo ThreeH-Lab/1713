@@ -1,0 +1,179 @@
+{
+  "intro": {
+    "lines": [
+      { "who": "", "text": "월요일 아침. 해원그룹 본사 앞. 오늘이 첫 출근이다.", "background": "bg_street", "portrait": "" },
+      { "who": "", "text": "정문 옆에 피켓을 든 노인이 서 있다. 직원들은 아무도 그쪽을 보지 않는다. 나도 고개를 숙이고 지나간다." },
+      { "who": "사수", "text": "한서진 씨죠? 반가워요. 자리는 창가 쪽이에요.", "background": "bg_office", "portrait": "senior" },
+      { "who": "사수", "text": "하나만 기억해요. 17층 복도 끝에서는 걸음을 멈추지 마요. 이유는 묻지 말고." },
+      { "who": "사수", "text": "자리 정리부터 해요. 결재함에 오늘 전달할 지시서도 있으니까 확인하고." }
+    ]
+  },
+
+  "desk_memo": {
+    "lines": [
+      { "who": "", "text": "손으로 쓴 메모다. \"한서진 씨, 입사를 환영합니다. 오래 기다렸습니다.\" 서명은 도윤식. 회장님이다." },
+      { "who": "한서진", "text": "오래 기다렸다니. 나를?" }
+    ],
+    "then": [ { "do": "giveEvidence", "id": "memo" } ]
+  },
+  "desk_next": {
+    "lines": [
+      { "who": "", "text": "옆자리 신입의 책상. 사원증 케이스와 안내 책자뿐이다. 메모 같은 것은 없다." }
+    ]
+  },
+  "desk_drawer": {
+    "lines": [
+      { "who": "", "text": "서랍은 비어 있다. 닫으려는데 바닥 밑에서 종이가 만져진다." },
+      { "who": "", "text": "테이프로 붙인 쪽지다. \"목요일, 17층, 벽을 두드려볼 것.\" 전에 이 자리를 쓰던 사람의 글씨 같다." }
+    ],
+    "then": [ { "do": "giveEvidence", "id": "note" } ]
+  },
+  "desk_tray_before": {
+    "lines": [
+      { "who": "", "text": "오늘 내려온 회장님 지시서 두 장이 있다. 날짜는 같은데 내용이 정반대다." },
+      { "who": "한서진", "text": "환영식 방명록에 회장님이 직접 쓰신 글씨가 있었지. 비교해 보자." }
+    ],
+    "then": [ { "do": "startPuzzle", "id": "p01" } ]
+  },
+  "desk_tray_after": {
+    "lines": [
+      { "who": "", "text": "지시서 두 장. 「나」의 서명은 회장님 글씨가 아니다." }
+    ]
+  },
+
+  "common_board_before": {
+    "lines": [
+      { "who": "", "text": "게시판에 시설관리팀의 층별 전력 명세가 붙어 있다. 17층 것에만 누가 형광펜을 칠해 놓았다." }
+    ],
+    "then": [ { "do": "startPuzzle", "id": "p02" } ]
+  },
+  "common_board_after": {
+    "lines": [
+      { "who": "", "text": "17층 전력 명세. 380kWh가 남는다." }
+    ]
+  },
+  "common_copier_before": {
+    "lines": [
+      { "who": "", "text": "복사기 위에 누가 두고 간 종이가 있다. 17층 평면도다. 귀퉁이에 \"사옥 이전 준비용\"이라고 적혀 있다." }
+    ],
+    "then": [ { "do": "startPuzzle", "id": "p03" } ]
+  },
+  "common_copier_after": {
+    "lines": [
+      { "who": "", "text": "17층 평면도. 복도 끝 벽이 3m다." }
+    ]
+  },
+  "common_water": {
+    "lines": [
+      { "who": "동기", "text": "들었어요? 17층에 회장님 비자금 금고가 있대요. 그래서 복도 끝에 서 있으면 안 된대요.", "portrait": "peer" },
+      { "who": "한서진", "text": "금고라. 금고가 그렇게 전기를 많이 쓸까?" }
+    ]
+  },
+  "common_senior_before": {
+    "lines": [
+      { "who": "사수", "text": "자리 정리는 다 했어요? 결재함의 지시서부터 확인해요.", "portrait": "senior" }
+    ]
+  },
+  "common_senior_ask": {
+    "lines": [
+      { "who": "한서진", "text": "선배, 지시서에 대해 여쭤볼 게 있어요.", "portrait": "senior" },
+      { "who": "사수", "text": "첫날부터요? 좋아요, 말해 봐요." },
+      { "who": "", "text": "사수의 말을 하나씩 듣는다. 이상한 말이 나오면 수첩의 증거를 제시한다." }
+    ],
+    "then": [ { "do": "startConfront", "id": "c_senior" } ]
+  },
+  "common_senior_after": {
+    "lines": [
+      { "who": "사수", "text": "아까 한 얘기는 잊어요. 나도 잊을 테니까.", "portrait": "senior", "face": "troubled" }
+    ]
+  },
+
+  "all_clues": {
+    "lines": [
+      { "who": "한서진", "text": "쪽지, 전력 명세, 평면도. 전부 17층 복도 끝을 가리킨다. 직접 가 보자.", "portrait": "" }
+    ]
+  },
+
+  "corr_enter": {
+    "lines": [
+      { "who": "", "text": "밤 10시. 엘리베이터에서 내린다. 17층 복도에는 아무도 없다.", "background": "bg_corr", "portrait": "" }
+    ]
+  },
+  "corr_door": {
+    "lines": [
+      { "who": "", "text": "1712호. 문이 잠겨 있다. 명패에는 \"자료 보관실\"이라고 적혀 있다. 복도의 마지막 문이다." }
+    ]
+  },
+  "corr_cctv": {
+    "lines": [
+      { "who": "", "text": "천장의 CCTV. 렌즈가 복도 끝이 아니라 엘리베이터 쪽을 보고 있다. 복도 끝은 찍히지 않는다." }
+    ]
+  },
+  "corr_wall": {
+    "lines": [
+      { "who": "", "text": "복도 끝. 1712호 다음에는 문이 없다. 벽뿐이다." },
+      { "who": "", "text": "쪽지에 적힌 대로 벽을 두드린다. 속이 빈 소리가 난다." },
+      { "who": "", "text": "삑. 목에 건 사원증이 벽에서 인식된다." },
+      { "who": "", "text": "벽 안쪽에서 들리던 피아노 소리가 멎는다." }
+    ],
+    "then": [ { "do": "endChapter" } ]
+  },
+
+  "p01_solved": {
+    "lines": [
+      { "who": "", "text": "정답. 「나」는 서명 끝이 올라가지 않고 점으로 끝난다. 글자도 더 누워 있다." },
+      { "who": "한서진", "text": "이건 회장님이 쓴 게 아니야. 그럼 누가?" }
+    ],
+    "then": [ { "do": "giveEvidence", "id": "order" } ]
+  },
+  "p02_solved": {
+    "lines": [
+      { "who": "", "text": "정답. 호실 12개의 합은 4,200이다. 층 전체는 4,580. 380kWh가 남는다." },
+      { "who": "한서진", "text": "호실 하나가 쓰는 만큼이야. 17층에 방이 하나 더 있는 셈이잖아." }
+    ],
+    "then": [ { "do": "giveEvidence", "id": "power" } ]
+  },
+  "p03_solved": {
+    "lines": [
+      { "who": "", "text": "정답. 홀 6m에 호실 여섯 칸 36m를 더하면 42m다. 건물은 45m. 복도 끝 벽이 3m나 된다." },
+      { "who": "한서진", "text": "벽이 3m일 리가 없지. 저 안에 공간이 있어." }
+    ],
+    "then": [ { "do": "giveEvidence", "id": "plan" } ]
+  },
+
+  "c_senior_press1": {
+    "lines": [
+      { "who": "한서진", "text": "얼마나 자주 그런가요?" },
+      { "who": "사수", "text": "한 달에 두세 번? 누가 세어 보겠어요." }
+    ]
+  },
+  "c_senior_press2": {
+    "lines": [
+      { "who": "한서진", "text": "전부요? 한 장도 빠짐없이?" },
+      { "who": "사수", "text": "그럼요. 비서실장님이 직접 받아서 내려보내니까." }
+    ]
+  },
+  "c_senior_press3": {
+    "lines": [
+      { "who": "사수", "text": "생각이 많으면 이 회사에서 피곤해져요." }
+    ]
+  },
+  "c_senior_wrong": {
+    "lines": [
+      { "who": "사수", "text": "그게 지금 이 얘기랑 무슨 상관이에요?" },
+      { "who": "", "text": "이 말과는 맞지 않는 증거다. 다른 말이나 다른 증거를 골라 본다." }
+    ]
+  },
+  "c_senior_win": {
+    "lines": [
+      { "who": "한서진", "text": "이 지시서 「나」는 서명 끝이 방명록과 달라요. 회장님 글씨가 아니에요." },
+      { "who": "사수", "text": "…그걸 비교해 봤어요? 첫날에?", "portrait": "senior", "face": "troubled" },
+      { "who": "사수", "text": "……전에 그 자리 쓰던 사람도 똑같은 걸 물었어요. 석 달 뒤에 회사를 나갔고요." },
+      { "who": "사수", "text": "더는 묻지 마요. 서진 씨를 위해서 하는 말이에요." }
+    ],
+    "then": [
+      { "do": "giveEvidence", "id": "talk" },
+      { "do": "setFlag", "id": "talked_to_senior" }
+    ]
+  }
+}
