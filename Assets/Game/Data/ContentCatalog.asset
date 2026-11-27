@@ -1,0 +1,24 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d108d07d3f00ddf4a9eec2cc92d91708, type: 3}
+  m_Name: ContentCatalog
+  m_EditorClassIdentifier: Game::Game.Core.ContentCatalog
+  chapters:
+  - id: ch1
+    chapter: {fileID: 4900000, guid: e2b6d308d8aa50d48862193c80e9612a, type: 3}
+    evidence: {fileID: 4900000, guid: cceb348fdec03814badf24ae2dc356b5, type: 3}
+    locations: {fileID: 4900000, guid: ef34eb3ea27c4b44ca12acec9c3afb94, type: 3}
+    dialogues: {fileID: 4900000, guid: f9bf9d5d284639b47afe9e801abe39be, type: 3}
+    puzzles: {fileID: 4900000, guid: 3a7b80974b4d06144a9e920d1ee0287a, type: 3}
+    confronts: {fileID: 4900000, guid: c3234a472574ca64abc275ecad596e7b, type: 3}
+  finalArt: []
+  placeholderArt: []

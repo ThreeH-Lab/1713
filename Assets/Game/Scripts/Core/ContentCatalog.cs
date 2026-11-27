@@ -1,0 +1,63 @@
+using System;
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace Game.Core
+{
+    /// <summary>
+    /// Index of the chapter data files and art, so a built game can find them by name.
+    /// Rebuilt automatically by the editor whenever something under Assets/Game/Data or
+    /// Assets/Game/Art changes. Do not edit by hand.
+    /// </summary>
+    public sealed class ContentCatalog : ScriptableObject
+    {
+        [Serializable]
+        public sealed class Chapter
+        {
+            public string id;
+            public TextAsset chapter;
+            public TextAsset evidence;
+            public TextAsset locations;
+            public TextAsset dialogues;
+            public TextAsset puzzles;
+            public TextAsset confronts;
+        }
+
+        public List<Chapter> chapters = new List<Chapter>();
+        /// <summary>Sprites in Art/Final. Looked up first.</summary>
+        public List<Sprite> finalArt = new List<Sprite>();
+        /// <summary>Sprites in Art/Placeholder. Used when Art/Final has no sprite of that name.</summary>
+        public List<Sprite> placeholderArt = new List<Sprite>();
+
+        public bool HasChapter(string id) => chapters.Exists(c => c.id == id);
+
+        public ChapterData LoadChapter(string id)
+        {
+            var c = chapters.Find(x => x.id == id);
+            if (c == null) throw new DataException($"목록에 없는 장: {id}");
+            return ChapterLoader.Parse(new ChapterFiles
+            {
+                chapter = Text(c.chapter, id, "chapter.json"),
+                evidence = Text(c.evidence, id, "evidence.json"),
+                locations = Text(c.locations, id, "locations.json"),
+                dialogues = Text(c.dialogues, id, "dialogues.json"),
+                puzzles = c.puzzles != null ? c.puzzles.text : "[]",
+                confronts = c.confronts != null ? c.confronts.text : "[]",
+            });
+        }
+
+        static string Text(TextAsset asset, string chapterId, string file)
+        {
+            if (asset == null) throw new DataException($"{chapterId}: {file} 파일이 없다.");
+            return asset.text;
+        }
+
+        /// <summary>Sprite for an image name, or null when no file of that name exists yet.</summary>
+        public Sprite FindSprite(string imageName)
+        {
+            if (string.IsNullOrEmpty(imageName)) return null;
+            var sprite = finalArt.Find(s => s != null && s.name == imageName);
+            return sprite != null ? sprite : placeholderArt.Find(s => s != null && s.name == imageName);
+        }
+    }
+}

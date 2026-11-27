@@ -8,4 +8,7 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/Game/Scenes/Title.unity
     guid: 5610f6571e9e8d6429574413860dc59b
+  - enabled: 1
+    path: Assets/Game/Scenes/Game.unity
+    guid: 4644b751571ce0d4d8415f79cb72b47d
   m_configObjects: {}

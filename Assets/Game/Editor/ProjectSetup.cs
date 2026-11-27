@@ -173,7 +173,7 @@ namespace Game.EditorTools
         }
 
         // Verification only: renders the unsaved camera-space copy of the canvas to a PNG.
-        static void Capture(Canvas canvas, Camera cam, string path)
+        internal static void Capture(Canvas canvas, Camera cam, string path)
         {
             canvas.renderMode = RenderMode.ScreenSpaceCamera;
             canvas.worldCamera = cam;

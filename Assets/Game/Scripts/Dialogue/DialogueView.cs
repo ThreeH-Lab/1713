@@ -1,0 +1,65 @@
+using TMPro;
+using UnityEngine;
+
+namespace Game.Dialogue
+{
+    /// <summary>The dialogue box: name tag, body text that appears one character at a time.</summary>
+    public sealed class DialogueView : MonoBehaviour
+    {
+        [SerializeField] GameObject box;
+        [SerializeField] GameObject nameTag;
+        [SerializeField] TMP_Text nameText;
+        [SerializeField] TMP_Text bodyText;
+        [SerializeField] GameObject nextMarker;
+        [SerializeField] float charactersPerSecond = 45f;
+
+        float visible;
+        int total;
+
+        public bool IsTyping { get; private set; }
+        public bool IsVisible => box.activeSelf;
+        public bool NameTagVisible => nameTag.activeSelf;
+        public string Speaker => nameText.text;
+        public string Body => bodyText.text;
+
+        /// <summary>An empty speaker means narration: the name tag is hidden.</summary>
+        public void ShowLine(string speaker, string text)
+        {
+            box.SetActive(true);
+            bool narration = string.IsNullOrEmpty(speaker);
+            nameTag.SetActive(!narration);
+            nameText.text = speaker ?? "";
+
+            bodyText.text = text;
+            bodyText.maxVisibleCharacters = 0;
+            bodyText.ForceMeshUpdate();
+            total = bodyText.textInfo.characterCount;
+            visible = 0f;
+            IsTyping = total > 0;
+            nextMarker.SetActive(!IsTyping);
+            if (!IsTyping) CompleteTyping();
+        }
+
+        /// <summary>Shows the whole line at once.</summary>
+        public void CompleteTyping()
+        {
+            IsTyping = false;
+            bodyText.maxVisibleCharacters = 99999;
+            nextMarker.SetActive(true);
+        }
+
+        public void Hide()
+        {
+            IsTyping = false;
+            box.SetActive(false);
+        }
+
+        void Update()
+        {
+            if (!IsTyping) return;
+            visible += charactersPerSecond * Time.unscaledDeltaTime;
+            if (visible >= total) CompleteTyping();
+            else bodyText.maxVisibleCharacters = (int)visible;
+        }
+    }
+}

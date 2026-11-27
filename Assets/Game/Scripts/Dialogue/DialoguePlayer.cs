@@ -1,0 +1,74 @@
+using System;
+using Game.Core;
+using Game.UI;
+using UnityEngine;
+
+namespace Game.Dialogue
+{
+    /// <summary>
+    /// Plays one dialogue line by line. A press finishes the line that is still appearing,
+    /// or moves to the next line. Background and portrait change as the lines ask.
+    /// </summary>
+    public sealed class DialoguePlayer : MonoBehaviour
+    {
+        [SerializeField] DialogueView view;
+        [SerializeField] ArtSlot background;
+        [SerializeField] ArtSlot portrait;
+
+        DialogueDef current;
+        Action onFinished;
+
+        public bool IsPlaying { get; private set; }
+        public int LineIndex { get; private set; }
+        public DialogueView View => view;
+        public ArtSlot Background => background;
+        public ArtSlot Portrait => portrait;
+
+        public void Play(DialogueDef dialogue, Action finished)
+        {
+            current = dialogue;
+            onFinished = finished;
+            LineIndex = 0;
+            IsPlaying = true;
+            if (current == null || current.lines.Count == 0) Finish();
+            else ShowLine();
+        }
+
+        /// <summary>Called when the player presses the screen.</summary>
+        public void Advance()
+        {
+            if (!IsPlaying) return;
+            if (view.IsTyping)
+            {
+                view.CompleteTyping();
+                return;
+            }
+            LineIndex++;
+            if (LineIndex < current.lines.Count) ShowLine();
+            else Finish();
+        }
+
+        void ShowLine()
+        {
+            var line = current.lines[LineIndex];
+            if (line.background != null) background.Show(line.background);
+            if (line.portrait != null)
+            {
+                if (line.portrait == "") portrait.Hide();
+                else portrait.Show(line.PortraitImage);
+            }
+            view.ShowLine(line.who, line.text);
+        }
+
+        void Finish()
+        {
+            IsPlaying = false;
+            view.Hide();
+            portrait.Hide();
+            var callback = onFinished;
+            onFinished = null;
+            current = null;
+            callback?.Invoke();
+        }
+    }
+}
