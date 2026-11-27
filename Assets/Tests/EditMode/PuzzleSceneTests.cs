@@ -41,6 +41,8 @@ namespace Game.Tests
             Assert.That(Board.OptionPapers.All(p => p.Pressable), Is.True);
             Assert.That(Board.OptionPapers.Select(p => p.PictureName), Is.EqualTo(new[] { "p01_a", "p01_b" }));
             Assert.That(Board.OptionPapers[1].Writing, Is.EqualTo(def.options[1].text));
+            Assert.That(Board.TextOptionLabels, Is.Empty);
+            Assert.That(Board.Table.IsVisible, Is.False);
         }
 
         [Test]
@@ -124,19 +126,6 @@ namespace Game.Tests
             Assert.That(root.Puzzle.IsOpen, Is.True);
             Board.OptionPapers[1].Press();
             Assert.That(root.Dialogue.IsPlaying, Is.True);
-        }
-
-        [Test]
-        public void PuzzleWithNoBoardYetGoesBackToExplore()
-        {
-            // Puzzle 03 is spot_region, which is not built yet.
-            PressToEnd();
-            root.OpenMoveMenu();
-            root.MoveTo("common");
-            root.PressHotspot("copier");
-            PressToEnd();
-            Assert.That(root.Mode, Is.EqualTo(GameMode.Explore));
-            Assert.That(root.Puzzle.IsOpen, Is.False);
         }
 
         [Test]

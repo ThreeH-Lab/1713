@@ -11,10 +11,12 @@ namespace Game.Puzzle
     /// <summary>
     /// pick_one: choose one option out of several. An option with an image is a sheet of paper,
     /// one without is a button with words. Reference papers sit beside them and cannot be pressed.
+    /// A puzzle may also show a table to read the answer from.
     /// </summary>
     public sealed class PickOneBoard : PuzzleBoard
     {
         [SerializeField] GameObject content;
+        [SerializeField] TableView table;
         [SerializeField] RectTransform paperRow;
         [SerializeField] PaperCard paperTemplate;
         [SerializeField] RectTransform textRow;
@@ -23,23 +25,27 @@ namespace Game.Puzzle
         readonly List<PaperCard> references = new List<PaperCard>();
         readonly List<PaperCard> optionPapers = new List<PaperCard>();
         readonly List<OptionDef> options = new List<OptionDef>();
+        readonly List<string> textOptionLabels = new List<string>();
         readonly List<GameObject> spawned = new List<GameObject>();
         Action<PuzzleAnswer> onAnswer;
 
         public override string Type => PuzzleDef.PickOne;
 
-        // Showing a table arrives with puzzle 02.
-        public override bool Supports(PuzzleDef puzzle) => puzzle.table == null;
-
+        public TableView Table => table;
         public IReadOnlyList<PaperCard> References => references;
         /// <summary>Options shown as papers. Options without an image are buttons in the text row.</summary>
         public IReadOnlyList<PaperCard> OptionPapers => optionPapers;
+        /// <summary>Labels of the options shown as word buttons, in order.</summary>
+        public IReadOnlyList<string> TextOptionLabels => textOptionLabels;
         public IReadOnlyList<OptionDef> Options => options;
 
         public override void Show(PuzzleDef puzzle, Action<PuzzleAnswer> answered)
         {
             Clear();
             onAnswer = answered;
+
+            if (puzzle.table != null) table.Show(puzzle.table);
+            else table.Hide();
 
             foreach (var paper in puzzle.reference)
             {
@@ -68,6 +74,7 @@ namespace Game.Puzzle
                     button.GetComponentInChildren<TMP_Text>(true).text = option.label;
                     button.onClick.AddListener(() => Pick(index));
                     spawned.Add(button.gameObject);
+                    textOptionLabels.Add(option.label);
                     anyText = true;
                 }
             }
@@ -107,6 +114,7 @@ namespace Game.Puzzle
             references.Clear();
             optionPapers.Clear();
             options.Clear();
+            textOptionLabels.Clear();
         }
     }
 }

@@ -58,13 +58,22 @@ namespace Game.Tests
             Assert.That(root.Dialogue.IsPlaying, Is.False, "대화가 끝나지 않는다.");
         }
 
-        /// <summary>Picks the right option of the open pick_one puzzle and reads the solved dialogue.</summary>
+        /// <summary>Gives the right answer to the open puzzle and reads what follows to the end.</summary>
         protected void SolveOpenPuzzle()
         {
-            Assert.That(root.Mode, Is.EqualTo(GameMode.Puzzle), "열린 퍼즐이 없다.");
-            int answer = root.CurrentPuzzle.options.FindIndex(o => o.correct);
-            root.Puzzle.Board<PickOneBoard>().Pick(answer);
+            AnswerOpenPuzzle();
             PressToEnd();
+        }
+
+        /// <summary>Gives the right answer to the open puzzle. The solved dialogue is left playing.</summary>
+        protected void AnswerOpenPuzzle()
+        {
+            Assert.That(root.Mode, Is.EqualTo(GameMode.Puzzle), "열린 퍼즐이 없다.");
+            var puzzle = root.CurrentPuzzle;
+            if (puzzle.type == PuzzleDef.SpotRegion)
+                root.Puzzle.Board<SpotRegionBoard>().Pick(puzzle.regions.FindIndex(r => r.correct));
+            else
+                root.Puzzle.Board<PickOneBoard>().Pick(puzzle.options.FindIndex(o => o.correct));
         }
 
         protected string[] HotspotIds() => root.Explore.Buttons.Select(b => b.Id).ToArray();

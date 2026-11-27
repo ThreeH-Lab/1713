@@ -122,11 +122,10 @@ namespace Game.Tests
                 Assert.That(root.Explore.Buttons.All(b => b.Seen), Is.True);
             }
 
-            // Puzzles 02 and 03 are not built yet, so the corridor stays locked.
-            Assert.That(root.State.HasEvidence("memo"), Is.True);
-            Assert.That(root.State.HasEvidence("note"), Is.True);
+            // Everything the two places give, the three puzzles included. That opens the corridor.
+            Assert.That(root.State.evidence, Is.EquivalentTo(new[] { "memo", "order", "note", "power", "plan" }));
             root.OpenMoveMenu();
-            Assert.That(root.MoveTo("corr"), Is.False);
+            Assert.That(root.MoveTo("corr"), Is.True);
         }
 
         [Test]

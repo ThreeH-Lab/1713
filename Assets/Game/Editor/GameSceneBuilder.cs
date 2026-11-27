@@ -101,7 +101,7 @@ namespace Game.EditorTools
             puzzleTitle.rectTransform.offsetMin = new Vector2(254, -80);
             puzzleTitle.rectTransform.offsetMax = new Vector2(-40, -8);
 
-            // pick_one: a row of papers, and under it a row of options that are only words.
+            // pick_one: a table or a row of papers, and under it a row of options that are only words.
             var pickContent = MakeRect("PickOne", puzzlePanel, Vector2.zero, Vector2.one, Vector2.zero, new Vector2(0, -PuzzleHeader));
             var pickLayout = pickContent.gameObject.AddComponent<VerticalLayoutGroup>();
             pickLayout.padding = new RectOffset(40, 40, 6, 24);
@@ -111,6 +111,8 @@ namespace Game.EditorTools
             pickLayout.childControlHeight = true;
             pickLayout.childForceExpandWidth = true;
             pickLayout.childForceExpandHeight = false;
+
+            var tableView = MakeTable(pickContent);
 
             var paperRow = MakeRect("Papers", pickContent, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
             paperRow.gameObject.AddComponent<LayoutElement>().flexibleHeight = 1;
@@ -124,7 +126,10 @@ namespace Game.EditorTools
             var paperTemplate = MakePaperTemplate(paperRow, catalog);
 
             var textRow = MakeRect("TextOptions", pickContent, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
-            textRow.gameObject.AddComponent<LayoutElement>().preferredHeight = 88;
+            // Fixed height: without flexibleHeight 0 the row's own layout group asks for a share of the spare room.
+            var textRowSize = textRow.gameObject.AddComponent<LayoutElement>();
+            textRowSize.preferredHeight = 88;
+            textRowSize.flexibleHeight = 0;
             var textLayout = textRow.gameObject.AddComponent<HorizontalLayoutGroup>();
             textLayout.childAlignment = TextAnchor.MiddleCenter;
             textLayout.spacing = 24;
@@ -136,11 +141,30 @@ namespace Game.EditorTools
 
             var pickOne = pickContent.gameObject.AddComponent<PickOneBoard>();
             Set(pickOne, "content", pickContent.gameObject);
+            Set(pickOne, "table", tableView);
             Set(pickOne, "paperRow", paperRow);
             Set(pickOne, "paperTemplate", paperTemplate);
             Set(pickOne, "textRow", textRow);
             Set(pickOne, "textTemplate", textOptionTemplate);
             pickContent.gameObject.SetActive(false);
+
+            // spot_region: one picture with pressable areas on it. PlaceholderArtBuilder draws
+            // the floor plan in the same 1400 x 600 proportion.
+            var spotContent = MakeRect("SpotRegion", puzzlePanel, Vector2.zero, Vector2.one, Vector2.zero, new Vector2(0, -PuzzleHeader));
+            var spotFrame = MakePanel("Frame", spotContent, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.zero, Edge);
+            spotFrame.sizeDelta = new Vector2(1416, 616);
+            spotFrame.anchoredPosition = new Vector2(0, 2);
+            var spotPicture = MakeArtSlot("Picture", spotFrame, catalog, 30);
+            Stretch((RectTransform)spotPicture.transform, 8, 8, 8, 8);
+            var regionLayer = MakeRect("Regions", spotFrame, Vector2.zero, Vector2.one, new Vector2(8, 8), new Vector2(-8, -8));
+            var regionTemplate = MakeRegionTemplate(regionLayer);
+
+            var spotRegion = spotContent.gameObject.AddComponent<SpotRegionBoard>();
+            Set(spotRegion, "content", spotContent.gameObject);
+            Set(spotRegion, "picture", spotPicture);
+            Set(spotRegion, "layer", regionLayer);
+            Set(spotRegion, "template", regionTemplate);
+            spotContent.gameObject.SetActive(false);
 
             background.gameObject.SetActive(false);
             portrait.gameObject.SetActive(false);
@@ -308,7 +332,7 @@ namespace Game.EditorTools
             Set(puzzle, "panel", puzzlePanel.gameObject);
             Set(puzzle, "numberText", puzzleNumber);
             Set(puzzle, "titleText", puzzleTitle);
-            SetList(puzzle, "boards", pickOne);
+            SetList(puzzle, "boards", pickOne, spotRegion);
 
             var notebook = game.AddComponent<NotebookView>();
             Set(notebook, "panel", notebookPanel.gameObject);
@@ -438,6 +462,81 @@ namespace Game.EditorTools
             return card;
         }
 
+        // A table on the puzzle board. The sheet grows to fit its rows and stays centered.
+        static TableView MakeTable(Transform parent)
+        {
+            var area = MakeRect("Table", parent, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
+            area.gameObject.AddComponent<LayoutElement>().flexibleHeight = 1;
+
+            var frame = MakePanel("Frame", area, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.zero, Edge);
+            FitToChildren(frame, new RectOffset(6, 6, 6, 6), 0);
+            var sheet = MakePanel("Sheet", frame, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero, Paper);
+            FitToChildren(sheet, new RectOffset(36, 36, 20, 20), 12);
+
+            var gridRect = MakeRect("Grid", sheet, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
+            var grid = gridRect.gameObject.AddComponent<GridLayoutGroup>();
+            grid.childAlignment = TextAnchor.UpperCenter;
+            grid.spacing = Vector2.zero;
+            var header = MakeText("HeaderTemplate", gridRect, bold, 32, Ink, TextAlignmentOptions.Center);
+            header.gameObject.SetActive(false);
+            var cell = MakeText("CellTemplate", gridRect, regular, 34, Ink, TextAlignmentOptions.Center);
+            cell.gameObject.SetActive(false);
+
+            var footer = MakeText("Footer", sheet, bold, 36, Ink, TextAlignmentOptions.Center);
+            footer.textWrappingMode = TextWrappingModes.NoWrap;
+
+            var table = area.gameObject.AddComponent<TableView>();
+            Set(table, "grid", grid);
+            Set(table, "headerTemplate", header);
+            Set(table, "cellTemplate", cell);
+            Set(table, "footer", footer);
+            area.gameObject.SetActive(false);
+            return table;
+        }
+
+        static void FitToChildren(RectTransform rt, RectOffset padding, float spacing)
+        {
+            var layout = rt.gameObject.AddComponent<VerticalLayoutGroup>();
+            layout.padding = padding;
+            layout.spacing = spacing;
+            layout.childAlignment = TextAnchor.UpperCenter;
+            layout.childControlWidth = true;
+            layout.childControlHeight = true;
+            layout.childForceExpandWidth = false;
+            layout.childForceExpandHeight = false;
+            var fitter = rt.gameObject.AddComponent<ContentSizeFitter>();
+            fitter.horizontalFit = ContentSizeFitter.FitMode.PreferredSize;
+            fitter.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
+        }
+
+        static RegionButton MakeRegionTemplate(Transform parent)
+        {
+            var rt = MakePanel("RegionTemplate", parent, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero, new Color(0.85f, 0.64f, 0.25f, 0.22f), true);
+            var button = rt.gameObject.AddComponent<Button>();
+            button.transition = Selectable.Transition.None;
+
+            var tag = MakePanel("Tag", rt, new Vector2(0, 1), new Vector2(0, 1), Vector2.zero, Vector2.zero, Edge);
+            tag.pivot = new Vector2(0, 1);
+            tag.anchoredPosition = Vector2.zero;
+            var tagLayout = tag.gameObject.AddComponent<HorizontalLayoutGroup>();
+            tagLayout.padding = new RectOffset(10, 10, 6, 6);
+            tagLayout.childControlWidth = true;
+            tagLayout.childControlHeight = true;
+            tagLayout.childForceExpandWidth = false;
+            tagLayout.childForceExpandHeight = false;
+            var fitter = tag.gameObject.AddComponent<ContentSizeFitter>();
+            fitter.horizontalFit = ContentSizeFitter.FitMode.PreferredSize;
+            fitter.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
+            var label = MakeText("Label", tag, bold, 24, Paper, TextAlignmentOptions.Center);
+            label.textWrappingMode = TextWrappingModes.NoWrap;
+
+            var region = rt.gameObject.AddComponent<RegionButton>();
+            Set(region, "button", button);
+            Set(region, "label", label);
+            rt.gameObject.SetActive(false);
+            return region;
+        }
+
         static Button MakeTextOptionTemplate(Transform parent)
         {
             var rt = MakePanel("TextOptionTemplate", parent, Vector2.zero, Vector2.zero, Vector2.zero, Vector2.zero, Paper, true);
@@ -478,7 +577,8 @@ namespace Game.EditorTools
         /// Verification only. Opens the game scene, plays the steps in SETUP_SCRIPT and writes the
         /// screen to SETUP_SCREENSHOT. Nothing is saved. Steps, separated by ';':
         /// line (one line on), end (to the end of the dialogue), press:hotspotId, move, go:locationId,
-        /// notebook, pick:optionIndex (answer a pick_one puzzle), hint.
+        /// notebook, pick:optionIndex (answer a pick_one puzzle), region:regionIndex (answer a
+        /// spot_region puzzle), hint.
         /// </summary>
         public static void CaptureScreen()
         {
@@ -505,6 +605,7 @@ namespace Game.EditorTools
                 else if (step == "move") root.OpenMoveMenu();
                 else if (step == "notebook") root.OpenNotebook();
                 else if (step.StartsWith("pick:")) root.Puzzle.Board<PickOneBoard>().Pick(int.Parse(step.Substring(5)));
+                else if (step.StartsWith("region:")) root.Puzzle.Board<SpotRegionBoard>().Pick(int.Parse(step.Substring(7)));
                 else if (step == "hint") root.ShowPuzzleHint();
                 else if (step.StartsWith("go:")) root.MoveTo(step.Substring(3));
                 else if (step != "") throw new Exception("Unknown capture step: " + step);

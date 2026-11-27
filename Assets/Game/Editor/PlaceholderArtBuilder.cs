@@ -1,7 +1,9 @@
 using System;
 using System.IO;
+using TMPro;
 using UnityEditor;
 using UnityEngine;
+using UnityEngine.UI;
 
 namespace Game.EditorTools
 {
@@ -9,6 +11,7 @@ namespace Game.EditorTools
     /// Draws the placeholder pictures that need more than a plain colored box, and writes them
     /// to Assets/Game/Art/Placeholder. Puzzle 01 needs three sheets whose signatures can really
     /// be told apart. The words on each sheet come from the puzzle data, not from the picture.
+    /// Puzzle 03 needs a floor plan whose measurements can be read and added up.
     /// A file of the same name in Art/Final replaces any of these.
     /// </summary>
     public static class PlaceholderArtBuilder
@@ -19,7 +22,8 @@ namespace Game.EditorTools
         const int Width = 968, Height = 936;
 
         static readonly Color32 Sheet = new Color32(0xFB, 0xF8, 0xEE, 0xFF);
-        static readonly Color32 Ink = new Color32(0x22, 0x25, 0x2E, 0xFF);
+        static readonly Color32 Ink32 = new Color32(0x22, 0x25, 0x2E, 0xFF);
+        static readonly Color Ink = Ink32;
 
         [MenuItem("Tools/1713/Build Placeholder Art")]
         public static void Build()
@@ -30,6 +34,7 @@ namespace Game.EditorTools
             WriteSheet("p01_a", false);
             // Haewon's hand: the signature ends flat, with a dot.
             WriteSheet("p01_b", true);
+            WritePlan("p03_plan");
             AssetDatabase.Refresh();
             Debug.Log("[Setup] Placeholder art built.");
         }
@@ -57,6 +62,128 @@ namespace Game.EditorTools
             var texture = new Texture2D(Width, Height, TextureFormat.RGBA32, false);
             texture.SetPixels32(pixels);
             texture.Apply();
+            SaveSprite(name, texture);
+        }
+
+        // ---- puzzle 03: the 17th floor plan ----
+        // Laid out in fractions of the picture, the same way puzzles.json places the regions:
+        // hall and stairs 6m wide on the left, six rooms of 6m above and below the corridor,
+        // and a wall on the right that is 3m thick but has no measurement written on it.
+
+        const int PlanWidth = 1400, PlanHeight = 600;
+
+        static void WritePlan(string name)
+        {
+            var regular = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>("Assets/Game/Fonts/Pretendard-Regular SDF.asset");
+            var bold = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>("Assets/Game/Fonts/Pretendard-Bold SDF.asset");
+            if (regular == null || bold == null) throw new Exception("Font assets missing. Run Build Fonts And Title Scene first.");
+
+            var target = new RenderTexture(PlanWidth, PlanHeight, 24);
+            var camGo = new GameObject("PlanCamera") { hideFlags = HideFlags.HideAndDontSave };
+            var canvasGo = new GameObject("PlanCanvas", typeof(Canvas)) { hideFlags = HideFlags.HideAndDontSave };
+            try
+            {
+                var cam = camGo.AddComponent<Camera>();
+                cam.orthographic = true;
+                cam.clearFlags = CameraClearFlags.SolidColor;
+                cam.backgroundColor = Sheet;
+                cam.transform.position = new Vector3(0, 0, -10);
+                cam.targetTexture = target;
+
+                var canvas = canvasGo.GetComponent<Canvas>();
+                canvas.renderMode = RenderMode.ScreenSpaceCamera;
+                canvas.worldCamera = cam;
+                canvas.planeDistance = 5;
+                var root = canvasGo.transform;
+
+                Color room = new Color32(0xEF, 0xE8, 0xD6, 0xFF);
+                Color core = new Color32(0xD5, 0xDD, 0xE2, 0xFF);
+                Color hall = new Color32(0xFB, 0xF8, 0xEE, 0xFF);
+                Color wall = new Color32(0x9A, 0x9F, 0xA8, 0xFF);
+
+                Box(root, 0.05f, 0.20f, 0.12f, 0.30f, core);
+                Box(root, 0.05f, 0.50f, 0.12f, 0.30f, core);
+                Box(root, 0.17f, 0.42f, 0.72f, 0.16f, hall);
+                for (int i = 0; i < 6; i++)
+                {
+                    float left = 0.17f + 0.12f * i;
+                    var top = Box(root, left, 0.20f, 0.12f, 0.22f, room);
+                    Label(top, (1701 + i).ToString(), regular, 34);
+                    var bottom = Box(root, left, 0.58f, 0.12f, 0.22f, room);
+                    Label(bottom, (1707 + i).ToString(), regular, 34);
+                }
+                Box(root, 0.89f, 0.20f, 0.06f, 0.60f, wall);
+
+                // Measurement line over the whole building, with a tick at each end.
+                Fill(root, 0.05f, 0.145f, 0.90f, 0.006f, Ink);
+                Fill(root, 0.05f, 0.115f, 0.003f, 0.066f, Ink);
+                Fill(root, 0.947f, 0.115f, 0.003f, 0.066f, Ink);
+                Label(Area(root, 0.05f, 0.02f, 0.90f, 0.11f), "건물 전체 길이 45m", bold, 38);
+                Label(Area(root, 0.05f, 0.84f, 0.90f, 0.12f), "홀과 계단실 폭 6m · 호실 폭 6m씩 여섯 칸", regular, 34);
+
+                Canvas.ForceUpdateCanvases();
+                cam.Render();
+                RenderTexture.active = target;
+                var texture = new Texture2D(PlanWidth, PlanHeight, TextureFormat.RGBA32, false);
+                texture.ReadPixels(new Rect(0, 0, PlanWidth, PlanHeight), 0, 0);
+                texture.Apply();
+                RenderTexture.active = null;
+                cam.targetTexture = null;
+                SaveSprite(name, texture);
+            }
+            finally
+            {
+                UnityEngine.Object.DestroyImmediate(canvasGo);
+                UnityEngine.Object.DestroyImmediate(camGo);
+                target.Release();
+                UnityEngine.Object.DestroyImmediate(target);
+            }
+        }
+
+        // left, top, width, height as fractions of the picture.
+        static RectTransform Area(Transform parent, float left, float top, float width, float height)
+        {
+            var go = new GameObject("Area", typeof(RectTransform)) { hideFlags = HideFlags.HideAndDontSave };
+            go.transform.SetParent(parent, false);
+            var rt = (RectTransform)go.transform;
+            rt.anchorMin = new Vector2(left, 1f - (top + height));
+            rt.anchorMax = new Vector2(left + width, 1f - top);
+            rt.offsetMin = Vector2.zero;
+            rt.offsetMax = Vector2.zero;
+            return rt;
+        }
+
+        static RectTransform Fill(Transform parent, float left, float top, float width, float height, Color color)
+        {
+            var rt = Area(parent, left, top, width, height);
+            rt.gameObject.AddComponent<Image>().color = color;
+            return rt;
+        }
+
+        // A room: dark outline, colored inside.
+        static RectTransform Box(Transform parent, float left, float top, float width, float height, Color color)
+        {
+            var outline = Fill(parent, left, top, width, height, Ink);
+            var inside = Fill(outline, 0, 0, 1, 1, color);
+            inside.offsetMin = new Vector2(2, 2);
+            inside.offsetMax = new Vector2(-2, -2);
+            return inside;
+        }
+
+        static void Label(RectTransform area, string text, TMP_FontAsset font, float size)
+        {
+            var rt = Area(area, 0, 0, 1, 1);
+            var label = rt.gameObject.AddComponent<TextMeshProUGUI>();
+            label.font = font;
+            label.fontSize = size;
+            label.color = Ink;
+            label.alignment = TextAlignmentOptions.Center;
+            label.textWrappingMode = TextWrappingModes.NoWrap;
+            label.text = text;
+        }
+
+        static void SaveSprite(string name, Texture2D texture)
+        {
             string path = $"{Folder}/{name}.png";
             File.WriteAllBytes(path, texture.EncodeToPNG());
             UnityEngine.Object.DestroyImmediate(texture);
@@ -96,7 +223,7 @@ namespace Game.EditorTools
                     float cover = Mathf.Clamp01(radius + 0.5f - distance);
                     if (cover <= 0f) continue;
                     int index = (Height - 1 - y) * Width + x;
-                    pixels[index] = Color32.Lerp(pixels[index], Ink, cover);
+                    pixels[index] = Color32.Lerp(pixels[index], Ink32, cover);
                 }
             }
         }
