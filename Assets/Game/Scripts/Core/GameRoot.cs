@@ -4,6 +4,7 @@ using System.Linq;
 using Game.Dialogue;
 using Game.Explore;
 using Game.Notebook;
+using Game.Puzzle;
 using Game.UI;
 using TMPro;
 using UnityEngine;
@@ -15,11 +16,12 @@ namespace Game.Core
         Dialogue,
         Explore,
         Move,
+        Puzzle,
     }
 
     /// <summary>
     /// Runs the game: loads the chapter, holds the game state and moves between the screens
-    /// (dialogue, explore, move list). Runs the actions listed in a dialogue's "then".
+    /// (dialogue, explore, move list, puzzle). Runs the actions listed in a dialogue's "then".
     /// </summary>
     public sealed class GameRoot : MonoBehaviour
     {
@@ -28,6 +30,7 @@ namespace Game.Core
         [SerializeField] DialoguePlayer dialogue;
         [SerializeField] ExploreView explore;
         [SerializeField] ChoiceBar choices;
+        [SerializeField] PuzzleView puzzle;
         [SerializeField] NotebookView notebook;
         [SerializeField] Toast toast;
         [SerializeField] TMP_Text chapterLabel;
@@ -39,10 +42,15 @@ namespace Game.Core
         public DialoguePlayer Dialogue => dialogue;
         public ExploreView Explore => explore;
         public ChoiceBar Choices => choices;
+        public PuzzleView Puzzle => puzzle;
+        /// <summary>The puzzle being solved, or null.</summary>
+        public PuzzleDef CurrentPuzzle { get; private set; }
         public NotebookView Notebook => notebook;
         public Toast Toast => toast;
         public string LocationLabel => locationLabel.text;
         public LocationDef CurrentLocation => Data.FindLocation(State.location);
+
+        int hintsShown;
 
         void Start() => Begin();
 
@@ -56,6 +64,8 @@ namespace Game.Core
             locationLabel.text = "";
             explore.Hide();
             choices.Clear();
+            puzzle.Hide();
+            CurrentPuzzle = null;
             notebook.Close();
             notebook.SetCount(0);
             toast.Hide();
@@ -110,8 +120,12 @@ namespace Game.Core
                         // Moving takes over: whatever would have followed this dialogue is dropped.
                         EnterLocation(action.id);
                         return;
+                    case ActionDef.StartPuzzle:
+                        // The puzzle takes over. It returns to the explore screen by itself.
+                        StartPuzzle(action.id);
+                        return;
                     default:
-                        // startPuzzle, startConfront, endChapter arrive in later milestones.
+                        // startConfront, endChapter arrive in later milestones.
                         Debug.Log($"[Game] 아직 만들지 않은 동작: {action.type} {action.id}");
                         break;
                 }
@@ -133,6 +147,62 @@ namespace Game.Core
         public void OpenNotebook() => notebook.Open(Data, State);
 
         public void CloseNotebook() => notebook.Close();
+
+        // ---- puzzle ----
+
+        /// <summary>Opens the puzzle board. The question goes in the dialogue box, with a hint button.</summary>
+        public void StartPuzzle(string id)
+        {
+            var def = Data.FindPuzzle(id);
+            if (def == null)
+            {
+                Debug.LogError($"[데이터] 없는 퍼즐 id \"{id}\".");
+                ShowExplore();
+                return;
+            }
+            if (!puzzle.CanShow(def))
+            {
+                Debug.Log($"[Game] 아직 만들지 않은 퍼즐: {def.id} ({def.type})");
+                ShowExplore();
+                return;
+            }
+
+            Mode = GameMode.Puzzle;
+            CurrentPuzzle = def;
+            hintsShown = 0;
+            explore.Hide();
+            puzzle.Show(def, AnswerPuzzle);
+            dialogue.View.ShowPrompt(def.question);
+            choices.Show(new[] { new Choice(UiText.Hint, ShowPuzzleHint) });
+        }
+
+        /// <summary>Shows a hint in the dialogue box. Costs nothing. Pressing again shows the next one.</summary>
+        public void ShowPuzzleHint()
+        {
+            if (Mode != GameMode.Puzzle || notebook.IsOpen) return;
+            string hint = PuzzleRules.Hint(CurrentPuzzle, hintsShown);
+            if (hint == "") return;
+            hintsShown++;
+            dialogue.View.ShowPrompt(string.Format(UiText.HintLine, hint));
+        }
+
+        // A wrong answer only says why and leaves the board open. A right one plays the solved dialogue.
+        void AnswerPuzzle(PuzzleAnswer answer)
+        {
+            if (Mode != GameMode.Puzzle || notebook.IsOpen) return;
+            var def = CurrentPuzzle;
+            if (!answer.Correct)
+            {
+                string wrong = PuzzleRules.WrongMessage(def, answer.Wrong);
+                dialogue.View.ShowPrompt(wrong != "" ? wrong : UiText.PuzzleWrong);
+                return;
+            }
+
+            CurrentPuzzle = null;
+            puzzle.Hide();
+            if (def.solved != "") PlayDialogue(def.solved, ShowExplore);
+            else ShowExplore();
+        }
 
         // ---- explore and move ----
 

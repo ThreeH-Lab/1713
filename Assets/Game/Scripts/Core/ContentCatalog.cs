@@ -53,11 +53,16 @@ namespace Game.Core
         }
 
         /// <summary>Sprite for an image name, or null when no file of that name exists yet.</summary>
-        public Sprite FindSprite(string imageName)
+        public Sprite FindSprite(string imageName) => FindSprite(imageName, out _);
+
+        /// <summary>Same, and tells whether the sprite is final art (Art/Final) or a placeholder.</summary>
+        public Sprite FindSprite(string imageName, out bool isFinal)
         {
+            isFinal = false;
             if (string.IsNullOrEmpty(imageName)) return null;
             var sprite = finalArt.Find(s => s != null && s.name == imageName);
-            return sprite != null ? sprite : placeholderArt.Find(s => s != null && s.name == imageName);
+            isFinal = sprite != null;
+            return isFinal ? sprite : placeholderArt.Find(s => s != null && s.name == imageName);
         }
     }
 }

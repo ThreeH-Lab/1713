@@ -1,5 +1,6 @@
 using System.Linq;
 using Game.Core;
+using Game.Puzzle;
 using NUnit.Framework;
 using UnityEditor.SceneManagement;
 using UnityEngine.SceneManagement;
@@ -55,6 +56,15 @@ namespace Game.Tests
         {
             for (int guard = 0; guard < 500 && root.Dialogue.IsPlaying; guard++) PressThroughLine();
             Assert.That(root.Dialogue.IsPlaying, Is.False, "대화가 끝나지 않는다.");
+        }
+
+        /// <summary>Picks the right option of the open pick_one puzzle and reads the solved dialogue.</summary>
+        protected void SolveOpenPuzzle()
+        {
+            Assert.That(root.Mode, Is.EqualTo(GameMode.Puzzle), "열린 퍼즐이 없다.");
+            int answer = root.CurrentPuzzle.options.FindIndex(o => o.correct);
+            root.Puzzle.Board<PickOneBoard>().Pick(answer);
+            PressToEnd();
         }
 
         protected string[] HotspotIds() => root.Explore.Buttons.Select(b => b.Id).ToArray();

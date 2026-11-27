@@ -16,6 +16,14 @@ namespace Game.UI
         public const string NotebookEmpty = "아직 적은 것이 없다.";
         /// <summary>{0} is the evidence name.</summary>
         public const string EvidenceAdded = "수첩에 적었다: {0}";
+
+        /// <summary>{0} is the puzzle number.</summary>
+        public const string PuzzleNumber = "퍼즐 {0:00}";
+        public const string Hint = "힌트";
+        /// <summary>{0} is the hint sentence.</summary>
+        public const string HintLine = "힌트: {0}";
+        /// <summary>Used only when the data gives no sentence for a wrong answer.</summary>
+        public const string PuzzleWrong = "아니다. 다시 본다.";
     }
 
     public static class UiUtil

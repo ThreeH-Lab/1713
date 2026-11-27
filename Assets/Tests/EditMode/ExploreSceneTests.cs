@@ -60,8 +60,9 @@ namespace Game.Tests
             Assert.That(root.Dialogue.View.Body, Is.EqualTo(FirstLineOf("desk_tray_before")));
             PressToEnd();
 
-            // The puzzle is not built yet, so the order is handed over directly.
-            root.State.AddEvidence("order");
+            // The tray opens puzzle 01. Solving it gives the order.
+            SolveOpenPuzzle();
+            Assert.That(root.State.HasEvidence("order"), Is.True);
             root.PressHotspot("tray");
             Assert.That(root.Dialogue.View.Body, Is.EqualTo(FirstLineOf("desk_tray_after")));
             PressToEnd();
@@ -115,12 +116,13 @@ namespace Game.Tests
                     root.PressHotspot(hotspotId);
                     Assert.That(root.Dialogue.IsPlaying, Is.True, $"{locationId}.{hotspotId}를 눌러도 대화가 나오지 않는다.");
                     PressToEnd();
+                    if (root.Mode == GameMode.Puzzle) SolveOpenPuzzle();
                     Assert.That(root.Mode, Is.EqualTo(GameMode.Explore), $"{locationId}.{hotspotId} 뒤에 조사 화면으로 돌아오지 않는다.");
                 }
                 Assert.That(root.Explore.Buttons.All(b => b.Seen), Is.True);
             }
 
-            // Puzzles are not built yet, so the corridor stays locked.
+            // Puzzles 02 and 03 are not built yet, so the corridor stays locked.
             Assert.That(root.State.HasEvidence("memo"), Is.True);
             Assert.That(root.State.HasEvidence("note"), Is.True);
             root.OpenMoveMenu();

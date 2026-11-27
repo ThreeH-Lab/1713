@@ -21,4 +21,7 @@ MonoBehaviour:
     puzzles: {fileID: 4900000, guid: 3a7b80974b4d06144a9e920d1ee0287a, type: 3}
     confronts: {fileID: 4900000, guid: c3234a472574ca64abc275ecad596e7b, type: 3}
   finalArt: []
-  placeholderArt: []
+  placeholderArt:
+  - {fileID: 21300000, guid: 4e68d9432df39e64e9cbf6b4ec5bedb2, type: 3}
+  - {fileID: 21300000, guid: 261b60d2da35f554084bf3d2bf094272, type: 3}
+  - {fileID: 21300000, guid: ecaa2d1c49d51d947ad3330e2bbdd4a4, type: 3}

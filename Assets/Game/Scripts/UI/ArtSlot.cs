@@ -21,6 +21,9 @@ namespace Game.UI
         /// <summary>True when the current picture is the stand-in box, not a real file.</summary>
         public bool IsStandIn { get; private set; }
 
+        /// <summary>True when the current picture comes from Art/Final.</summary>
+        public bool IsFinal { get; private set; }
+
         public void Show(string imageName)
         {
             if (string.IsNullOrEmpty(imageName))
@@ -30,8 +33,10 @@ namespace Game.UI
             }
 
             CurrentName = imageName;
-            var sprite = catalog != null ? catalog.FindSprite(imageName) : null;
+            bool isFinal = false;
+            var sprite = catalog != null ? catalog.FindSprite(imageName, out isFinal) : null;
             IsStandIn = sprite == null;
+            IsFinal = isFinal;
             image.sprite = sprite;
             image.color = IsStandIn ? StandInColor(imageName) : Color.white;
             label.gameObject.SetActive(IsStandIn);
@@ -43,6 +48,7 @@ namespace Game.UI
         {
             CurrentName = null;
             IsStandIn = false;
+            IsFinal = false;
             gameObject.SetActive(false);
         }
 

@@ -3,6 +3,7 @@ using Game.Core;
 using Game.Dialogue;
 using Game.Explore;
 using Game.Notebook;
+using Game.Puzzle;
 using Game.UI;
 using TMPro;
 using UnityEditor;
@@ -26,6 +27,7 @@ namespace Game.EditorTools
 
         const float BarHeight = 80f;
         const float BoxHeight = 280f;
+        const float PuzzleHeader = 88f;
 
         static readonly Color Ink = Hex("22252E");
         static readonly Color Edge = Hex("2A2F3D");
@@ -84,9 +86,66 @@ namespace Game.EditorTools
             portraitRect.sizeDelta = new Vector2(520, 640);
             portraitRect.anchoredPosition = Vector2.zero;
 
+            // Puzzle board: covers the whole scene area. Number and title on top, content below.
+            var puzzlePanel = MakePanel("Puzzle", stage, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero, Hex("2F5A5E"), true);
+            var puzzleBadge = MakePanel("Number", puzzlePanel, new Vector2(0, 1), new Vector2(0, 1), Vector2.zero, Vector2.zero, Hex("D9A441"));
+            puzzleBadge.pivot = new Vector2(0, 1);
+            puzzleBadge.sizeDelta = new Vector2(190, 56);
+            puzzleBadge.anchoredPosition = new Vector2(40, -16);
+            var puzzleNumber = MakeText("Label", puzzleBadge, bold, 32, Ink, TextAlignmentOptions.Center);
+            Stretch(puzzleNumber.rectTransform);
+            var puzzleTitle = MakeText("Title", puzzlePanel, bold, 42, Paper, TextAlignmentOptions.MidlineLeft);
+            puzzleTitle.rectTransform.anchorMin = new Vector2(0, 1);
+            puzzleTitle.rectTransform.anchorMax = new Vector2(1, 1);
+            puzzleTitle.rectTransform.pivot = new Vector2(0.5f, 1);
+            puzzleTitle.rectTransform.offsetMin = new Vector2(254, -80);
+            puzzleTitle.rectTransform.offsetMax = new Vector2(-40, -8);
+
+            // pick_one: a row of papers, and under it a row of options that are only words.
+            var pickContent = MakeRect("PickOne", puzzlePanel, Vector2.zero, Vector2.one, Vector2.zero, new Vector2(0, -PuzzleHeader));
+            var pickLayout = pickContent.gameObject.AddComponent<VerticalLayoutGroup>();
+            pickLayout.padding = new RectOffset(40, 40, 6, 24);
+            pickLayout.spacing = 16;
+            pickLayout.childAlignment = TextAnchor.MiddleCenter;
+            pickLayout.childControlWidth = true;
+            pickLayout.childControlHeight = true;
+            pickLayout.childForceExpandWidth = true;
+            pickLayout.childForceExpandHeight = false;
+
+            var paperRow = MakeRect("Papers", pickContent, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
+            paperRow.gameObject.AddComponent<LayoutElement>().flexibleHeight = 1;
+            var paperLayout = paperRow.gameObject.AddComponent<HorizontalLayoutGroup>();
+            paperLayout.childAlignment = TextAnchor.MiddleCenter;
+            paperLayout.spacing = 40;
+            paperLayout.childControlWidth = false;
+            paperLayout.childControlHeight = false;
+            paperLayout.childForceExpandWidth = false;
+            paperLayout.childForceExpandHeight = false;
+            var paperTemplate = MakePaperTemplate(paperRow, catalog);
+
+            var textRow = MakeRect("TextOptions", pickContent, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
+            textRow.gameObject.AddComponent<LayoutElement>().preferredHeight = 88;
+            var textLayout = textRow.gameObject.AddComponent<HorizontalLayoutGroup>();
+            textLayout.childAlignment = TextAnchor.MiddleCenter;
+            textLayout.spacing = 24;
+            textLayout.childControlWidth = true;
+            textLayout.childControlHeight = true;
+            textLayout.childForceExpandWidth = false;
+            textLayout.childForceExpandHeight = true;
+            var textOptionTemplate = MakeTextOptionTemplate(textRow);
+
+            var pickOne = pickContent.gameObject.AddComponent<PickOneBoard>();
+            Set(pickOne, "content", pickContent.gameObject);
+            Set(pickOne, "paperRow", paperRow);
+            Set(pickOne, "paperTemplate", paperTemplate);
+            Set(pickOne, "textRow", textRow);
+            Set(pickOne, "textTemplate", textOptionTemplate);
+            pickContent.gameObject.SetActive(false);
+
             background.gameObject.SetActive(false);
             portrait.gameObject.SetActive(false);
             hotspotLayer.gameObject.SetActive(false);
+            puzzlePanel.gameObject.SetActive(false);
 
             // ---- status bar: chapter name, current location ----
             var bar = MakePanel("StatusBar", canvas, new Vector2(0, 1), Vector2.one, new Vector2(0, -BarHeight), Vector2.zero, BarColor);
@@ -245,6 +304,12 @@ namespace Game.EditorTools
             Set(choices, "row", row);
             Set(choices, "template", choiceTemplate);
 
+            var puzzle = game.AddComponent<PuzzleView>();
+            Set(puzzle, "panel", puzzlePanel.gameObject);
+            Set(puzzle, "numberText", puzzleNumber);
+            Set(puzzle, "titleText", puzzleTitle);
+            SetList(puzzle, "boards", pickOne);
+
             var notebook = game.AddComponent<NotebookView>();
             Set(notebook, "panel", notebookPanel.gameObject);
             Set(notebook, "list", cardList);
@@ -257,6 +322,7 @@ namespace Game.EditorTools
             Set(toast, "label", toastLabel);
 
             var root = game.AddComponent<GameRoot>();
+            Set(root, "puzzle", puzzle);
             Set(root, "notebook", notebook);
             Set(root, "toast", toast);
             UnityEventTools.AddPersistentListener(notebookButton.onClick, root.OpenNotebook);
@@ -338,6 +404,58 @@ namespace Game.EditorTools
             return card;
         }
 
+        // A sheet of paper on the puzzle board: caption strip, picture, the words written on it.
+        // The picture area is 484 x 468; PlaceholderArtBuilder draws its sheets in that proportion.
+        static PaperCard MakePaperTemplate(Transform parent, ContentCatalog catalog)
+        {
+            const float captionHeight = 64f, edge = 8f;
+            var rt = MakePanel("PaperTemplate", parent, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.zero, Edge, true);
+            rt.sizeDelta = new Vector2(500, 540);
+            var button = rt.gameObject.AddComponent<Button>();
+            button.transition = Selectable.Transition.None;
+
+            var strip = MakePanel("Caption", rt, new Vector2(0, 1), Vector2.one, new Vector2(0, -captionHeight), Vector2.zero, Accent);
+            var caption = MakeText("Label", strip, bold, 30, Paper, TextAlignmentOptions.Center);
+            Stretch(caption.rectTransform, 12, 0, 12, 0);
+            caption.textWrappingMode = TextWrappingModes.NoWrap;
+
+            var picture = MakeArtSlot("Picture", rt, catalog, 26);
+            Stretch((RectTransform)picture.transform, edge, captionHeight, edge, edge);
+
+            // Upper part of the sheet. The lower part is left for the signature in the picture.
+            var writing = MakeText("Writing", rt, regular, 38, Ink, TextAlignmentOptions.TopLeft);
+            Stretch(writing.rectTransform, edge + 40, captionHeight + 40, edge + 40, edge + 150);
+            writing.textWrappingMode = TextWrappingModes.Normal;
+            writing.lineSpacing = 10;
+
+            var card = rt.gameObject.AddComponent<PaperCard>();
+            Set(card, "picture", picture);
+            Set(card, "caption", caption);
+            Set(card, "writing", writing);
+            Set(card, "captionBack", strip.GetComponent<Image>());
+            Set(card, "button", button);
+            rt.gameObject.SetActive(false);
+            return card;
+        }
+
+        static Button MakeTextOptionTemplate(Transform parent)
+        {
+            var rt = MakePanel("TextOptionTemplate", parent, Vector2.zero, Vector2.zero, Vector2.zero, Vector2.zero, Paper, true);
+            var button = rt.gameObject.AddComponent<Button>();
+            button.transition = Selectable.Transition.None;
+            var layout = rt.gameObject.AddComponent<HorizontalLayoutGroup>();
+            layout.padding = new RectOffset(48, 48, 0, 0);
+            layout.childAlignment = TextAnchor.MiddleCenter;
+            layout.childControlWidth = true;
+            layout.childControlHeight = true;
+            layout.childForceExpandWidth = false;
+            layout.childForceExpandHeight = true;
+            var label = MakeText("Label", rt, bold, 38, Ink, TextAlignmentOptions.Center);
+            label.textWrappingMode = TextWrappingModes.NoWrap;
+            rt.gameObject.SetActive(false);
+            return button;
+        }
+
         static Button MakeChoiceTemplate(Transform parent)
         {
             var rt = MakePanel("ChoiceTemplate", parent, Vector2.zero, Vector2.zero, Vector2.zero, Vector2.zero, Edge, true);
@@ -359,7 +477,8 @@ namespace Game.EditorTools
         /// <summary>
         /// Verification only. Opens the game scene, plays the steps in SETUP_SCRIPT and writes the
         /// screen to SETUP_SCREENSHOT. Nothing is saved. Steps, separated by ';':
-        /// line (one line on), end (to the end of the dialogue), press:hotspotId, move, go:locationId.
+        /// line (one line on), end (to the end of the dialogue), press:hotspotId, move, go:locationId,
+        /// notebook, pick:optionIndex (answer a pick_one puzzle), hint.
         /// </summary>
         public static void CaptureScreen()
         {
@@ -385,6 +504,8 @@ namespace Game.EditorTools
                 else if (step.StartsWith("press:")) root.PressHotspot(step.Substring(6));
                 else if (step == "move") root.OpenMoveMenu();
                 else if (step == "notebook") root.OpenNotebook();
+                else if (step.StartsWith("pick:")) root.Puzzle.Board<PickOneBoard>().Pick(int.Parse(step.Substring(5)));
+                else if (step == "hint") root.ShowPuzzleHint();
                 else if (step.StartsWith("go:")) root.MoveTo(step.Substring(3));
                 else if (step != "") throw new Exception("Unknown capture step: " + step);
             }
@@ -453,6 +574,16 @@ namespace Game.EditorTools
             Set(slot, "image", image);
             Set(slot, "label", label);
             return slot;
+        }
+
+        static void SetList(UnityEngine.Object target, string property, params UnityEngine.Object[] values)
+        {
+            var so = new SerializedObject(target);
+            var prop = so.FindProperty(property);
+            if (prop == null || !prop.isArray) throw new Exception($"{target.GetType().Name} has no list '{property}'.");
+            prop.arraySize = values.Length;
+            for (int i = 0; i < values.Length; i++) prop.GetArrayElementAtIndex(i).objectReferenceValue = values[i];
+            so.ApplyModifiedPropertiesWithoutUndo();
         }
 
         static void Set(UnityEngine.Object target, string property, UnityEngine.Object value)
