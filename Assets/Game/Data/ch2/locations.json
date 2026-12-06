@@ -3,7 +3,7 @@
     "unlock": "", "lockedLabel": "",
     "enterOnce": "",
     "hotspots": [
-      { "id": "monitor", "label": "모니터", "rect": [0.30, 0.0, 0.18, 0.13],
+      { "id": "monitor", "label": "모니터", "rect": [0.37, 0.0, 0.16, 0.10],
         "reactions": [
           { "if": "", "dialogue": "desk_monitor_stub" }
         ] },
