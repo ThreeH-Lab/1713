@@ -27,7 +27,7 @@ MonoBehaviour:
     locations: {fileID: 4900000, guid: 51f97ea96303b1e489c1ffa9bd03eaba, type: 3}
     dialogues: {fileID: 4900000, guid: 7b9e54ca648cd79429b0700f87375919, type: 3}
     puzzles: {fileID: 4900000, guid: 410a42a85aa858a468f56b10e276d18e, type: 3}
-    confronts: {fileID: 0}
+    confronts: {fileID: 4900000, guid: f8839cbebc2793e42bd8fd6d487df56d, type: 3}
     chats: {fileID: 4900000, guid: 52d61c4d09b263a4cbf1bb3b14e71725, type: 3}
   finalArt:
   - {fileID: 21300000, guid: 59245513ecac61a4f913cdfdfdf89fea, type: 3}
@@ -53,3 +53,4 @@ MonoBehaviour:
   - {fileID: 21300000, guid: 261b60d2da35f554084bf3d2bf094272, type: 3}
   - {fileID: 21300000, guid: ecaa2d1c49d51d947ad3330e2bbdd4a4, type: 3}
   - {fileID: 21300000, guid: 4d1f21a94de64b14594ffb30e92edae3, type: 3}
+  - {fileID: 21300000, guid: c0d41e9b68c47724da3d021f5af95568, type: 3}
