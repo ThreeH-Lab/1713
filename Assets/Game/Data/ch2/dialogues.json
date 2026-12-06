@@ -9,6 +9,13 @@
     ]
   },
 
+  "desk_monitor_stub": {
+    "lines": [
+      { "who": "", "text": "2장은 여기까지 만들어져 있다. 나머지는 다음 단계에서 채운다." }
+    ],
+    "then": [ { "do": "endChapter" } ]
+  },
+
   "desk_next": {
     "lines": [
       { "who": "", "text": "동기의 자리. 한 달 사이에 서류가 제법 쌓였다." }
