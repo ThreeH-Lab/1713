@@ -463,3 +463,145 @@ Very important: there must be no readable writing of any kind. No Korean charact
 - [ ] `bg_desk`의 결재함, 메모지, 옆자리, 서랍이 그대로 있고 모니터가 그것들을 가리지 않는다.
 - [ ] `bg_mail`의 선반에 빈 칸이 하나 있다.
 - [ ] 어느 그림에도 읽히는 글자가 없다.
+
+## 3장 그림 (12장)
+
+3장에 새로 필요한 그림이다. 쓰는 순서와 주의할 점은 이 문서 맨 위와 같고, 기준 그림을 첨부하는 방식은 2장과 같다.
+
+| 종류 | 첨부할 기준 그림 | 비율 |
+|---|---|---|
+| 인물 | `senior_normal`, 또는 고칠 그림 그 자체 | 4:5 |
+| 배경 | `bg_office` | 21:9 |
+| 증거 | `ev_note` | 1:1 |
+
+그림을 고치는 요청(`father_soft`, `guard_troubled`)에는 화풍 문단을 붙이지 않는다.
+
+### 인물 (3장)
+
+#### `father_normal` 서진의 아버지
+
+28년째 본사 앞에서 피켓을 들고 서 있는 사람이다. 1장 `bg_street`의 노인과 같은 사람이어야 한다. `senior_normal`(화풍)과 `bg_street`(같은 사람)를 함께 첨부한다.
+
+미친 사람이나 불쌍한 사람으로 그리지 않는다. 28년 동안 한 가지를 놓지 않은 사람이다.
+
+```
+Use the first attached image as the art style reference. Match its line weight, shading and colour palette exactly. Draw a different person.
+
+The second attached image shows a small figure of an old man holding a placard beside a building entrance. Draw that same man, close up: the same grey hair, the same dark padded jacket.
+
+Character sprite for a visual novel. A Korean man in his late 60s who has stood alone in front of a company headquarters every day for twenty-eight years. A former factory worker. Thin, weathered by the sun and wind, a straight back, rough hands. Short grey hair, deep lines around the eyes and mouth. An old dark grey-green padded jacket, worn but clean, zipped to the collar. No placard in this image.
+
+Pose: standing, facing the viewer, hands at his sides. Framed from the waist up, centred, with a little empty space above the head.
+
+Expression: steady and unbending. Tired eyes that do not look away. Not angry, not pitiful.
+
+Background: a single flat pure green (#00FF00) with no shadows and no gradient. No green anywhere on the character.
+
+Aspect ratio 4:5, portrait.
+
+[공통 화풍]
+```
+
+#### `father_soft` 아버지, 누그러진 얼굴
+
+`father_normal`로 확정한 그림을 첨부하고 요청한다. 딸에게 "한 번만 와라"고 할 때와, 묘지에서 "서두르지 않으마"라고 할 때 쓴다.
+
+```
+Edit the attached character image. Keep everything exactly the same: the same person, the same clothes, the same pose, the same framing, the same size and position in the frame, the same flat green background.
+
+Change only the face: the hardness goes out of it. He is looking at his grown daughter. Eyebrows relaxed, eyes softer and a little wet, the mouth almost a smile but not quite. Do not exaggerate. He does not cry.
+```
+
+#### `guard_troubled` 경비실장, 곤란함
+
+2장의 `guard_normal`(게임에 넣은 그림)을 첨부하고 요청한다.
+
+```
+Edit the attached character image. Keep everything exactly the same: the same person, the same uniform, the same pose, the same framing, the same size and position in the frame, the same flat green background.
+
+Change only the face: the polite smile is gone. He has been caught in a lie and is deciding how much to admit. Jaw set, eyes narrowed and fixed on the viewer, one eyebrow slightly lowered. Not frightened. Do not exaggerate.
+```
+
+### 배경 (2장)
+
+#### `bg_sec` 비서실
+
+`bg_office`를 첨부한다.
+
+```
+Use the attached image as the art style reference. Match its line weight, shading and colour palette exactly.
+
+Background illustration for a visual novel. The chairman's secretarial office on the top floor of a Korean conglomerate's headquarters, daytime. Quieter and more expensive than an ordinary office: dark wood panelling, thick carpet, soft light. No people.
+
+Four things must be clearly visible, large, and well separated from each other, from left to right:
+1. Far left, in the lower half: a secretary's desk with a computer monitor facing the viewer. The screen shows only a soft pale glow with a few grey bars, no readable text.
+2. Centre left: a tall wooden filing cabinet with rows of labelled drawers. The labels are blank.
+3. Centre right: a tall, heavy, closed double door of dark wood leading to the chairman's own office. No nameplate text.
+4. Far right, in the lower half: a larger, older desk, the chief secretary's, with a rubber stamp and a red ink pad lying on it.
+
+Wide shot at eye level. Aspect ratio 21:9. Keep all important objects away from the top and bottom edges, because the image will be cropped to a wider strip.
+
+[공통 화풍]
+```
+
+#### `bg_grave` 묘지
+
+`bg_office`(화풍)를 첨부한다. `father_normal`을 확정한 뒤에 뽑고, 그 그림도 함께 첨부한다. 묘비의 글자는 비워서 뽑는다. "도해원 1989 – 1998"은 나중에 얹는다.
+
+```
+Use the first attached image as the art style reference. Match its line weight, shading and colour palette exactly. The man in this scene is the person in the second attached image, with the same hair and the same padded jacket.
+
+Background illustration for a visual novel. A family burial plot in a large cemetery on a hillside outside Seoul, on a clear, cold Sunday morning. Low stone walls, clipped grass, bare trees, pale sky. Quiet and well kept. This is a wealthy family's plot.
+
+Three things must be clearly visible, large, and well separated from each other:
+1. Left: the old man from the second image, standing, seen at medium distance from the side, looking down at the grave. His hands are empty.
+2. Centre: one upright granite headstone in the Korean style, taller than it is wide, with a completely blank polished face. No carved or written characters of any kind.
+3. Centre, on the ground directly in front of the headstone: a small fresh bunch of white chrysanthemums.
+
+No other people. No other headstones close to these three things.
+
+Wide shot at eye level. Aspect ratio 21:9. Keep all important objects away from the top and bottom edges, because the image will be cropped to a wider strip.
+
+[공통 화풍]
+```
+
+### 증거 (7장)
+
+1장, 2장과 같은 틀을 쓴다. `ev_note`를 첨부하고, 아래 틀의 `OBJECT` 자리에 표의 설명을 넣는다.
+
+```
+Use the attached image as the art style reference. Match its line weight, shading and colour palette exactly.
+
+Item icon for a visual-novel evidence notebook. One single object, large, centred, seen from a slight angle, with a thin dark outline. Background: a single flat pure green (#00FF00) with no shadows and no gradient. No green on the object. Aspect ratio 1:1.
+
+OBJECT: [아래 표의 설명]
+
+Very important: there must be no readable writing of any kind. No Korean characters, no English words, no numbers. Any writing is an abstract scribble that cannot be read.
+
+[공통 화풍]
+```
+
+| 파일 이름 | 증거 | `OBJECT`에 넣을 설명 |
+|---|---|---|
+| `ev_former` | 전임자의 행방 | A single page from a personnel list: a printed table grid of illegible scribbles, with one row circled in red pen. |
+| `ev_former_talk` | 전임자의 말 | An open laptop whose screen shows a messenger window: a few rounded speech bubbles on the left and one on the right, all of them empty of text. |
+| `ev_driver` | 경비실장의 말 | A dark navy security guard's cap with a plain badge, and an old car key on a worn leather key fob resting on its brim. |
+| `ev_caretaker` | 여사님의 고백 | A neatly folded light-blue cleaning cloth with one small, faded child's hairpin lying on top of it. |
+| `ev_father` | 본사 앞의 노인 | A hand-made protest placard: a plain white board nailed to a wooden stick, the board weathered and rain-stained, completely blank. |
+| `ev_transfer` | 갑작스러운 발령 | Two cardboard moving boxes stacked one on the other, packed with office things, with a blank desk nameplate lying on top. |
+| `ev_files` | 아버지의 자료 | A thick, old ring binder, worn at the corners and overstuffed with yellowed newspaper clippings and paper tabs sticking out of its edges. |
+
+### 받은 그림 점검 (3장)
+
+- [ ] 아버지가 `bg_street`의 피켓 든 노인과 같은 사람으로 보인다(회색 머리, 어두운 패딩).
+- [ ] 아버지가 미친 사람이나 불쌍한 사람으로 보이지 않는다.
+- [ ] `father_normal`과 `father_soft`, `guard_normal`과 `guard_troubled`를 겹쳐 봤을 때 얼굴 말고는 움직이지 않는다.
+- [ ] `bg_grave`의 묘비 면이 완전히 비어 있다. 글자는 나중에 얹는다.
+- [ ] `bg_grave`에서 아버지, 묘비, 꽃이 서로 떨어져 있다.
+- [ ] `bg_sec`의 컴퓨터, 캐비닛, 회장실 문, 비서실장 자리가 모두 보이고 서로 겹치지 않는다.
+- [ ] `ev_father`의 피켓이 비어 있다.
+- [ ] 어느 그림에도 읽히는 글자가 없다.
+
+### 3장에서 만들지 않는 그림
+
+- **사수가 떠난 뒤의 12층**: 발령 뒤 "사수의 자리는 비어 있다"는 지문이 나오지만 `bg_common`에는 사수가 그려져 있다. 지금 게임은 한 장소에 배경을 하나만 쓸 수 있어서, 사수 없는 그림을 만들어도 바로 넣을 수는 없다. 넣으려면 작은 코드 작업이 필요하다. 필요하면 따로 정한다.
