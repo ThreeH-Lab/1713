@@ -265,6 +265,12 @@ namespace Game.Core
                     def.table.rows.Add(row);
                 }
             }
+            foreach (object n in Arr(Get(o, "cards"), w + " cards"))
+            {
+                var c = Obj(n, w + " cards");
+                def.cards.Add(new CardDef { title = Str(c, "title", w), note = Str(c, "note", w) });
+            }
+            foreach (float f in Floats(o, "start", w)) def.start.Add((int)f);
             foreach (object n in Arr(Get(o, "hints"), w + " hints")) def.hints.Add(AsString(n, w + " hints"));
             return def;
         }

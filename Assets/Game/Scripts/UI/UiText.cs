@@ -24,6 +24,8 @@ namespace Game.UI
         public const string HintLine = "힌트: {0}";
         /// <summary>Used only when the data gives no sentence for a wrong answer.</summary>
         public const string PuzzleWrong = "아니다. 다시 본다.";
+        /// <summary>Button that hands in the answer of a puzzle the player arranges.</summary>
+        public const string Confirm = "확인";
 
         /// <summary>{0} is who is being questioned, {1} the statement's number, {2} how many there are.</summary>
         public const string StatementTag = "{0}의 말 {1}/{2}";

@@ -28,5 +28,13 @@ namespace Game.Tests
             Assert.That(PuzzleRules.Hint(puzzle, 2), Is.EqualTo("첫째"));
             Assert.That(PuzzleRules.Hint(new PuzzleDef(), 0), Is.EqualTo(""));
         }
+
+        [Test]
+        public void CardsAreInOrderOnlyWhenEveryPlaceHoldsItsOwnCard()
+        {
+            Assert.That(PuzzleRules.IsInOrder(new[] { 0, 1, 2, 3 }), Is.True);
+            Assert.That(PuzzleRules.IsInOrder(new[] { 0, 2, 1, 3 }), Is.False);
+            Assert.That(PuzzleRules.IsInOrder(new[] { 3, 2, 1, 0 }), Is.False);
+        }
     }
 }

@@ -7,6 +7,11 @@
         "reactions": [
           { "if": "", "dialogue": "desk_monitor_stub" }
         ] },
+      { "id": "tray", "label": "결재함", "rect": [0.125, 0.11, 0.225, 0.32],
+        "reactions": [
+          { "if": "!has:flight", "dialogue": "desk_tray_before" },
+          { "if": "", "dialogue": "desk_tray_after" }
+        ] },
       { "id": "next", "label": "옆자리", "rect": [0.775, 0.14, 0.22, 0.40],
         "reactions": [
           { "if": "", "dialogue": "desk_next" }

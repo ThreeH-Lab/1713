@@ -16,7 +16,7 @@ namespace Game.Core
             ActionDef.GoTo, ActionDef.PlayDialogue, ActionDef.EndChapter,
         };
 
-        static readonly HashSet<string> PuzzleTypes = new HashSet<string> { PuzzleDef.PickOne, PuzzleDef.SpotRegion };
+        static readonly HashSet<string> PuzzleTypes = new HashSet<string> { PuzzleDef.PickOne, PuzzleDef.SpotRegion, PuzzleDef.OrderCards };
 
         public static List<string> Validate(ChapterData d)
         {
@@ -232,6 +232,18 @@ namespace Game.Core
                     if (!PuzzleTypes.Contains(p.type))
                     {
                         Add($"{w}: 알 수 없는 퍼즐 종류 \"{p.type}\".");
+                        continue;
+                    }
+
+                    if (p.type == PuzzleDef.OrderCards)
+                    {
+                        if (p.cards.Count < 3) Add($"{w}: 카드가 세 장 이상 있어야 한다.");
+                        if (p.cards.Any(c => c.title == "")) Add($"{w}: 내용이 없는 카드가 있다.");
+                        if (p.wrong == "") Add($"{w}: 틀렸을 때 보여줄 문구가 없다.");
+                        bool permutation = p.start.Count == p.cards.Count &&
+                                           p.start.OrderBy(i => i).SequenceEqual(Enumerable.Range(0, p.cards.Count));
+                        if (!permutation) Add($"{w}: start에는 0부터 {p.cards.Count - 1}까지가 한 번씩 있어야 한다.");
+                        else if (PuzzleRules.IsInOrder(p.start)) Add($"{w}: start가 이미 정답 순서다.");
                         continue;
                     }
 

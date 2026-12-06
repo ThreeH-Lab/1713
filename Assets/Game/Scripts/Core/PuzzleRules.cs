@@ -21,6 +21,17 @@ namespace Game.Core
         public static string WrongMessage(PuzzleDef puzzle, string own) =>
             !string.IsNullOrEmpty(own) ? own : puzzle.wrong;
 
+        /// <summary>
+        /// order_cards: whether the cards lie in the right order. The arrangement holds, slot by slot,
+        /// each card's position in the data, and the data lists the cards in the right order.
+        /// </summary>
+        public static bool IsInOrder(System.Collections.Generic.IReadOnlyList<int> arrangement)
+        {
+            for (int i = 0; i < arrangement.Count; i++)
+                if (arrangement[i] != i) return false;
+            return true;
+        }
+
         /// <summary>Hints come in data order and start over after the last one.</summary>
         public static string Hint(PuzzleDef puzzle, int alreadyShown)
         {

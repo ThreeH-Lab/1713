@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using Game.Confront;
 using Game.Core;
 using Game.Dialogue;
@@ -173,6 +174,33 @@ namespace Game.EditorTools
             Set(spotRegion, "layer", regionLayer);
             Set(spotRegion, "template", regionTemplate);
             spotContent.gameObject.SetActive(false);
+
+            // order_cards: a row of cards to swap into order, and a button to hand the row in.
+            var orderContent = MakeRect("OrderCards", puzzlePanel, Vector2.zero, Vector2.one, Vector2.zero, new Vector2(0, -PuzzleHeader));
+            var orderRow = MakeRect("Row", orderContent, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.zero);
+            orderRow.sizeDelta = new Vector2(1760, 380);
+            orderRow.anchoredPosition = new Vector2(0, 62);
+            var orderLayout = orderRow.gameObject.AddComponent<HorizontalLayoutGroup>();
+            orderLayout.spacing = 20;
+            orderLayout.childAlignment = TextAnchor.MiddleCenter;
+            orderLayout.childControlWidth = true;
+            orderLayout.childControlHeight = true;
+            orderLayout.childForceExpandWidth = false;
+            orderLayout.childForceExpandHeight = true;
+            var orderTemplate = MakeOrderCardTemplate(orderRow);
+            var orderConfirm = MakeBigButton("Confirm", orderContent, UiText.Confirm);
+            var confirmRect = (RectTransform)orderConfirm.transform;
+            confirmRect.anchorMin = confirmRect.anchorMax = new Vector2(0.5f, 0);
+            confirmRect.pivot = new Vector2(0.5f, 0);
+            confirmRect.sizeDelta = new Vector2(320, 88);
+            confirmRect.anchoredPosition = new Vector2(0, 22);
+
+            var orderCards = orderContent.gameObject.AddComponent<OrderCardsBoard>();
+            Set(orderCards, "content", orderContent.gameObject);
+            Set(orderCards, "row", orderRow);
+            Set(orderCards, "template", orderTemplate);
+            Set(orderCards, "confirmButton", orderConfirm);
+            orderContent.gameObject.SetActive(false);
 
             background.gameObject.SetActive(false);
             portrait.gameObject.SetActive(false);
@@ -390,7 +418,7 @@ namespace Game.EditorTools
             Set(puzzle, "panel", puzzlePanel.gameObject);
             Set(puzzle, "numberText", puzzleNumber);
             Set(puzzle, "titleText", puzzleTitle);
-            SetList(puzzle, "boards", pickOne, spotRegion);
+            SetList(puzzle, "boards", pickOne, spotRegion, orderCards);
 
             var mark = game.AddComponent<ContradictionMark>();
             Set(mark, "layer", markLayer);
@@ -629,6 +657,42 @@ namespace Game.EditorTools
             return region;
         }
 
+        // A card of the order_cards row: its place number, what happened, and the time as written.
+        static OrderCard MakeOrderCardTemplate(Transform parent)
+        {
+            var rt = MakePanel("OrderCardTemplate", parent, Vector2.zero, Vector2.zero, Vector2.zero, Vector2.zero, Paper, true);
+            var size = rt.gameObject.AddComponent<LayoutElement>();
+            size.preferredWidth = 336;
+            var button = rt.gameObject.AddComponent<Button>();
+            button.transition = Selectable.Transition.None;
+
+            // Drawn first, so it lies under the words: the whole card turns warm while it is picked up.
+            var highlight = MakePanel("Highlight", rt, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero, new Color(Accent.r, Accent.g, Accent.b, 0.30f));
+            highlight.gameObject.SetActive(false);
+
+            var position = MakeText("Position", rt, bold, 30, Accent, TextAlignmentOptions.TopLeft);
+            Stretch(position.rectTransform, 22, 16, 22, 0);
+            var title = MakeText("Title", rt, bold, 34, Ink, TextAlignmentOptions.Center);
+            title.rectTransform.anchorMin = new Vector2(0, 0.42f);
+            title.rectTransform.anchorMax = new Vector2(1, 0.86f);
+            title.rectTransform.offsetMin = new Vector2(22, 0);
+            title.rectTransform.offsetMax = new Vector2(-22, 0);
+            var note = MakeText("Note", rt, regular, 28, Ink, TextAlignmentOptions.Center);
+            note.rectTransform.anchorMin = new Vector2(0, 0.06f);
+            note.rectTransform.anchorMax = new Vector2(1, 0.40f);
+            note.rectTransform.offsetMin = new Vector2(22, 0);
+            note.rectTransform.offsetMax = new Vector2(-22, 0);
+
+            var card = rt.gameObject.AddComponent<OrderCard>();
+            Set(card, "button", button);
+            Set(card, "positionText", position);
+            Set(card, "titleText", title);
+            Set(card, "noteText", note);
+            Set(card, "highlight", highlight.gameObject);
+            rt.gameObject.SetActive(false);
+            return card;
+        }
+
         static Button MakeTextOptionTemplate(Transform parent)
         {
             var rt = MakePanel("TextOptionTemplate", parent, Vector2.zero, Vector2.zero, Vector2.zero, Vector2.zero, Paper, true);
@@ -734,7 +798,17 @@ namespace Game.EditorTools
                 else if (step == "solve")
                 {
                     var open = root.CurrentPuzzle;
-                    if (open.type == PuzzleDef.SpotRegion) root.Puzzle.Board<SpotRegionBoard>().Pick(open.regions.FindIndex(r => r.correct));
+                    if (open.type == PuzzleDef.OrderCards)
+                    {
+                        var order = root.Puzzle.Board<OrderCardsBoard>();
+                        for (int place = 0; place < order.Arrangement.Count; place++)
+                        {
+                            int at = order.Arrangement.ToList().IndexOf(place);
+                            if (at != place) { order.Press(at); order.Press(place); }
+                        }
+                        order.Confirm();
+                    }
+                    else if (open.type == PuzzleDef.SpotRegion) root.Puzzle.Board<SpotRegionBoard>().Pick(open.regions.FindIndex(r => r.correct));
                     else root.Puzzle.Board<PickOneBoard>().Pick(open.options.FindIndex(o => o.correct));
                 }
                 else if (step == "next") root.NextStatement();

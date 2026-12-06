@@ -95,7 +95,19 @@ namespace Game.Tests
         {
             Assert.That(root.Mode, Is.EqualTo(GameMode.Puzzle), "열린 퍼즐이 없다.");
             var puzzle = root.CurrentPuzzle;
-            if (puzzle.type == PuzzleDef.SpotRegion)
+            if (puzzle.type == PuzzleDef.OrderCards)
+            {
+                var board = root.Puzzle.Board<OrderCardsBoard>();
+                for (int place = 0; place < board.Arrangement.Count; place++)
+                {
+                    int at = board.Arrangement.ToList().IndexOf(place);
+                    if (at == place) continue;
+                    board.Press(at);
+                    board.Press(place);
+                }
+                board.Confirm();
+            }
+            else if (puzzle.type == PuzzleDef.SpotRegion)
                 root.Puzzle.Board<SpotRegionBoard>().Pick(puzzle.regions.FindIndex(r => r.correct));
             else
                 root.Puzzle.Board<PickOneBoard>().Pick(puzzle.options.FindIndex(o => o.correct));

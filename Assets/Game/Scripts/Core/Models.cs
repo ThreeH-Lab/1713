@@ -107,6 +107,7 @@ namespace Game.Core
     {
         public const string PickOne = "pick_one";
         public const string SpotRegion = "spot_region";
+        public const string OrderCards = "order_cards";
 
         public string id = "";
         public int number;
@@ -122,7 +123,19 @@ namespace Game.Core
         public List<OptionDef> options = new List<OptionDef>();
         public List<RegionDef> regions = new List<RegionDef>();
         public TableDef table;
+        /// <summary>The cards of an order_cards puzzle, listed in the right order.</summary>
+        public List<CardDef> cards = new List<CardDef>();
+        /// <summary>How the cards lie at first: positions in "cards", left to right (order_cards).</summary>
+        public List<int> start = new List<int>();
         public List<string> hints = new List<string>();
+    }
+
+    public sealed class CardDef
+    {
+        /// <summary>What happened.</summary>
+        public string title = "";
+        /// <summary>The smaller line under it: the time as written, and where it was read.</summary>
+        public string note = "";
     }
 
     public sealed class PaperDef
