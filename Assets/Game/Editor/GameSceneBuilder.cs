@@ -672,7 +672,7 @@ namespace Game.EditorTools
 
             var position = MakeText("Position", rt, bold, 30, Accent, TextAlignmentOptions.TopLeft);
             Stretch(position.rectTransform, 22, 16, 22, 0);
-            var title = MakeText("Title", rt, bold, 34, Ink, TextAlignmentOptions.Center);
+            var title = MakeText("Title", rt, bold, 32, Ink, TextAlignmentOptions.Center);
             title.rectTransform.anchorMin = new Vector2(0, 0.42f);
             title.rectTransform.anchorMax = new Vector2(1, 0.86f);
             title.rectTransform.offsetMin = new Vector2(22, 0);
