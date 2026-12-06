@@ -35,7 +35,7 @@ namespace Game.Core
         {
             var c = chapters.Find(x => x.id == id);
             if (c == null) throw new DataException($"목록에 없는 장: {id}");
-            return ChapterLoader.Parse(new ChapterFiles
+            var data = ChapterLoader.Parse(new ChapterFiles
             {
                 chapter = Text(c.chapter, id, "chapter.json"),
                 evidence = Text(c.evidence, id, "evidence.json"),
@@ -44,6 +44,19 @@ namespace Game.Core
                 puzzles = c.puzzles != null ? c.puzzles.text : "[]",
                 confronts = c.confronts != null ? c.confronts.text : "[]",
             });
+
+            // The notebook is carried over, so the chapter also knows the evidence of the chapters before it.
+            var earlier = new List<KeyValuePair<int, List<EvidenceDef>>>();
+            foreach (var other in chapters)
+            {
+                if (other == c || other.chapter == null || other.evidence == null) continue;
+                int number = ChapterLoader.ParseChapterFile(other.chapter.text).number;
+                if (number < data.chapter.number)
+                    earlier.Add(new KeyValuePair<int, List<EvidenceDef>>(number, ChapterLoader.ParseEvidenceFile(other.evidence.text)));
+            }
+            earlier.Sort((a, b) => a.Key.CompareTo(b.Key));
+            foreach (var pair in earlier) data.carriedEvidence.AddRange(pair.Value);
+            return data;
         }
 
         static string Text(TextAsset asset, string chapterId, string file)

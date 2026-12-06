@@ -71,7 +71,7 @@ namespace Game.Tests
             Assert.That(root.Ending.Title, Is.EqualTo(ending.title));
             Assert.That(root.Ending.Body, Is.EqualTo(ending.body));
             Assert.That(root.Ending.Count, Is.EqualTo($"수첩에 남은 증거 {evidence.Length}/6"));
-            Assert.That(root.Ending.ButtonLabel, Is.EqualTo("제목으로"));
+            Assert.That(root.Ending.ButtonLabel, Is.EqualTo("다음 장으로"));
             Assert.That(root.State.evidence, Is.EquivalentTo(evidence));
             foreach (string id in evidence)
                 Assert.That(root.Ending.List, Does.Contain(root.Data.FindEvidence(id).name));

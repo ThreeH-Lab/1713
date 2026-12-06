@@ -1,0 +1,12 @@
+{
+  "id": "ch2",
+  "number": 2,
+  "title": "균열",
+  "intro": "intro",
+  "startLocation": "desk",
+  "triggers": [],
+  "ending": {
+    "title": "비서실로",
+    "body": "회장님이 내 이름을 기억하신다. 벽 너머의 그 사람도 내 이름을 안다."
+  }
+}

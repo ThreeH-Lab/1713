@@ -45,7 +45,7 @@ namespace Game.Core
             {
                 d = data;
                 errors = errorList;
-                evidenceIds = new HashSet<string>(d.evidence.Select(e => e.id));
+                evidenceIds = new HashSet<string>(d.evidence.Concat(d.carriedEvidence).Select(e => e.id));
                 locationIds = new HashSet<string>(d.locations.Select(l => l.id));
                 dialogueIds = new HashSet<string>(d.dialogues.Select(x => x.id));
                 puzzleIds = new HashSet<string>(d.puzzles.Select(p => p.id));

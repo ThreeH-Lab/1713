@@ -134,7 +134,18 @@ namespace Game.Core
             if (State != null && Mode != GameMode.Title) Saves.Save(State);
         }
 
-        /// <summary>The button on the chapter's closing screen.</summary>
+        /// <summary>Whether the chapter that follows this one has been made.</summary>
+        public bool HasNextChapter => Data != null && Data.chapter.next != "" && catalog.HasChapter(Data.chapter.next);
+
+        /// <summary>The button on the chapter's closing screen: on to the next chapter, or back to the title.</summary>
+        public void LeaveEnding()
+        {
+            if (Mode != GameMode.Ending) return;
+            if (HasNextChapter) StartChapter(Data.chapter.next, State);
+            else ShowTitle();
+        }
+
+        /// <summary>Back to the title screen from the closing screen.</summary>
         public void ReturnToTitle()
         {
             if (Mode != GameMode.Ending) return;
@@ -152,17 +163,22 @@ namespace Game.Core
             toast.Hide();
             var names = State.evidence.Select(id => Data.FindEvidence(id)?.name ?? id);
             ending.Show(Data.chapter.ending.title, Data.chapter.ending.body,
-                string.Format(UiText.EndingEvidence, State.evidence.Count, Data.evidence.Count),
-                names, UiText.BackToTitle);
+                string.Format(UiText.EndingEvidence, State.evidence.Count, Data.EvidenceTotal),
+                names, HasNextChapter ? UiText.NextChapter : UiText.BackToTitle);
         }
 
-        /// <summary>Starts the chapter from the beginning with nothing in hand.</summary>
-        public void Begin()
+        /// <summary>Starts the first chapter from the beginning with nothing in hand.</summary>
+        public void Begin() => StartChapter(chapterId, new GameState());
+
+        // Opens a chapter at its beginning. The state brings along the evidence and flags gathered so far.
+        void StartChapter(string id, GameState carried)
         {
-            Data = catalog.LoadChapter(chapterId);
+            Data = catalog.LoadChapter(id);
             foreach (string error in ChapterValidator.Validate(Data)) Debug.LogError("[데이터] " + error);
 
-            State = new GameState { chapter = Data.chapter.id, location = Data.chapter.startLocation };
+            State = carried;
+            State.StartChapter(Data.chapter.id, Data.chapter.startLocation);
+            Mode = GameMode.Dialogue;
             ResetScreens();
 
             string start = Data.chapter.startLocation;

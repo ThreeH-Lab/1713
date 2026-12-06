@@ -11,6 +11,8 @@ namespace Game.Core
         public string title = "";
         public string intro = "";
         public string startLocation = "";
+        /// <summary>Id of the chapter that follows, or "" when this is the last one made so far.</summary>
+        public string next = "";
         public List<TriggerDef> triggers = new List<TriggerDef>();
         public EndingDef ending = new EndingDef();
     }

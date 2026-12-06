@@ -1,0 +1,15 @@
+[
+  { "id": "desk", "name": "내 자리", "background": "bg_desk",
+    "unlock": "", "lockedLabel": "",
+    "enterOnce": "",
+    "hotspots": [
+      { "id": "next", "label": "옆자리", "rect": [0.775, 0.14, 0.22, 0.40],
+        "reactions": [
+          { "if": "", "dialogue": "desk_next" }
+        ] },
+      { "id": "drawer", "label": "서랍", "rect": [0.525, 0.63, 0.20, 0.36],
+        "reactions": [
+          { "if": "", "dialogue": "desk_drawer" }
+        ] }
+    ] }
+]

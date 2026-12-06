@@ -45,12 +45,28 @@ namespace Game.Core
             if (!seenHotspots.Contains(key)) seenHotspots.Add(key);
         }
 
+        /// <summary>
+        /// Moves on to another chapter. Evidence and story flags are kept. What belongs to the places of
+        /// the chapter left behind (seen marks, "entered" and "fired" flags) is dropped, because the next
+        /// chapter may use the same place and trigger ids.
+        /// </summary>
+        public void StartChapter(string chapterId, string startLocation)
+        {
+            chapter = chapterId;
+            location = startLocation;
+            seenHotspots.Clear();
+            flags.RemoveAll(f => f.StartsWith(EnteredPrefix) || f.StartsWith(FiredPrefix));
+        }
+
+        const string EnteredPrefix = "entered_";
+        const string FiredPrefix = "fired_";
+
         public static string HotspotKey(string locationId, string hotspotId) => locationId + "." + hotspotId;
 
         /// <summary>Flag the game sets after a location's enterOnce dialogue has played.</summary>
-        public static string EnteredFlag(string locationId) => "entered_" + locationId;
+        public static string EnteredFlag(string locationId) => EnteredPrefix + locationId;
 
         /// <summary>Flag the game sets after a chapter trigger has fired.</summary>
-        public static string FiredFlag(string triggerId) => "fired_" + triggerId;
+        public static string FiredFlag(string triggerId) => FiredPrefix + triggerId;
     }
 }

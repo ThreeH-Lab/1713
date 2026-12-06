@@ -426,7 +426,7 @@ namespace Game.EditorTools
             Set(root, "ending", endingScreen);
             UnityEventTools.AddPersistentListener(newGameButton.onClick, root.NewGame);
             UnityEventTools.AddPersistentListener(continueButton.onClick, root.ContinueGame);
-            UnityEventTools.AddPersistentListener(endingButton.onClick, root.ReturnToTitle);
+            UnityEventTools.AddPersistentListener(endingButton.onClick, root.LeaveEnding);
             Set(root, "puzzle", puzzle);
             Set(root, "mark", mark);
             Set(root, "notebook", notebook);

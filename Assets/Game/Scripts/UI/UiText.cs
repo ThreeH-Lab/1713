@@ -43,6 +43,7 @@ namespace Game.UI
         /// <summary>{0} is the evidence in the notebook, {1} how much the chapter has.</summary>
         public const string EndingEvidence = "수첩에 남은 증거 {0}/{1}";
         public const string BackToTitle = "제목으로";
+        public const string NextChapter = "다음 장으로";
     }
 
     public static class UiUtil

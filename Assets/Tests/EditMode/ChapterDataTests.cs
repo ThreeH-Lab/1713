@@ -57,6 +57,26 @@ namespace Game.Tests
         }
 
         [Test]
+        public void ChaptersChainTogether()
+        {
+            var chapters = ChapterFolders()
+                .Select(f => ChapterLoader.LoadFolder(Path.Combine(DataRoot, f))).ToList();
+            var ids = chapters.Select(c => c.chapter.id).ToList();
+
+            Assert.That(chapters.Select(c => c.chapter.number), Is.Unique, "장 번호가 겹친다.");
+            foreach (var c in chapters)
+            {
+                if (c.chapter.next == "") continue;
+                Assert.That(ids, Does.Contain(c.chapter.next), $"{c.chapter.id}: 없는 다음 장 \"{c.chapter.next}\".");
+                var next = chapters.First(x => x.chapter.id == c.chapter.next);
+                Assert.That(next.chapter.number, Is.GreaterThan(c.chapter.number), $"{c.chapter.id}: 다음 장의 번호가 더 커야 한다.");
+            }
+
+            // The notebook is carried from chapter to chapter, so an id may be used only once in the whole game.
+            Assert.That(chapters.SelectMany(c => c.evidence.Select(e => e.id)), Is.Unique, "증거 id가 장끼리 겹친다.");
+        }
+
+        [Test]
         public void Chapter1HasExpectedContent()
         {
             var data = ChapterLoader.Parse(Ch1Files());

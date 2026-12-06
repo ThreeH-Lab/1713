@@ -29,8 +29,18 @@ namespace Game.Core
         public List<DialogueDef> dialogues = new List<DialogueDef>();
         public List<PuzzleDef> puzzles = new List<PuzzleDef>();
         public List<ConfrontDef> confronts = new List<ConfrontDef>();
+        /// <summary>
+        /// Evidence of the chapters before this one. The notebook is carried from chapter to chapter,
+        /// so it can hold these too. Filled by ContentCatalog; empty when a folder is loaded on its own.
+        /// </summary>
+        public List<EvidenceDef> carriedEvidence = new List<EvidenceDef>();
 
-        public EvidenceDef FindEvidence(string id) => evidence.Find(e => e.id == id);
+        /// <summary>Evidence of this chapter or an earlier one.</summary>
+        public EvidenceDef FindEvidence(string id) =>
+            evidence.Find(e => e.id == id) ?? carriedEvidence.Find(e => e.id == id);
+
+        /// <summary>How much evidence the notebook can hold by the end of this chapter.</summary>
+        public int EvidenceTotal => evidence.Count + carriedEvidence.Count;
         public LocationDef FindLocation(string id) => locations.Find(l => l.id == id);
         public DialogueDef FindDialogue(string id) => dialogues.Find(d => d.id == id);
         public PuzzleDef FindPuzzle(string id) => puzzles.Find(p => p.id == id);
@@ -61,6 +71,18 @@ namespace Game.Core
             if (File.Exists(path)) return File.ReadAllText(path);
             if (required) throw new DataException($"{name} 파일이 없다: {folder}");
             return "[]";
+        }
+
+        /// <summary>Only chapter.json: enough to know a chapter's number and what follows it.</summary>
+        public static ChapterDef ParseChapterFile(string text) => ParseChapter(Root(text, "chapter.json"));
+
+        /// <summary>Only evidence.json.</summary>
+        public static List<EvidenceDef> ParseEvidenceFile(string text)
+        {
+            var list = new List<EvidenceDef>();
+            foreach (object n in Arr(Root(text, "evidence.json"), "evidence.json"))
+                list.Add(ParseEvidence(Obj(n, "evidence.json")));
+            return list;
         }
 
         public static ChapterData Parse(ChapterFiles files)
@@ -97,6 +119,7 @@ namespace Game.Core
                 title = Str(o, "title", w),
                 intro = Str(o, "intro", w),
                 startLocation = Str(o, "startLocation", w),
+                next = Str(o, "next", w),
             };
             foreach (object n in Arr(Get(o, "triggers"), w + " triggers"))
             {
