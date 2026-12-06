@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using TMPro;
 using UnityEngine;
 
@@ -29,7 +30,8 @@ namespace Game.UI
             titleText.text = title;
             bodyText.text = body;
             countText.text = count;
-            listText.text = string.Join("\n", evidenceNames);
+            // Side by side and wrapped, so twelve names fit as well as three. A name is never split.
+            listText.text = string.Join("  ·  ", evidenceNames.Select(n => "<nobr>" + n + "</nobr>"));
             buttonLabel.text = button;
             panel.SetActive(true);
         }

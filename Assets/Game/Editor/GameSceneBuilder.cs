@@ -423,6 +423,7 @@ namespace Game.EditorTools
             var endingList = MakeText("List", endingPanel, regular, 34, Paper, TextAlignmentOptions.Top);
             Stretch(endingList.rectTransform, 200, 530, 200, 220);
             endingList.lineSpacing = 6;
+            endingList.textWrappingMode = TextWrappingModes.Normal;
             var endingButtons = MakeButtonColumn("Buttons", endingPanel, Vector2.zero);
             var endingRowRect = (RectTransform)endingButtons;
             endingRowRect.anchorMin = endingRowRect.anchorMax = new Vector2(0.5f, 0);
