@@ -56,7 +56,7 @@
         "reactions": [
           { "if": "", "dialogue": "corr_door" }
         ] },
-      { "id": "cctv", "label": "CCTV", "rect": [0.52, 0.0, 0.09, 0.13],
+      { "id": "cctv", "label": "CCTV", "rect": [0.47, 0.0, 0.14, 0.13],
         "reactions": [
           { "if": "", "dialogue": "corr_cctv" }
         ] },
