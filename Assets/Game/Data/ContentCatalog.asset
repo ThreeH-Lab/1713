@@ -25,7 +25,7 @@ MonoBehaviour:
     evidence: {fileID: 4900000, guid: a79418d6c7224ff45a28e8bd362ebdcd, type: 3}
     locations: {fileID: 4900000, guid: 51f97ea96303b1e489c1ffa9bd03eaba, type: 3}
     dialogues: {fileID: 4900000, guid: 7b9e54ca648cd79429b0700f87375919, type: 3}
-    puzzles: {fileID: 0}
+    puzzles: {fileID: 4900000, guid: 410a42a85aa858a468f56b10e276d18e, type: 3}
     confronts: {fileID: 0}
   finalArt:
   - {fileID: 21300000, guid: 59245513ecac61a4f913cdfdfdf89fea, type: 3}
