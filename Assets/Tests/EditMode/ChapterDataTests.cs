@@ -77,6 +77,25 @@ namespace Game.Tests
         }
 
         [Test]
+        public void Chapter2HasExpectedContent()
+        {
+            var data = ChapterLoader.LoadFolder(Path.Combine(DataRoot, "ch2"));
+            Assert.That(data.evidence.Select(e => e.id),
+                Is.EquivalentTo(new[] { "empno", "flight", "loop", "parcel", "sheet", "nanny" }));
+            Assert.That(data.locations.Select(l => l.id), Is.EqualTo(new[] { "desk", "common", "mail", "guard", "corr" }));
+            Assert.That(data.puzzles.Select(p => p.number), Is.EqualTo(new[] { 4, 5, 6 }));
+            Assert.That(data.puzzles.Select(p => p.type),
+                Is.EqualTo(new[] { PuzzleDef.OrderCards, PuzzleDef.PickOne, PuzzleDef.SpotRegion }));
+            Assert.That(data.confronts.Select(c => c.id), Is.EqualTo(new[] { "c_nanny" }));
+            Assert.That(data.confronts[0].optional, Is.True);
+            Assert.That(data.chats.Select(c => c.id), Is.EqualTo(new[] { "chat1", "chat2" }));
+            Assert.That(data.FindLocation("mail").unlock, Is.EqualTo("flag:heard_parcel"));
+            Assert.That(data.FindLocation("corr").unlock, Is.EqualTo("has:flight & has:loop & has:parcel"));
+            // No leftover of the stand-in exit that M11 used.
+            Assert.That(data.dialogues.Any(d => d.id.Contains("stub")), Is.False);
+        }
+
+        [Test]
         public void Chapter1HasExpectedContent()
         {
             var data = ChapterLoader.Parse(Ch1Files());

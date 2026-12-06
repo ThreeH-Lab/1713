@@ -1,0 +1,15 @@
+[
+  { "id": "c_nanny", "target": "청소 여사님", "portrait": "nanny", "optional": true,
+    "stages": [
+      { "statements": [
+          { "text": "그 상자는 17층 비품이에요. 청소하는 사람이 쓰는 거.",
+            "press": "c_nanny_press1", "contradiction": "sheet" },
+          { "text": "1713호라고 적힌 건 우편실에서 잘못 쓴 거고.",
+            "press": "c_nanny_press2" },
+          { "text": "나는 그냥 청소하는 사람이에요. 시키는 층만 닦아요.",
+            "press": "c_nanny_press3" }
+        ],
+        "wrongEvidence": "c_nanny_wrong",
+        "win": "c_nanny_win" }
+    ] }
+]
