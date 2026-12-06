@@ -21,7 +21,7 @@ namespace Game.EditorTools
             // Backgrounds are 1920 wide; the default 2048 limit keeps them sharp.
             if (importer.maxTextureSize < 2048) importer.maxTextureSize = 2048;
             // Interface pieces are stretched from their corners (9-slice), so they need a border.
-            if (assetPath.StartsWith(ArtRoot + "UI/")) importer.spriteBorder = new Vector4(24, 24, 24, 24);
+            if (assetPath.StartsWith(ArtRoot + "UI/")) importer.spriteBorder = new UnityEngine.Vector4(24, 24, 24, 24);
         }
     }
 }
