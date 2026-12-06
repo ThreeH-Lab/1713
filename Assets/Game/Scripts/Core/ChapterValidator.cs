@@ -16,7 +16,7 @@ namespace Game.Core
             ActionDef.GoTo, ActionDef.PlayDialogue, ActionDef.EndChapter, ActionDef.StartChat,
         };
 
-        static readonly HashSet<string> PuzzleTypes = new HashSet<string> { PuzzleDef.PickOne, PuzzleDef.SpotRegion, PuzzleDef.OrderCards };
+        static readonly HashSet<string> PuzzleTypes = new HashSet<string> { PuzzleDef.PickOne, PuzzleDef.SpotRegion, PuzzleDef.OrderCards, PuzzleDef.MatchPairs };
 
         public static List<string> Validate(ChapterData d)
         {
@@ -282,6 +282,18 @@ namespace Game.Core
                                            p.start.OrderBy(i => i).SequenceEqual(Enumerable.Range(0, p.cards.Count));
                         if (!permutation) Add($"{w}: start에는 0부터 {p.cards.Count - 1}까지가 한 번씩 있어야 한다.");
                         else if (PuzzleRules.IsInOrder(p.start)) Add($"{w}: start가 이미 정답 순서다.");
+                        continue;
+                    }
+
+                    if (p.type == PuzzleDef.MatchPairs)
+                    {
+                        if (p.pairs.Count < 3) Add($"{w}: 짝이 세 개 이상 있어야 한다.");
+                        if (p.pairs.Any(x => x.left == "" || x.right == "")) Add($"{w}: 한쪽이 빈 짝이 있다.");
+                        if (p.wrong == "") Add($"{w}: 틀렸을 때 보여줄 문구가 없다.");
+                        bool permutation = p.rightOrder.Count == p.pairs.Count &&
+                                           p.rightOrder.OrderBy(i => i).SequenceEqual(Enumerable.Range(0, p.pairs.Count));
+                        if (!permutation) Add($"{w}: rightOrder에는 0부터 {p.pairs.Count - 1}까지가 한 번씩 있어야 한다.");
+                        else if (PuzzleRules.IsInOrder(p.rightOrder)) Add($"{w}: rightOrder가 왼쪽과 같은 순서다. 섞어서 놓는다.");
                         continue;
                     }
 

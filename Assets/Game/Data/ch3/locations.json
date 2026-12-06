@@ -1,0 +1,21 @@
+[
+  { "id": "sec", "name": "비서실", "background": "bg_sec",
+    "unlock": "", "lockedLabel": "",
+    "enterOnce": "",
+    "hotspots": [
+      { "id": "computer", "label": "내 컴퓨터", "rect": [0.08, 0.30, 0.22, 0.40],
+        "reactions": [
+          { "if": "!has:former_talk", "dialogue": "sec_computer_stub" },
+          { "if": "", "dialogue": "sec_computer_after" }
+        ] },
+      { "id": "cabinet", "label": "인사 캐비닛", "rect": [0.38, 0.12, 0.20, 0.60],
+        "reactions": [
+          { "if": "!has:files", "dialogue": "sec_cabinet_stub" },
+          { "if": "", "dialogue": "sec_cabinet_after" }
+        ] },
+      { "id": "chief", "label": "비서실장 자리", "rect": [0.66, 0.34, 0.24, 0.40],
+        "reactions": [
+          { "if": "", "dialogue": "sec_stub_end" }
+        ] }
+    ] }
+]

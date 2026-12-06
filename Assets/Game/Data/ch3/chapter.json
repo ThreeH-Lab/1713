@@ -1,0 +1,12 @@
+{
+  "id": "ch3",
+  "number": 3,
+  "title": "들킨다",
+  "intro": "intro",
+  "startLocation": "sec",
+  "triggers": [],
+  "ending": {
+    "title": "들켰다",
+    "body": "회장님은 내가 누구의 딸인지 안다. 나는 아버지의 28년을 이제 막 펼쳤다."
+  }
+}

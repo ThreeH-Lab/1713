@@ -202,6 +202,26 @@ namespace Game.EditorTools
             Set(orderCards, "confirmButton", orderConfirm);
             orderContent.gameObject.SetActive(false);
 
+            // match_pairs: a column of cards on each side and a button to hand the pairs in.
+            var matchContent = MakeRect("MatchPairs", puzzlePanel, Vector2.zero, Vector2.one, Vector2.zero, new Vector2(0, -PuzzleHeader));
+            var matchLeft = MakeMatchColumn("Left", matchContent, -470);
+            var matchRight = MakeMatchColumn("Right", matchContent, 470);
+            var matchTemplate = MakeMatchCardTemplate(matchContent);
+            var matchConfirm = MakeBigButton("Confirm", matchContent, UiText.Confirm);
+            var matchConfirmRect = (RectTransform)matchConfirm.transform;
+            matchConfirmRect.anchorMin = matchConfirmRect.anchorMax = new Vector2(0.5f, 0);
+            matchConfirmRect.pivot = new Vector2(0.5f, 0);
+            matchConfirmRect.sizeDelta = new Vector2(320, 88);
+            matchConfirmRect.anchoredPosition = new Vector2(0, 22);
+
+            var matchPairs = matchContent.gameObject.AddComponent<MatchPairsBoard>();
+            Set(matchPairs, "content", matchContent.gameObject);
+            Set(matchPairs, "leftColumn", matchLeft);
+            Set(matchPairs, "rightColumn", matchRight);
+            Set(matchPairs, "template", matchTemplate);
+            Set(matchPairs, "confirmButton", matchConfirm);
+            matchContent.gameObject.SetActive(false);
+
             background.gameObject.SetActive(false);
             portrait.gameObject.SetActive(false);
             hotspotLayer.gameObject.SetActive(false);
@@ -459,7 +479,7 @@ namespace Game.EditorTools
             Set(puzzle, "panel", puzzlePanel.gameObject);
             Set(puzzle, "numberText", puzzleNumber);
             Set(puzzle, "titleText", puzzleTitle);
-            SetList(puzzle, "boards", pickOne, spotRegion, orderCards);
+            SetList(puzzle, "boards", pickOne, spotRegion, orderCards, matchPairs);
 
             var mark = game.AddComponent<ContradictionMark>();
             Set(mark, "layer", markLayer);
@@ -755,6 +775,55 @@ namespace Game.EditorTools
             return chatBubble;
         }
 
+        // One side of a match_pairs puzzle: cards stacked top to bottom.
+        static RectTransform MakeMatchColumn(string name, Transform parent, float x)
+        {
+            var column = MakeRect(name, parent, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.zero);
+            column.sizeDelta = new Vector2(860, 440);
+            column.anchoredPosition = new Vector2(x, 56);
+            var layout = column.gameObject.AddComponent<VerticalLayoutGroup>();
+            layout.spacing = 14;
+            layout.childAlignment = TextAnchor.MiddleCenter;
+            layout.childControlWidth = true;
+            layout.childControlHeight = true;
+            layout.childForceExpandWidth = true;
+            layout.childForceExpandHeight = false;
+            return column;
+        }
+
+        // A card of a match_pairs column: a number badge on the left once it is joined, then the words.
+        static MatchCard MakeMatchCardTemplate(Transform parent)
+        {
+            var rt = MakePanel("MatchCardTemplate", parent, Vector2.zero, Vector2.zero, Vector2.zero, Vector2.zero, Paper, true);
+            rt.gameObject.AddComponent<LayoutElement>().preferredHeight = 96;
+            var button = rt.gameObject.AddComponent<Button>();
+            button.transition = Selectable.Transition.None;
+
+            var highlight = MakePanel("Highlight", rt, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero, new Color(Accent.r, Accent.g, Accent.b, 0.30f));
+            highlight.gameObject.SetActive(false);
+
+            var badge = MakePanel("Badge", rt, new Vector2(0, 0.5f), new Vector2(0, 0.5f), Vector2.zero, Vector2.zero, Accent);
+            badge.pivot = new Vector2(0, 0.5f);
+            badge.sizeDelta = new Vector2(60, 60);
+            badge.anchoredPosition = new Vector2(18, 0);
+            var badgeText = MakeText("Number", badge, bold, 34, Paper, TextAlignmentOptions.Center);
+            Stretch(badgeText.rectTransform);
+            badge.gameObject.SetActive(false);
+
+            var label = MakeText("Label", rt, bold, 32, Ink, TextAlignmentOptions.MidlineLeft);
+            Stretch(label.rectTransform, 96, 0, 20, 0);
+            label.textWrappingMode = TextWrappingModes.Normal;
+
+            var card = rt.gameObject.AddComponent<MatchCard>();
+            Set(card, "button", button);
+            Set(card, "label", label);
+            Set(card, "badge", badge.gameObject);
+            Set(card, "badgeText", badgeText);
+            Set(card, "highlight", highlight.gameObject);
+            rt.gameObject.SetActive(false);
+            return card;
+        }
+
         // A card of the order_cards row: its place number, what happened, and the time as written.
         static OrderCard MakeOrderCardTemplate(Transform parent)
         {
@@ -896,7 +965,17 @@ namespace Game.EditorTools
                 else if (step == "solve")
                 {
                     var open = root.CurrentPuzzle;
-                    if (open.type == PuzzleDef.OrderCards)
+                    if (open.type == PuzzleDef.MatchPairs)
+                    {
+                        var match = root.Puzzle.Board<MatchPairsBoard>();
+                        for (int left = 0; left < open.pairs.Count; left++)
+                        {
+                            match.PressLeft(left);
+                            match.PressRight(open.rightOrder.IndexOf(left));
+                        }
+                        match.Confirm();
+                    }
+                    else if (open.type == PuzzleDef.OrderCards)
                     {
                         var order = root.Puzzle.Board<OrderCardsBoard>();
                         for (int place = 0; place < order.Arrangement.Count; place++)

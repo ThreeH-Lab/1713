@@ -4,6 +4,7 @@
   "title": "균열",
   "intro": "intro",
   "startLocation": "desk",
+  "next": "ch3",
   "triggers": [
     { "id": "all_clues", "if": "has:flight & has:loop & has:parcel", "dialogue": "all_clues" }
   ],

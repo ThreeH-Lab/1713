@@ -108,6 +108,8 @@ namespace Game.Core
     public sealed class ChatDef
     {
         public string id = "";
+        /// <summary>What the window is called. Empty means the office message board.</summary>
+        public string title = "";
         public List<ChatStep> steps = new List<ChatStep>();
         public List<ActionDef> then = new List<ActionDef>();
     }
@@ -141,6 +143,7 @@ namespace Game.Core
         public const string PickOne = "pick_one";
         public const string SpotRegion = "spot_region";
         public const string OrderCards = "order_cards";
+        public const string MatchPairs = "match_pairs";
 
         public string id = "";
         public int number;
@@ -160,7 +163,17 @@ namespace Game.Core
         public List<CardDef> cards = new List<CardDef>();
         /// <summary>How the cards lie at first: positions in "cards", left to right (order_cards).</summary>
         public List<int> start = new List<int>();
+        /// <summary>What belongs together in a match_pairs puzzle. Left cards are shown in this order.</summary>
+        public List<PairDef> pairs = new List<PairDef>();
+        /// <summary>The order the right cards are shown in, top to bottom: positions in "pairs" (match_pairs).</summary>
+        public List<int> rightOrder = new List<int>();
         public List<string> hints = new List<string>();
+    }
+
+    public sealed class PairDef
+    {
+        public string left = "";
+        public string right = "";
     }
 
     public sealed class CardDef

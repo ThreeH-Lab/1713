@@ -103,7 +103,7 @@ namespace Game.Tests
             Assert.That(root.Ending.Title, Is.EqualTo("비서실로"));
             Assert.That(root.Ending.Body, Is.EqualTo(root.Data.chapter.ending.body));
             Assert.That(root.Ending.Count, Is.EqualTo($"수첩에 남은 증거 {evidenceCount}/12"));
-            Assert.That(root.Ending.ButtonLabel, Is.EqualTo(UiText.BackToTitle), "3장이 없는 동안은 제목으로 돌아간다.");
+            Assert.That(root.Ending.ButtonLabel, Is.EqualTo(UiText.NextChapter));
             Assert.That(root.Chat.IsOpen, Is.False);
             Assert.That(root.Explore.IsVisible, Is.False);
         }
@@ -133,7 +133,7 @@ namespace Game.Tests
                 Assert.That(root.Ending.List, Does.Contain(root.Data.FindEvidence(id).name));
 
             root.LeaveEnding();
-            Assert.That(root.Mode, Is.EqualTo(GameMode.Title));
+            Assert.That(root.Data.chapter.id, Is.EqualTo("ch3"), "2장이 끝나면 3장으로 넘어간다.");
         }
 
         [Test]

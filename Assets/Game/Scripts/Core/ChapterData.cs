@@ -233,7 +233,7 @@ namespace Game.Core
         static ChatDef ParseChat(string id, Dictionary<string, object> o)
         {
             string w = "chats.json " + id;
-            var def = new ChatDef { id = id };
+            var def = new ChatDef { id = id, title = Str(o, "title", w) };
             foreach (object n in Arr(Get(o, "steps"), w + " steps"))
                 def.steps.Add(ParseChatStep(Obj(n, w + " steps"), w));
             def.then.AddRange(ParseActions(o, w));
@@ -315,6 +315,12 @@ namespace Game.Core
                 def.cards.Add(new CardDef { title = Str(c, "title", w), note = Str(c, "note", w) });
             }
             foreach (float f in Floats(o, "start", w)) def.start.Add((int)f);
+            foreach (object n in Arr(Get(o, "pairs"), w + " pairs"))
+            {
+                var p = Obj(n, w + " pairs");
+                def.pairs.Add(new PairDef { left = Str(p, "left", w), right = Str(p, "right", w) });
+            }
+            foreach (float f in Floats(o, "rightOrder", w)) def.rightOrder.Add((int)f);
             foreach (object n in Arr(Get(o, "hints"), w + " hints")) def.hints.Add(AsString(n, w + " hints"));
             return def;
         }

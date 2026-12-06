@@ -313,7 +313,7 @@ namespace Game.Core
             choices.Clear();
             chatRun = new ChatRun(def);
             chatFinished = finished ?? ShowExplore;
-            chat.Open(UiText.ChatTitle);
+            chat.Open(def.title != "" ? def.title : UiText.ChatTitle);
             AdvanceChat();
         }
 

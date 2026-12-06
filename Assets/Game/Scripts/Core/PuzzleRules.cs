@@ -32,6 +32,17 @@ namespace Game.Core
             return true;
         }
 
+        /// <summary>
+        /// match_pairs: whether every left card is joined to its own right card. links holds, for
+        /// each left card, the pair its joined right card belongs to (-1 when it is not joined).
+        /// </summary>
+        public static bool AllMatched(System.Collections.Generic.IReadOnlyList<int> links)
+        {
+            for (int i = 0; i < links.Count; i++)
+                if (links[i] != i) return false;
+            return links.Count > 0;
+        }
+
         /// <summary>Hints come in data order and start over after the last one.</summary>
         public static string Hint(PuzzleDef puzzle, int alreadyShown)
         {
