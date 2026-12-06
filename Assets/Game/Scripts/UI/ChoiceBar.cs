@@ -44,7 +44,10 @@ namespace Game.UI
                 button.gameObject.SetActive(true);
                 button.interactable = choice.Enabled;
                 button.GetComponent<Image>().color = choice.Enabled ? enabledColor : disabledColor;
-                button.GetComponentInChildren<TMP_Text>(true).text = choice.Label;
+                var label = button.GetComponentInChildren<TMP_Text>(true);
+                label.text = choice.Label;
+                // A choice that cannot be pressed is dimmed, words and all.
+                label.alpha = choice.Enabled ? 1f : 0.4f;
                 button.onClick.AddListener(() => Press(captured));
                 current.Add(choice);
                 spawned.Add(button.gameObject);
