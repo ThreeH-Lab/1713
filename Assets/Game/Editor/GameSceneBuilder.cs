@@ -267,7 +267,17 @@ namespace Game.EditorTools
             nameTag.sizeDelta = new Vector2(300, 72);
             nameTag.anchoredPosition = new Vector2(44, 0);
             var nameText = MakeText("Name", nameTag, bold, 38, Paper, TextAlignmentOptions.Center);
-            Stretch(nameText.rectTransform);
+            // The tag is at least 300 wide and grows to the right for a longer name ("청소 여사님의 말 1/3").
+            nameText.textWrappingMode = TextWrappingModes.NoWrap;
+            nameText.gameObject.AddComponent<LayoutElement>().minWidth = 220;
+            var nameLayout = nameTag.gameObject.AddComponent<HorizontalLayoutGroup>();
+            nameLayout.padding = new RectOffset(40, 40, 0, 0);
+            nameLayout.childAlignment = TextAnchor.MiddleCenter;
+            nameLayout.childControlWidth = true;
+            nameLayout.childControlHeight = true;
+            nameLayout.childForceExpandWidth = true;
+            nameLayout.childForceExpandHeight = true;
+            nameTag.gameObject.AddComponent<ContentSizeFitter>().horizontalFit = ContentSizeFitter.FitMode.PreferredSize;
 
             var next = MakePanel("NextMarker", paper, new Vector2(1, 0), new Vector2(1, 0), Vector2.zero, Vector2.zero, Edge);
             next.pivot = new Vector2(1, 0);
