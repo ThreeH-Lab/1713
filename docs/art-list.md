@@ -168,7 +168,8 @@
 | 증거 | `ev_former`, `ev_former_talk`, `ev_driver`, `ev_caretaker`, `ev_father`, `ev_transfer`, `ev_files` | 수첩에 보일 증거 그림 |
 
 - 본사 앞, 17층 복도, 경비실, 12층은 앞 장의 그림을 그대로 쓴다.
-- 조사 지점의 위치는 그림이 나온 뒤 그림에 맞춰 `ch3/locations.json`에서 옮긴다. 비서실과 묘지의 지금 값은 임시 상자에 맞춘 것이다.
+- 3장의 그림은 모두 `Art/Final/`에 들어 있다. 조사 지점의 위치는 들어간 그림에 맞춰 `ch3/locations.json`에 적혀 있다.
+- `bg_grave`의 묘비는 빈 면으로 받은 그림에 "도해원 1989 – 1998"을 얹은 것이다.
 
 ## 확인 방법
 

@@ -3,7 +3,7 @@
     "unlock": "", "lockedLabel": "",
     "enterOnce": "",
     "hotspots": [
-      { "id": "computer", "label": "내 컴퓨터", "rect": [0.06, 0.32, 0.22, 0.40],
+      { "id": "computer", "label": "내 컴퓨터", "rect": [0.012, 0.47, 0.23, 0.52],
         "reactions": [
           { "if": "!has:former", "dialogue": "sec_computer_idle" },
           { "if": "!has:former_talk", "dialogue": "sec_computer_send" },
@@ -11,19 +11,19 @@
           { "if": "!flag:chairman_knows", "dialogue": "sec_computer_silent" },
           { "if": "", "dialogue": "sec_computer_quiet" }
         ] },
-      { "id": "cabinet", "label": "인사 캐비닛", "rect": [0.34, 0.10, 0.20, 0.62],
+      { "id": "cabinet", "label": "인사 캐비닛", "rect": [0.265, 0.255, 0.215, 0.635],
         "reactions": [
           { "if": "has:former", "dialogue": "sec_cabinet_after" },
           { "if": "flag:asked_senior", "dialogue": "sec_cabinet_open" },
           { "if": "", "dialogue": "sec_cabinet_need" }
         ] },
-      { "id": "door", "label": "회장실 문", "rect": [0.60, 0.06, 0.15, 0.74],
+      { "id": "door", "label": "회장실 문", "rect": [0.535, 0.05, 0.25, 0.81],
         "reactions": [
           { "if": "flag:chairman_knows", "dialogue": "sec_chairman_closed" },
           { "if": "flag:seen_by_guard", "dialogue": "sec_chairman_knows" },
           { "if": "", "dialogue": "sec_chairman_lunch" }
         ] },
-      { "id": "chief", "label": "비서실장 자리", "rect": [0.80, 0.42, 0.18, 0.36],
+      { "id": "chief", "label": "비서실장 자리", "rect": [0.815, 0.66, 0.165, 0.19],
         "reactions": [
           { "if": "", "dialogue": "sec_chief" }
         ] }
@@ -127,16 +127,16 @@
     "unlock": "flag:chairman_knows & has:transfer", "lockedLabel": "일요일에",
     "enterOnce": "grave_enter",
     "hotspots": [
-      { "id": "father", "label": "아버지", "rect": [0.10, 0.22, 0.17, 0.70],
+      { "id": "father", "label": "아버지", "rect": [0.13, 0.09, 0.125, 0.88],
         "reactions": [
           { "if": "!has:files", "dialogue": "grave_father_before" },
           { "if": "", "dialogue": "grave_father_after" }
         ] },
-      { "id": "stone", "label": "묘비", "rect": [0.42, 0.12, 0.18, 0.56],
+      { "id": "stone", "label": "묘비", "rect": [0.545, 0.34, 0.105, 0.54],
         "reactions": [
           { "if": "", "dialogue": "grave_stone" }
         ] },
-      { "id": "flowers", "label": "꽃", "rect": [0.43, 0.72, 0.16, 0.22],
+      { "id": "flowers", "label": "꽃", "rect": [0.46, 0.80, 0.082, 0.19],
         "reactions": [
           { "if": "", "dialogue": "grave_flowers" }
         ] }
