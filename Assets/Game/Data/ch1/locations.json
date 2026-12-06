@@ -3,7 +3,7 @@
     "unlock": "", "lockedLabel": "",
     "enterOnce": "",
     "hotspots": [
-      { "id": "memo", "label": "메모지", "rect": [0.49, 0.16, 0.15, 0.27],
+      { "id": "memo", "label": "메모지", "rect": [0.585, 0.29, 0.115, 0.22],
         "reactions": [
           { "if": "", "dialogue": "desk_memo" }
         ] },

@@ -3,7 +3,7 @@
     "unlock": "", "lockedLabel": "",
     "enterOnce": "",
     "hotspots": [
-      { "id": "monitor", "label": "모니터", "rect": [0.37, 0.0, 0.16, 0.10],
+      { "id": "monitor", "label": "모니터", "rect": [0.37, 0.0, 0.20, 0.36],
         "reactions": [
           { "if": "!has:empno", "dialogue": "desk_monitor_before" },
           { "if": "", "dialogue": "desk_monitor_after" }
@@ -50,17 +50,17 @@
     "unlock": "flag:heard_parcel", "lockedLabel": "갈 이유가 없다",
     "enterOnce": "mail_enter",
     "hotspots": [
-      { "id": "ledger", "label": "수령 대장", "rect": [0.08, 0.40, 0.26, 0.36],
+      { "id": "ledger", "label": "수령 대장", "rect": [0.05, 0.62, 0.235, 0.22],
         "reactions": [
           { "if": "!has:parcel", "dialogue": "mail_ledger_before" },
           { "if": "", "dialogue": "mail_ledger_after" }
         ] },
-      { "id": "shelf", "label": "17층 선반", "rect": [0.40, 0.08, 0.26, 0.52],
+      { "id": "shelf", "label": "17층 선반", "rect": [0.315, 0.04, 0.385, 0.73],
         "reactions": [
           { "if": "!has:parcel", "dialogue": "mail_shelf_before" },
           { "if": "", "dialogue": "mail_shelf_after" }
         ] },
-      { "id": "scale", "label": "저울", "rect": [0.72, 0.46, 0.20, 0.36],
+      { "id": "scale", "label": "저울", "rect": [0.735, 0.60, 0.22, 0.25],
         "reactions": [
           { "if": "", "dialogue": "mail_scale" }
         ] }
@@ -70,21 +70,21 @@
     "unlock": "", "lockedLabel": "",
     "enterOnce": "guard_enter",
     "hotspots": [
-      { "id": "chief", "label": "경비실장", "rect": [0.06, 0.22, 0.18, 0.70],
+      { "id": "chief", "label": "경비실장", "rect": [0.08, 0.32, 0.165, 0.66],
         "reactions": [
           { "if": "!has:loop", "dialogue": "guard_chief_before" },
           { "if": "", "dialogue": "guard_chief_after" }
         ] },
-      { "id": "log", "label": "점검 일지", "rect": [0.30, 0.58, 0.20, 0.28],
+      { "id": "log", "label": "점검 일지", "rect": [0.29, 0.62, 0.13, 0.20],
         "reactions": [
           { "if": "!has:loop", "dialogue": "guard_log_before" },
           { "if": "", "dialogue": "guard_log_after" }
         ] },
-      { "id": "cctv", "label": "CCTV 화면", "rect": [0.34, 0.05, 0.40, 0.42],
+      { "id": "cctv", "label": "CCTV 화면", "rect": [0.25, 0.165, 0.47, 0.39],
         "reactions": [
           { "if": "", "dialogue": "guard_cctv" }
         ] },
-      { "id": "lost", "label": "분실물 상자", "rect": [0.78, 0.56, 0.17, 0.32],
+      { "id": "lost", "label": "분실물 상자", "rect": [0.81, 0.46, 0.175, 0.51],
         "reactions": [
           { "if": "", "dialogue": "guard_lost" }
         ] }
@@ -98,17 +98,17 @@
         "reactions": [
           { "if": "", "dialogue": "corr_door" }
         ] },
-      { "id": "cart", "label": "청소 카트", "rect": [0.36, 0.46, 0.15, 0.46],
+      { "id": "cart", "label": "청소 카트", "rect": [0.474, 0.39, 0.156, 0.60],
         "reactions": [
           { "if": "!has:sheet", "dialogue": "corr_cart_before" },
           { "if": "", "dialogue": "corr_cart_after" }
         ] },
-      { "id": "wall", "label": "복도 끝", "rect": [0.585, 0.25, 0.19, 0.51],
+      { "id": "wall", "label": "복도 끝", "rect": [0.636, 0.255, 0.138, 0.505],
         "reactions": [
           { "if": "!has:sheet", "dialogue": "corr_wall_before" },
           { "if": "", "dialogue": "corr_wall_after" }
         ] },
-      { "id": "nanny", "label": "청소 여사님", "rect": [0.80, 0.20, 0.15, 0.72],
+      { "id": "nanny", "label": "청소 여사님", "rect": [0.868, 0.26, 0.085, 0.73],
         "reactions": [
           { "if": "flag:talked_to_nanny", "dialogue": "corr_nanny_after" },
           { "if": "!has:sheet", "dialogue": "corr_nanny_before" },
