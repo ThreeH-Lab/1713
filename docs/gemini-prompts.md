@@ -197,14 +197,67 @@ OBJECT: [아래 표의 설명]
 | `ev_plan` | 17층 평면도 | A folded architectural floor plan, partly unfolded, showing a long corridor with rooms on both sides drawn in thin blue lines. |
 | `ev_talk` | 사수의 말 | An open pocket notebook with a pen lying on it, the page showing two lines of illegible handwriting. |
 
-## Gemini로 만들지 않는 그림
+## 퍼즐 그림 (4장)
 
-퍼즐 그림 네 장은 Gemini에 맡기지 않는다.
+퍼즐 그림은 글자와 모양이 정확해야 해서 다른 그림보다 실패하기 쉽다. 받은 그림을 아래 "꼭 확인할 것"과 대조하고, 틀리면 다시 뽑는다. 계속 틀리면 지금의 임시 그림(메뉴 `Tools > 1713 > Build Placeholder Art`)을 그대로 쓴다.
 
-- **`p01_ref`, `p01_a`, `p01_b` (손글씨 종이)**: 정확한 한글 문장이 들어가야 하고, 서명 끝의 작은 차이가 퍼즐의 정답이다. 그림 생성 모델은 이 정도로 글자를 통제하지 못한다.
-- **`p03_plan` (평면도)**: 호실 번호와 치수가 정확해야 하고, 누르는 영역의 좌표가 그림과 맞아야 한다.
+### 퍼즐 01 손글씨 종이: `p01_ref`, `p01_a`, `p01_b`
 
-이 네 장은 지금의 임시 그림(메뉴 `Tools > 1713 > Build Placeholder Art`)을 쓰거나, 손으로 만든다.
+세 장을 **한 그림에 나란히** 뽑는다. 한 장씩 따로 뽑으면 펜, 종이, 서명이 장마다 달라져서 퍼즐이 되지 않는다(실제로 그렇게 실패했다). 한 그림으로 받은 뒤 Claude가 세 장으로 자른다.
+
+- 비율 21:9로 뽑는다. 화풍 문단은 붙이지 않는다.
+- 저장할 이름: `p01_all`
+
+```
+A flat, top-down scan of three separate square sheets of the same cream-coloured paper, laid side by side in one row with a clear gap between them, on a plain dark grey surface. All three sheets are the same size, the same paper, and written with the same black fountain pen. No hands, no pens, no other objects. Aspect ratio 21:9.
+
+Each sheet has one handwritten Korean sentence in its upper half and one handwritten signature in its lower right. There is no other writing, printing, logo, letterhead or stamp on any sheet.
+
+LEFT sheet. Sentence, exactly: "해원의 새 식구를 환영합니다."
+MIDDLE sheet. Sentence, exactly: "연말 회식은 본사 강당에서 진행할 것."
+RIGHT sheet. Sentence, exactly, wrapped onto two lines: "회식을 취소하고 그 비용을 유가족 장학재단에 보낼 것."
+
+Write the Korean characters exactly as given.
+
+Handwriting: the LEFT and MIDDLE sheets are written by the same elderly man, in identical upright handwriting. The RIGHT sheet is written by a different person carefully imitating him: it looks almost the same, but the letters lean slightly more to the right.
+
+Signature: an abstract scribble of three connected loops that is not readable as any letters, Korean or Latin. On the LEFT and MIDDLE sheets the signature is IDENTICAL, and its last stroke sweeps clearly upward to the right like a rising tail, with no dot. On the RIGHT sheet the signature has the same three loops, but its last stroke stays level, does not rise, and ends in one small round dot.
+```
+
+#### 꼭 확인할 것
+
+- [ ] 세 장의 한글 문장이 위의 문장과 글자 하나까지 같다.
+- [ ] `p01_ref`와 `p01_a`의 서명이 같은 모양이고, 끝이 위로 올라간다.
+- [ ] `p01_b`의 서명은 끝이 올라가지 않고 점으로 끝난다.
+- [ ] `p01_b`의 글씨가 조금 더 누워 있지만, 한눈에 딴 사람 글씨로 보이지는 않는다.
+- [ ] 문장과 서명 말고 다른 글자가 없다.
+
+### 퍼즐 03 평면도: `p03_plan`
+
+- 비율 21:9로 뽑는다. 게임의 칸(1400 × 600)과 같은 비율이라 자르지 않는다.
+- **글자와 숫자는 넣지 않고 뽑는다.** 호실 번호와 치수는 정확해야 하므로 Claude가 그림 위에 얹는다. 오른쪽 끝 벽에는 치수를 적지 않는다(퍼즐의 정답).
+- 누르는 영역의 위치는 그림이 나온 뒤 그림에 맞춰 데이터에서 옮긴다.
+
+```
+An architectural floor plan of one floor of an office tower, drawn as a clean technical blueprint: thin dark navy lines on off-white paper, flat top-down orthographic view, no perspective. The plan is one long horizontal rectangle that fills most of the image, with an even margin of blank paper on all four sides. Aspect ratio 21:9.
+
+Layout from left to right, all inside the one long rectangle:
+1. Far left, a narrow block split into two stacked rooms: an elevator hall on top (drawn with two elevator shaft squares) and a stairwell below (drawn with stair steps).
+2. In the middle, a long straight corridor running horizontally through the centre of the building. Above the corridor, exactly SIX identical rectangular rooms in a row. Below the corridor, exactly SIX identical rectangular rooms in a row. Each room has one door opening onto the corridor. All twelve rooms are the same width, and each room is as wide as the left block.
+3. Far right, the corridor ends at a solid wall. This end wall is drawn as a solid filled band that is unusually thick: half as wide as one room, and several times thicker than every other wall. It has no door and no window.
+
+Above the building, one long thin dimension line with end ticks spanning the full length of the building. Below the building, a row of short dimension lines with end ticks: one under the left block and one under each of the six room columns, and NONE under the thick end wall.
+
+Absolutely no text: no letters, no numbers, no room labels, no title block, no compass, no scale bar, no furniture. Only lines and the filled wall band.
+```
+
+#### 꼭 확인할 것
+
+- [ ] 복도 위에 방이 정확히 6개, 아래에 정확히 6개다.
+- [ ] 왼쪽에 엘리베이터 홀과 계단실이 위아래로 있다.
+- [ ] 오른쪽 끝 벽이 다른 벽보다 눈에 띄게 두껍고, 문이 없다.
+- [ ] 글자와 숫자가 하나도 없다.
+- [ ] 두꺼운 벽 아래에는 치수선이 없다.
 
 ## 받은 그림 점검
 
@@ -215,3 +268,4 @@ OBJECT: [아래 표의 설명]
 - [ ] `bg_desk`, `bg_common`, `bg_corr`의 조사 물건이 모두 보이고 서로 겹치지 않는다.
 - [ ] `bg_corr`의 CCTV가 복도 끝이 아니라 엘리베이터 쪽을 본다.
 - [ ] `bg_street`의 직원들이 노인을 보지 않는다.
+- [ ] 퍼즐 그림은 위 "퍼즐 그림" 절의 확인 항목을 따로 본다.
