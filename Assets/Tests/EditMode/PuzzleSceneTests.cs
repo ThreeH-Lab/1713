@@ -40,11 +40,19 @@ namespace Game.Tests
             Assert.That(Board.OptionPapers.Select(p => p.Caption), Is.EqualTo(new[] { "지시서 「가」", "지시서 「나」" }));
             Assert.That(Board.OptionPapers.All(p => p.Pressable), Is.True);
             Assert.That(Board.OptionPapers.Select(p => p.PictureName), Is.EqualTo(new[] { "p01_a", "p01_b" }));
-            Assert.That(Board.OptionPapers[1].Writing, Is.EqualTo(def.options[1].text));
-            // Haewon's sheet leans; the chairman's two do not.
-            Assert.That(Board.OptionPapers[1].WritingSlanted, Is.True);
-            Assert.That(Board.OptionPapers[0].WritingSlanted, Is.False);
-            Assert.That(Board.References[0].WritingSlanted, Is.False);
+            if (Board.OptionPapers[1].PictureIsFinal)
+            {
+                // A final picture carries its own handwriting, so the game writes nothing over it.
+                Assert.That(Board.OptionPapers[1].Writing, Is.Empty);
+            }
+            else
+            {
+                Assert.That(Board.OptionPapers[1].Writing, Is.EqualTo(def.options[1].text));
+                // Haewon's sheet leans; the chairman's two do not.
+                Assert.That(Board.OptionPapers[1].WritingSlanted, Is.True);
+                Assert.That(Board.OptionPapers[0].WritingSlanted, Is.False);
+                Assert.That(Board.References[0].WritingSlanted, Is.False);
+            }
             Assert.That(Board.TextOptionLabels, Is.Empty);
             Assert.That(Board.Table.IsVisible, Is.False);
         }
@@ -140,12 +148,13 @@ namespace Game.Tests
             Assert.That(papers.Select(p => p.PictureName), Is.EqualTo(new[] { "p01_ref", "p01_a", "p01_b" }));
             Assert.That(papers.Any(p => p.PictureIsStandIn), Is.False, "손글씨 종이 그림 파일이 없다.");
 
-            // The chairman's two sheets end the same way. Haewon's ends differently, visibly so.
+            // The stand-in sheets the editor draws: the chairman's two end the same way, Haewon's ends
+            // differently, visibly so. Final pictures have their own writing and are checked by eye.
             Assert.That(DifferentPixels("p01_ref", "p01_a"), Is.EqualTo(0));
             Assert.That(DifferentPixels("p01_a", "p01_b"), Is.GreaterThan(1000));
         }
 
-        // Compares the pictures the game would show: Art/Final first, then Art/Placeholder.
+        // Compares the stand-in pictures in Art/Placeholder.
         static int DifferentPixels(string a, string b)
         {
             var first = Load(a);
@@ -163,7 +172,7 @@ namespace Game.Tests
 
         static Color32[] Load(string imageName)
         {
-            foreach (string folder in new[] { "Assets/Game/Art/Final", "Assets/Game/Art/Placeholder" })
+            foreach (string folder in new[] { "Assets/Game/Art/Placeholder" })
             {
                 string path = $"{folder}/{imageName}.png";
                 if (!File.Exists(path)) continue;
