@@ -26,6 +26,9 @@ namespace Game.Dialogue
         public ArtSlot Background => background;
         public ArtSlot Portrait => portrait;
 
+        /// <summary>Called with the image name whenever a line changes the background.</summary>
+        public Action<string> BackgroundChanged;
+
         public void Play(DialogueDef dialogue, Action finished)
         {
             current = dialogue;
@@ -54,7 +57,11 @@ namespace Game.Dialogue
         void ShowLine()
         {
             var line = current.lines[LineIndex];
-            if (line.background != null) background.Show(line.background);
+            if (line.background != null)
+            {
+                background.Show(line.background);
+                BackgroundChanged?.Invoke(line.background);
+            }
             if (line.portrait != null)
             {
                 if (line.portrait == "") portrait.Hide();

@@ -202,6 +202,7 @@ namespace Game.Core
         {
             chapterLabel.text = $"{Data.chapter.number}장 {Data.chapter.title}";
             locationLabel.text = "";
+            dialogue.BackgroundChanged = ShowWhereTheSceneIs;
             explore.Hide();
             choices.Clear();
             puzzle.Hide();
@@ -216,6 +217,14 @@ namespace Game.Core
             chatRun = null;
             title.Hide();
             ending.Hide();
+        }
+
+        // The status bar names the place only while the scene shows that place. A dialogue that
+        // cuts to somewhere else (the street, the office on another day) leaves the name blank.
+        void ShowWhereTheSceneIs(string backgroundImage)
+        {
+            var location = State != null ? Data.FindLocation(State.location) : null;
+            locationLabel.text = location != null && location.background == backgroundImage ? location.name : "";
         }
 
         // ---- dialogue ----
@@ -588,6 +597,7 @@ namespace Game.Core
             // Also saved here, so flags set at the end of a dialogue are kept.
             AutoSave();
             var location = CurrentLocation;
+            locationLabel.text = location.name;
             dialogue.Background.Show(location.background);
             explore.Show(location, State, PressHotspot);
             dialogue.View.ShowPrompt(UiText.ExplorePrompt);
