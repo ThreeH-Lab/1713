@@ -44,8 +44,8 @@ namespace Game.Tests
         [Test]
         public void APersonStandsAtTheirSpotAndLeavesTheSceneWhileTalking()
         {
-            root.MoveTo("common");
-            PressToEnd();
+            root.OpenMoveMenu();
+            Assert.That(root.Choices.Press("12층 공용 공간"), Is.True);
 
             var senior = root.Explore.Buttons.First(b => b.Id == "senior");
             Assert.That(senior.Figure, Is.EqualTo("senior_normal"));
