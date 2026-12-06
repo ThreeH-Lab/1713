@@ -47,10 +47,46 @@ namespace Game.Tests
             Assert.That(ChapterFolders(), Is.Not.Empty);
         }
 
+        // A chapter the way the game loads it: knowing the evidence of the chapters before it.
+        static ChapterData LoadWithEarlier(string folder)
+        {
+            var data = ChapterLoader.LoadFolder(Path.Combine(DataRoot, folder));
+            foreach (var other in ChapterFolders().Where(f => f != folder)
+                         .Select(f => ChapterLoader.LoadFolder(Path.Combine(DataRoot, f)))
+                         .Where(c => c.chapter.number < data.chapter.number)
+                         .OrderBy(c => c.chapter.number))
+                data.carriedEvidence.AddRange(other.evidence);
+            return data;
+        }
+
+        [TestCaseSource(nameof(ChapterFolders))]
+        public void WhatAChapterCountsOnCannotBeMissedEarlier(string folder)
+        {
+            var data = LoadWithEarlier(folder);
+            var earlier = ChapterFolders().Select(f => ChapterLoader.LoadFolder(Path.Combine(DataRoot, f)))
+                .Where(c => c.chapter.number < data.chapter.number).ToList();
+            foreach (string id in data.chapter.requires)
+            {
+                var owner = earlier.FirstOrDefault(c => c.evidence.Any(e => e.id == id));
+                Assert.That(owner, Is.Not.Null, $"{folder}: requires의 \"{id}\"는 앞 장의 증거가 아니다.");
+                Assert.That(ChapterValidator.IsNeededToFinish(owner, id), Is.True,
+                    $"{folder}: \"{id}\"는 {owner.chapter.id}에서 얻지 않고도 장을 끝낼 수 있다. 그러면 여기서 막힌다.");
+            }
+        }
+
+        [Test]
+        public void OptionalEvidenceIsNotNeededToFinish()
+        {
+            // The check above must be able to tell the difference: chapter 1's "talk" comes from an optional talk.
+            var ch1 = ChapterLoader.LoadFolder(Path.Combine(DataRoot, "ch1"));
+            Assert.That(ChapterValidator.IsNeededToFinish(ch1, "talk"), Is.False);
+            Assert.That(ChapterValidator.IsNeededToFinish(ch1, "plan"), Is.True);
+        }
+
         [TestCaseSource(nameof(ChapterFolders))]
         public void ChapterLoadsAndPassesValidation(string folder)
         {
-            var data = ChapterLoader.LoadFolder(Path.Combine(DataRoot, folder));
+            var data = LoadWithEarlier(folder);
             var errors = ChapterValidator.Validate(data);
             Assert.That(errors, Is.Empty, "데이터 오류:\n" + string.Join("\n", errors));
             Assert.That(data.chapter.id, Is.EqualTo(folder), "chapter.json의 id는 폴더 이름과 같아야 한다.");

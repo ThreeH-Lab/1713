@@ -18,6 +18,16 @@ namespace Game.Core
 
         static readonly HashSet<string> PuzzleTypes = new HashSet<string> { PuzzleDef.PickOne, PuzzleDef.SpotRegion, PuzzleDef.OrderCards, PuzzleDef.MatchPairs };
 
+        /// <summary>
+        /// Whether the chapter cannot be finished without getting this piece of evidence.
+        /// A later chapter may only count on evidence for which this holds.
+        /// </summary>
+        public static bool IsNeededToFinish(ChapterData d, string evidenceId)
+        {
+            var run = new Run(d, new List<string>());
+            return !run.Simulate(false, evidenceId).ended;
+        }
+
         public static List<string> Validate(ChapterData d)
         {
             var errors = new List<string>();
@@ -41,6 +51,7 @@ namespace Game.Core
             readonly List<string> errors;
             readonly HashSet<string> evidenceIds, locationIds, dialogueIds, puzzleIds, confrontIds, chatIds;
             readonly HashSet<string> usedFlags = new HashSet<string>();
+            string bannedEvidence;
 
             public Run(ChapterData data, List<string> errorList)
             {
@@ -144,6 +155,9 @@ namespace Game.Core
                     if (string.IsNullOrWhiteSpace(t.condition)) Add($"트리거 {t.id}: 조건식이 비어 있다.");
                 }
                 if (c.ending.title == "" || c.ending.body == "") Add("chapter.json: ending의 title과 body가 있어야 한다.");
+                foreach (string id in c.requires)
+                    if (!d.carriedEvidence.Exists(e => e.id == id))
+                        Add($"chapter.json requires: \"{id}\"는 앞 장의 증거가 아니다.");
             }
 
             public void CheckLocations()
@@ -403,7 +417,7 @@ namespace Game.Core
                     Add("선택 사항인 추궁(optional)을 하지 않으면 이 장을 끝낼 수 없다.");
             }
 
-            sealed class Reached
+            public sealed class Reached
             {
                 public readonly HashSet<string> evidence = new HashSet<string>();
                 public readonly HashSet<string> flags = new HashSet<string>();
@@ -420,9 +434,13 @@ namespace Game.Core
 
             // Collects everything a player could ever reach. A negated term (!has:, !flag:) counts as
             // possible, because there is some earlier moment when the player does not have it yet.
-            Reached Simulate(bool skipOptionalConfronts)
+            // banned: a piece of evidence to pretend can never be had, to see whether the chapter needs it.
+            public Reached Simulate(bool skipOptionalConfronts, string banned = null)
             {
+                bannedEvidence = banned;
                 var r = new Reached();
+                // What the chapter is promised from earlier chapters is in hand from the start.
+                foreach (string id in d.chapter.requires) r.evidence.Add(id);
                 Play(r, d.chapter.intro, skipOptionalConfronts);
                 r.locations.Add(d.chapter.startLocation);
 
@@ -487,7 +505,9 @@ namespace Game.Core
                 {
                     switch (a.type)
                     {
-                        case ActionDef.GiveEvidence: r.evidence.Add(a.id); break;
+                        case ActionDef.GiveEvidence:
+                            if (a.id != bannedEvidence) r.evidence.Add(a.id);
+                            break;
                         case ActionDef.SetFlag: r.flags.Add(a.id); break;
                         case ActionDef.GoTo: r.locations.Add(a.id); break;
                         case ActionDef.PlayDialogue: Play(r, a.id, skipOptionalConfronts); break;

@@ -13,6 +13,11 @@ namespace Game.Core
         public string startLocation = "";
         /// <summary>Id of the chapter that follows, or "" when this is the last one made so far.</summary>
         public string next = "";
+        /// <summary>
+        /// Evidence of earlier chapters that this chapter counts on the player holding. Each one
+        /// must be something the earlier chapter cannot be finished without.
+        /// </summary>
+        public List<string> requires = new List<string>();
         public List<TriggerDef> triggers = new List<TriggerDef>();
         public EndingDef ending = new EndingDef();
     }

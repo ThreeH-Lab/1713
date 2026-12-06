@@ -134,6 +134,7 @@ namespace Game.Core
                 startLocation = Str(o, "startLocation", w),
                 next = Str(o, "next", w),
             };
+            foreach (object n in Arr(Get(o, "requires"), w + " requires")) def.requires.Add(AsString(n, w + " requires"));
             foreach (object n in Arr(Get(o, "triggers"), w + " triggers"))
             {
                 var t = Obj(n, w + " triggers");
