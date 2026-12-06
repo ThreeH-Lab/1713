@@ -1,4 +1,4 @@
-# Gemini 그림 요청 프롬프트 (1장)
+# Gemini 그림 요청 프롬프트
 
 Gemini에 붙여 넣어 1장 그림을 만드는 문서다. 그림의 파일 이름, 크기, 넣는 방법은 `art-list.md`가 기준이고, 이 문서는 그것을 그림 생성용 프롬프트로 옮긴 것이다.
 
@@ -259,7 +259,7 @@ Absolutely no text: no letters, no numbers, no room labels, no title block, no c
 - [ ] 글자와 숫자가 하나도 없다.
 - [ ] 두꺼운 벽 아래에는 치수선이 없다.
 
-## 받은 그림 점검
+## 받은 그림 점검 (1장)
 
 - [ ] 그림 안에 엉뚱한 글자나 로고가 없다.
 - [ ] 인물의 손가락 수와 사원증 줄이 자연스럽다.
@@ -269,3 +269,197 @@ Absolutely no text: no letters, no numbers, no room labels, no title block, no c
 - [ ] `bg_corr`의 CCTV가 복도 끝이 아니라 엘리베이터 쪽을 본다.
 - [ ] `bg_street`의 직원들이 노인을 보지 않는다.
 - [ ] 퍼즐 그림은 위 "퍼즐 그림" 절의 확인 항목을 따로 본다.
+
+## 2장 그림 (14장)
+
+2장에 새로 필요한 그림이다. 1장에서 확정한 그림을 기준 그림으로 첨부해서 화풍을 맞춘다. 쓰는 순서와 주의할 점은 이 문서 맨 위와 같다.
+
+| 종류 | 첨부할 기준 그림 | 비율 |
+|---|---|---|
+| 인물 | `senior_normal` | 4:5 |
+| 배경 | `bg_office` (새 장소), 또는 고칠 그림 그 자체 | 21:9 |
+| 증거 | `ev_note` | 1:1 |
+
+모든 프롬프트 맨 앞에 이 문장을 붙이고(아래에는 이미 들어 있다), 맨 끝에 "공통 화풍" 문단을 붙인다. 그림을 고치는 요청(`bg_corr_cart`, `bg_desk`, `nanny_troubled`)에는 화풍 문단을 붙이지 않는다.
+
+### 인물 (4장)
+
+#### `guard_normal` 경비실장
+
+1998년에는 회장의 운전기사였고 지금은 경비실장이다. 회장에게 충성하고 입이 무겁다.
+
+```
+Use the attached image as the art style reference. Match its line weight, shading and colour palette exactly. Draw a different person.
+
+Character sprite for a visual novel. A Korean man in his mid-60s, the head of security at a large Korean conglomerate's headquarters. He was the chairman's driver decades ago and is completely loyal. Stocky, upright posture, short grey hair, a weathered face with watchful eyes. A dark navy security uniform jacket with plain shoulder tabs, a plain tie, an employee ID card on a lanyard with a blank card face. No badges with text.
+
+Pose: standing, facing the viewer, hands clasped behind his back. Framed from the waist up, centred, with a little empty space above the head.
+
+Expression: polite but guarded, a faint fixed smile that does not reach the eyes.
+
+Background: a single flat pure green (#00FF00) with no shadows and no gradient. No green anywhere on the character.
+
+Aspect ratio 4:5, portrait.
+
+[공통 화풍]
+```
+
+#### `nanny_normal` 청소 여사님, 평소
+
+25년째 17층만 맡아 온 청소 담당이다. (해원의 유모라는 것은 이 장에서 밝히지 않는다. 그림에도 단서를 넣지 않는다.)
+
+```
+Use the attached image as the art style reference. Match its line weight, shading and colour palette exactly. Draw a different person.
+
+Character sprite for a visual novel. A Korean woman in her late 60s who has cleaned the same office floor for twenty-five years. Small, slightly stooped, strong hands. Grey hair tied back in a neat low bun. A plain light-blue cleaning uniform tunic with an apron, an employee ID card on a lanyard with a blank card face. A kind, tired face that has learned to give nothing away.
+
+Pose: standing, facing the viewer, both hands resting on the handle of a mop that stands upright beside her. Framed from the waist up, centred, with a little empty space above the head.
+
+Expression: calm and closed, lips together, looking straight at the viewer.
+
+Background: a single flat pure green (#00FF00) with no shadows and no gradient. No green anywhere on the character.
+
+Aspect ratio 4:5, portrait.
+
+[공통 화풍]
+```
+
+#### `nanny_troubled` 청소 여사님, 곤란함
+
+`nanny_normal`로 확정한 그림을 첨부하고 요청한다. 화풍 문단은 붙이지 않는다.
+
+```
+Edit the attached character image. Keep everything exactly the same: the same person, the same clothes, the same pose, the same framing, the same size and position in the frame, the same flat green background.
+
+Change only the face: she has been caught out and is sad about it. Eyes lowered to one side, eyebrows slightly raised in the middle, lips pressed together. Not angry, not frightened. Do not exaggerate.
+```
+
+#### `chairman_normal` 회장 도윤식
+
+따뜻하고 소탈해서 직원들에게 존경받는 창업주다. 이 그림만 보면 좋은 사람으로 보여야 한다. 악당처럼 그리지 않는다.
+
+```
+Use the attached image as the art style reference. Match its line weight, shading and colour palette exactly. Draw a different person.
+
+Character sprite for a visual novel. A Korean man in his late 60s, the founder and chairman of a large Korean conglomerate. Warm, modest and well loved by his employees. Silver hair neatly combed, a gentle lined face, kind eyes behind thin-rimmed glasses. A well-made but plain charcoal suit with no tie pin and no pocket square, a simple white shirt, a quiet tie. He looks like a favourite uncle, not like a tycoon.
+
+Pose: standing, facing the viewer, leaning very slightly forward, both hands held out a little in front of him as if about to take someone's hand in both of his. Framed from the waist up, centred, with a little empty space above the head.
+
+Expression: a warm, sincere smile.
+
+Background: a single flat pure green (#00FF00) with no shadows and no gradient. No green anywhere on the character.
+
+Aspect ratio 4:5, portrait.
+
+[공통 화풍]
+```
+
+### 배경 (4장)
+
+#### `bg_mail` 1층 우편실
+
+`bg_office`를 첨부한다.
+
+```
+Use the attached image as the art style reference. Match its line weight, shading and colour palette exactly.
+
+Background illustration for a visual novel. The mail room on the ground floor of a Korean corporate office tower, daytime. No people.
+
+Three things must be clearly visible, large, and well separated from each other, from left to right:
+1. Left, in the lower half: a service counter with an open receipt ledger lying on it. The ledger shows only ruled lines, no readable writing.
+2. Centre, in the upper half: tall metal shelving divided into compartments, one compartment for each floor, most of them holding parcels. Exactly one compartment in the middle is completely empty.
+3. Right, in the lower half: a flat parcel weighing scale on a low table.
+
+Also cardboard boxes and mail trolleys, kept simple so they do not compete with the three things.
+
+Wide shot at eye level. Aspect ratio 21:9. Keep all important objects away from the top and bottom edges, because the image will be cropped to a wider strip.
+
+[공통 화풍]
+```
+
+#### `bg_guard` 지하 1층 경비실
+
+`bg_office`를 첨부한다. 경비실장이 배경 안에 앉아 있다. `guard_normal`을 확정한 뒤라면 그 그림도 함께 첨부한다.
+
+```
+Use the first attached image as the art style reference. Match its line weight, shading and colour palette exactly. If a second image of a man in a security uniform is attached, the man in this scene is that person.
+
+Background illustration for a visual novel. The security office in the basement of a Korean corporate office tower. Windowless, lit by ceiling lights and the glow of screens.
+
+Four things must be clearly visible, large, and well separated from each other:
+1. Far left: a man in his mid-60s in a dark navy security uniform, sitting in an office chair, seen at medium distance.
+2. Centre left, in the lower half: the end of a desk with a closed ring-binder logbook lying on it. Its cover is blank.
+3. Centre, in the upper half: a wall of CCTV monitors, three rows of screens showing empty corridors and lobbies. No readable text on the screens.
+4. Far right, in the lower half: a cardboard box on a low shelf holding a few umbrellas and a tumbler.
+
+Wide shot at eye level. Aspect ratio 21:9. Keep all important objects away from the top and bottom edges, because the image will be cropped to a wider strip.
+
+[공통 화풍]
+```
+
+#### `bg_corr_cart` 17층 복도 (카트)
+
+1장의 `bg_corr`(게임에 넣은 그림)을 첨부하고 고쳐 달라고 한다. 화풍 문단은 붙이지 않는다. `nanny_normal`을 확정한 뒤에 뽑고, 그 그림도 함께 첨부한다.
+
+```
+Edit the first attached image, a corridor in an office tower. Keep the corridor exactly as it is: the same walls, doors, ceiling camera, end wall, perspective and drawing style. Do not move or redraw anything that is already there.
+
+Change the time of day: early evening, the ceiling lights fully on, a little brighter than now.
+
+Add two things:
+1. In the middle of the corridor floor, between the left door and the end wall, a janitor's cleaning cart with a mop, a bucket and spray bottles. One taped cardboard parcel box sits on the cart among the cleaning things.
+2. On the far right, standing against the right-hand wall, the woman from the second attached image, seen at medium distance, same clothes and hair, watching the cart.
+
+Nothing may cover the blank end wall, the left door or the ceiling camera.
+```
+
+#### `bg_desk` 내 자리 (모니터 추가)
+
+지금의 `bg_desk`에는 모니터가 없어서 2장의 "모니터" 조사 지점을 놓을 곳이 없다. 게임에 넣은 `bg_desk`를 첨부하고 고쳐 달라고 한다. 화풍 문단은 붙이지 않는다. 이 그림은 1장에서도 쓰인다.
+
+```
+Edit the attached image, an office desk seen from the seat. Keep everything exactly as it is: the document tray with two sheets on the left, the note card in the middle, the neighbouring desk with the ID card holder and booklet on the right, the drawer unit below, the partition, the perspective and the drawing style. Do not move or redraw any of them.
+
+Add one thing: a computer monitor standing on the desk at the back, against the partition, in the empty space between the document tray and the note card. Its screen faces the viewer and shows only a soft pale glow with a few grey bars, no readable text. Add a thin keyboard in front of it.
+
+The monitor must not cover or touch the tray, the note card or the neighbouring desk.
+```
+
+### 증거 (6장)
+
+1장의 증거와 같은 틀을 쓴다. `ev_note`를 첨부하고, 아래 틀의 `OBJECT` 자리에 표의 설명을 넣는다.
+
+```
+Use the attached image as the art style reference. Match its line weight, shading and colour palette exactly.
+
+Item icon for a visual-novel evidence notebook. One single object, large, centred, seen from a slight angle, with a thin dark outline. Background: a single flat pure green (#00FF00) with no shadows and no gradient. No green on the object. Aspect ratio 1:1.
+
+OBJECT: [아래 표의 설명]
+
+Very important: there must be no readable writing of any kind. No Korean characters, no English words, no numbers. Any writing is an abstract scribble that cannot be read.
+
+[공통 화풍]
+```
+
+| 파일 이름 | 증거 | `OBJECT`에 넣을 설명 |
+|---|---|---|
+| `ev_empno` | 내 사번 | An employee ID card in a clear holder on a dark lanyard. The card shows a grey silhouette where the photo would be and a few grey bars where the text would be. |
+| `ev_flight` | 출장 중의 지시서 | A single sheet of formal company paper with a few lines of illegible handwriting and a signature ending in a dot, stamped at the top corner with a round red ink receipt stamp whose marks cannot be read. |
+| `ev_loop` | 새벽의 13분 | A small security monitor on a stand, its screen showing an empty office corridor in pale blue-grey, with a thin curved arrow bending back on itself drawn across the screen. |
+| `ev_parcel` | 없는 호실의 택배 | A closed cardboard parcel box sealed with brown tape, with a white shipping label covered in illegible scribbles. |
+| `ev_sheet` | 상자 속 악보 | A thin, worn piano sheet-music booklet lying open, showing staff lines and notes, with a small plain shampoo bottle lying beside it. |
+| `ev_nanny` | 청소 여사님의 말 | A pair of yellow rubber cleaning gloves folded over the rim of a small grey bucket. |
+
+### Gemini로 만들지 않는 그림
+
+- **`p06_ledger` (택배 수령 대장)**: 정확한 한글과 줄의 위치가 필요하다. `Art/Placeholder/p06_ledger.png`에 표로 그려 넣은 그림을 그대로 쓴다.
+
+### 받은 그림 점검 (2장)
+
+- [ ] 인물 네 장이 1장의 사수, 동기와 같은 그림체로 보인다.
+- [ ] `nanny_normal`과 `nanny_troubled`를 겹쳐 봤을 때 얼굴 말고는 움직이지 않는다.
+- [ ] 회장이 따뜻한 사람으로 보인다. 음흉하거나 위압적으로 보이면 다시 뽑는다.
+- [ ] `bg_corr_cart`가 1장의 `bg_corr`와 같은 복도다. 문, CCTV, 끝 벽이 그대로 있고 카트와 여사님이 그것들을 가리지 않는다.
+- [ ] `bg_desk`의 결재함, 메모지, 옆자리, 서랍이 그대로 있고 모니터가 그것들을 가리지 않는다.
+- [ ] `bg_mail`의 선반에 빈 칸이 하나 있다.
+- [ ] 어느 그림에도 읽히는 글자가 없다.
