@@ -29,6 +29,14 @@ MonoBehaviour:
     puzzles: {fileID: 4900000, guid: 410a42a85aa858a468f56b10e276d18e, type: 3}
     confronts: {fileID: 4900000, guid: f8839cbebc2793e42bd8fd6d487df56d, type: 3}
     chats: {fileID: 4900000, guid: 52d61c4d09b263a4cbf1bb3b14e71725, type: 3}
+  - id: ch3
+    chapter: {fileID: 4900000, guid: 192c6a1fa5809d74eb9a0b3579697989, type: 3}
+    evidence: {fileID: 4900000, guid: 72eadf00eefc10d4a9ef232f39b9efb3, type: 3}
+    locations: {fileID: 4900000, guid: 0820444b191a39942beed9c8874d5a95, type: 3}
+    dialogues: {fileID: 4900000, guid: de6f164b3e41c4946842070a4ff36238, type: 3}
+    puzzles: {fileID: 4900000, guid: 53af6e9640a897c448b2d035bde91f46, type: 3}
+    confronts: {fileID: 0}
+    chats: {fileID: 4900000, guid: 397ea15d27bcbbe478e0564aa3d3db38, type: 3}
   finalArt:
   - {fileID: 21300000, guid: 59245513ecac61a4f913cdfdfdf89fea, type: 3}
   - {fileID: 21300000, guid: 7900ff936fa410840bb208b3c5f58ebd, type: 3}
