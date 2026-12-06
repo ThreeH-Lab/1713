@@ -13,6 +13,7 @@ namespace Game.Core
         public string dialogues;
         public string puzzles;
         public string confronts;
+        public string chats;
     }
 
     public sealed class DataException : Exception
@@ -29,6 +30,7 @@ namespace Game.Core
         public List<DialogueDef> dialogues = new List<DialogueDef>();
         public List<PuzzleDef> puzzles = new List<PuzzleDef>();
         public List<ConfrontDef> confronts = new List<ConfrontDef>();
+        public List<ChatDef> chats = new List<ChatDef>();
         /// <summary>
         /// Evidence of the chapters before this one. The notebook is carried from chapter to chapter,
         /// so it can hold these too. Filled by ContentCatalog; empty when a folder is loaded on its own.
@@ -45,6 +47,7 @@ namespace Game.Core
         public DialogueDef FindDialogue(string id) => dialogues.Find(d => d.id == id);
         public PuzzleDef FindPuzzle(string id) => puzzles.Find(p => p.id == id);
         public ConfrontDef FindConfront(string id) => confronts.Find(c => c.id == id);
+        public ChatDef FindChat(string id) => chats.Find(c => c.id == id);
     }
 
     public static class ChapterLoader
@@ -60,10 +63,18 @@ namespace Game.Core
                 dialogues = Read(folder, "dialogues.json", true),
                 puzzles = Read(folder, "puzzles.json", false),
                 confronts = Read(folder, "confronts.json", false),
+                chats = ReadObject(folder, "chats.json"),
             };
         }
 
         public static ChapterData LoadFolder(string folder) => Parse(ReadFolder(folder));
+
+        // An optional file whose root is { } rather than [ ].
+        static string ReadObject(string folder, string name)
+        {
+            string path = Path.Combine(folder, name);
+            return File.Exists(path) ? File.ReadAllText(path) : "{}";
+        }
 
         static string Read(string folder, string name, bool required)
         {
@@ -99,6 +110,8 @@ namespace Game.Core
                 data.puzzles.Add(ParsePuzzle(Obj(n, "puzzles.json")));
             foreach (object n in Arr(Root(files.confronts ?? "[]", "confronts.json"), "confronts.json"))
                 data.confronts.Add(ParseConfront(Obj(n, "confronts.json")));
+            foreach (var pair in Obj(Root(files.chats ?? "{}", "chats.json"), "chats.json"))
+                data.chats.Add(ParseChat(pair.Key, Obj(pair.Value, $"chats.json {pair.Key}")));
             return data;
         }
 
@@ -202,12 +215,43 @@ namespace Game.Core
                     face = StrOrNull(l, "face", w),
                 });
             }
+            def.then.AddRange(ParseActions(o, w));
+            return def;
+        }
+
+        static List<ActionDef> ParseActions(Dictionary<string, object> o, string w)
+        {
+            var list = new List<ActionDef>();
             foreach (object n in Arr(Get(o, "then"), w + " then"))
             {
                 var a = Obj(n, w + " then");
-                def.then.Add(new ActionDef { type = Str(a, "do", w), id = Str(a, "id", w) });
+                list.Add(new ActionDef { type = Str(a, "do", w), id = Str(a, "id", w) });
             }
+            return list;
+        }
+
+        static ChatDef ParseChat(string id, Dictionary<string, object> o)
+        {
+            string w = "chats.json " + id;
+            var def = new ChatDef { id = id };
+            foreach (object n in Arr(Get(o, "steps"), w + " steps"))
+                def.steps.Add(ParseChatStep(Obj(n, w + " steps"), w));
+            def.then.AddRange(ParseActions(o, w));
             return def;
+        }
+
+        static ChatStep ParseChatStep(Dictionary<string, object> o, string w)
+        {
+            var step = new ChatStep { from = Str(o, "from", w), text = Str(o, "text", w) };
+            foreach (object n in Arr(Get(o, "choose"), w + " choose"))
+            {
+                var c = Obj(n, w + " choose");
+                var option = new ChatOption { label = Str(c, "label", w), flag = Str(c, "flag", w) };
+                foreach (object r in Arr(Get(c, "reply"), w + " reply"))
+                    option.reply.Add(ParseChatStep(Obj(r, w + " reply"), w));
+                step.options.Add(option);
+            }
+            return step;
         }
 
         static PuzzleDef ParsePuzzle(Dictionary<string, object> o)

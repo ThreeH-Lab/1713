@@ -19,6 +19,7 @@ namespace Game.Core
         Move,
         Puzzle,
         Confront,
+        Chat,
         Title,
         Ending,
     }
@@ -40,6 +41,7 @@ namespace Game.Core
         [SerializeField] Toast toast;
         [SerializeField] TitleScreen title;
         [SerializeField] EndingScreen ending;
+        [SerializeField] ChatView chat;
         [SerializeField] TMP_Text chapterLabel;
         [SerializeField] TMP_Text locationLabel;
 
@@ -61,6 +63,11 @@ namespace Game.Core
         public Toast Toast => toast;
         public TitleScreen Title => title;
         public EndingScreen Ending => ending;
+        public ChatView Chat => chat;
+        /// <summary>The chat being read, or null.</summary>
+        public ChatDef CurrentChat => chatRun?.Chat;
+        /// <summary>True while the chat waits for the player to pick an answer.</summary>
+        public bool ChatChoosing => chatRun != null && chatRun.Waiting != null;
         /// <summary>The save slot. Tests point it at a file of their own.</summary>
         public SaveStore Saves
         {
@@ -75,6 +82,8 @@ namespace Game.Core
         public LocationDef CurrentLocation => Data.FindLocation(State.location);
 
         int hintsShown;
+        ChatRun chatRun;
+        Action chatFinished;
 
         void Start() => ShowTitle();
 
@@ -161,6 +170,8 @@ namespace Game.Core
             puzzle.Hide();
             notebook.Close();
             toast.Hide();
+            chat.Close();
+            chatRun = null;
             var names = State.evidence.Select(id => Data.FindEvidence(id)?.name ?? id);
             ending.Show(Data.chapter.ending.title, Data.chapter.ending.body,
                 string.Format(UiText.EndingEvidence, State.evidence.Count, Data.EvidenceTotal),
@@ -201,6 +212,8 @@ namespace Game.Core
             notebook.SetCount(State.evidence.Count);
             toast.Hide();
             toast.ResetCount();
+            chat.Close();
+            chatRun = null;
             title.Hide();
             ending.Hide();
         }
@@ -257,6 +270,10 @@ namespace Game.Core
                         // The confrontation takes over. It returns to the explore screen by itself.
                         StartConfront(action.id);
                         return;
+                    case ActionDef.StartChat:
+                        int afterChat = i + 1;
+                        StartChat(action.id, () => RunActions(actions, afterChat, finished));
+                        return;
                     case ActionDef.EndChapter:
                         // The closing screen takes over. Whatever would have followed is dropped.
                         EndChapter();
@@ -267,6 +284,78 @@ namespace Game.Core
                 }
             }
             finished?.Invoke();
+        }
+
+        // ---- chat ----
+
+        /// <summary>Opens the message board and shows the chat's first message.</summary>
+        public void StartChat(string id, Action finished = null)
+        {
+            var def = Data.FindChat(id);
+            if (def == null)
+            {
+                Debug.LogError($"[데이터] 없는 채팅 id \"{id}\".");
+                finished?.Invoke();
+                return;
+            }
+
+            Mode = GameMode.Chat;
+            explore.Hide();
+            choices.Clear();
+            chatRun = new ChatRun(def);
+            chatFinished = finished ?? ShowExplore;
+            chat.Open(UiText.ChatTitle);
+            AdvanceChat();
+        }
+
+        /// <summary>A press on the screen during a chat: the next message, or the answers to pick from.</summary>
+        public void AdvanceChat()
+        {
+            if (Mode != GameMode.Chat || chatRun == null || ChatChoosing || notebook.IsOpen) return;
+            var step = chatRun.Next();
+            if (step == null)
+            {
+                FinishChat();
+                return;
+            }
+            if (step.IsChoice)
+            {
+                dialogue.View.ShowPrompt(UiText.ChatChoose);
+                var options = step.options;
+                choices.Show(options.Select((o, index) => new Choice(o.label, () => ChooseChatOption(index))));
+                return;
+            }
+            ShowChatMessage(step);
+            dialogue.View.ShowPrompt(UiText.ChatPrompt);
+        }
+
+        /// <summary>Sends one of the offered answers. Its flag is kept, then what comes back is shown.</summary>
+        public void ChooseChatOption(int index)
+        {
+            if (Mode != GameMode.Chat || chatRun == null || notebook.IsOpen) return;
+            var option = chatRun.Choose(index);
+            if (option == null) return;
+            choices.Clear();
+            if (option.flag != "") State.SetFlag(option.flag);
+            chat.Add(ChatSide.Me, UiText.ChatMe, option.label);
+            dialogue.View.ShowPrompt(UiText.ChatPrompt);
+        }
+
+        void ShowChatMessage(ChatStep step)
+        {
+            if (step.from == ChatStep.Me) chat.Add(ChatSide.Me, UiText.ChatMe, step.text);
+            else if (step.from == "") chat.Add(ChatSide.Note, "", step.text);
+            else chat.Add(ChatSide.Other, step.from, step.text);
+        }
+
+        void FinishChat()
+        {
+            var def = chatRun.Chat;
+            var finished = chatFinished;
+            chatRun = null;
+            chatFinished = null;
+            chat.Close();
+            RunActions(def.then, 0, finished);
         }
 
         // ---- evidence and notebook ----

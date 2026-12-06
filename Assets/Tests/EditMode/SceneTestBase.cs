@@ -76,11 +76,20 @@ namespace Game.Tests
             player.Advance();
         }
 
-        /// <summary>Presses until no dialogue is playing, following chained dialogues.</summary>
+        /// <summary>
+        /// Presses until nothing is being read: dialogue lines, chained dialogues, and chats.
+        /// A chat's choice takes its first answer; a test about the choice answers it itself.
+        /// </summary>
         protected void PressToEnd()
         {
-            for (int guard = 0; guard < 500 && root.Dialogue.IsPlaying; guard++) PressThroughLine();
+            for (int guard = 0; guard < 500 && (root.Dialogue.IsPlaying || root.Mode == GameMode.Chat); guard++)
+            {
+                if (root.Dialogue.IsPlaying) PressThroughLine();
+                else if (root.ChatChoosing) root.ChooseChatOption(0);
+                else root.AdvanceChat();
+            }
             Assert.That(root.Dialogue.IsPlaying, Is.False, "대화가 끝나지 않는다.");
+            Assert.That(root.Mode, Is.Not.EqualTo(GameMode.Chat), "채팅이 끝나지 않는다.");
         }
 
         /// <summary>Gives the right answer to the open puzzle and reads what follows to the end.</summary>

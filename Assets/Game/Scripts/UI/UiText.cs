@@ -39,6 +39,12 @@ namespace Game.UI
         /// <summary>Written in red pen beside a statement the evidence contradicts.</summary>
         public const string ContradictionNote = "앞뒤가 맞지 않는다";
 
+        public const string ChatTitle = "사내 익명 게시판";
+        public const string ChatPrompt = "화면을 누르면 다음 메시지가 나온다.";
+        public const string ChatChoose = "보낼 말을 고른다.";
+        /// <summary>What the player's own messages are signed with.</summary>
+        public const string ChatMe = "나";
+
         public const string GameTitle = "1713호";
         public const string NewGame = "처음부터";
         public const string ContinueGame = "이어하기";

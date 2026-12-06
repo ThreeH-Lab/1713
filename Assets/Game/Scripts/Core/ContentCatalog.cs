@@ -21,6 +21,7 @@ namespace Game.Core
             public TextAsset dialogues;
             public TextAsset puzzles;
             public TextAsset confronts;
+            public TextAsset chats;
         }
 
         public List<Chapter> chapters = new List<Chapter>();
@@ -43,6 +44,7 @@ namespace Game.Core
                 dialogues = Text(c.dialogues, id, "dialogues.json"),
                 puzzles = c.puzzles != null ? c.puzzles.text : "[]",
                 confronts = c.confronts != null ? c.confronts.text : "[]",
+                chats = c.chats != null ? c.chats.text : "{}",
             });
 
             // The notebook is carried over, so the chapter also knows the evidence of the chapters before it.

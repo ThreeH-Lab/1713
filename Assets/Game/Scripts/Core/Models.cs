@@ -98,9 +98,42 @@ namespace Game.Core
         public const string GoTo = "goTo";
         public const string PlayDialogue = "playDialogue";
         public const string EndChapter = "endChapter";
+        public const string StartChat = "startChat";
 
         public string type = "";
         public string id = "";
+    }
+
+    /// <summary>A talk on the office message board (chats.json).</summary>
+    public sealed class ChatDef
+    {
+        public string id = "";
+        public List<ChatStep> steps = new List<ChatStep>();
+        public List<ActionDef> then = new List<ActionDef>();
+    }
+
+    /// <summary>One step of a chat: a message, or a choice between answers.</summary>
+    public sealed class ChatStep
+    {
+        public const string Me = "me";
+
+        /// <summary>"me" for the player, "" for a line nobody typed, anything else is the sender's name.</summary>
+        public string from = "";
+        public string text = "";
+        /// <summary>Answers to pick from. Empty for a plain message.</summary>
+        public List<ChatOption> options = new List<ChatOption>();
+
+        public bool IsChoice => options.Count > 0;
+    }
+
+    public sealed class ChatOption
+    {
+        /// <summary>What the player sends when this answer is picked.</summary>
+        public string label = "";
+        /// <summary>Flag set when this answer is picked, or "".</summary>
+        public string flag = "";
+        /// <summary>Messages that come back before the chat goes on.</summary>
+        public List<ChatStep> reply = new List<ChatStep>();
     }
 
     public sealed class PuzzleDef

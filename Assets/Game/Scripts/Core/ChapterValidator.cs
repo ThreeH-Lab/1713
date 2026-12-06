@@ -13,7 +13,7 @@ namespace Game.Core
         static readonly HashSet<string> ActionTypes = new HashSet<string>
         {
             ActionDef.GiveEvidence, ActionDef.SetFlag, ActionDef.StartPuzzle, ActionDef.StartConfront,
-            ActionDef.GoTo, ActionDef.PlayDialogue, ActionDef.EndChapter,
+            ActionDef.GoTo, ActionDef.PlayDialogue, ActionDef.EndChapter, ActionDef.StartChat,
         };
 
         static readonly HashSet<string> PuzzleTypes = new HashSet<string> { PuzzleDef.PickOne, PuzzleDef.SpotRegion, PuzzleDef.OrderCards };
@@ -28,6 +28,7 @@ namespace Game.Core
             v.CheckDialogues();
             v.CheckPuzzles();
             v.CheckConfronts();
+            v.CheckChats();
             v.CheckFlags();
             // Reachability only means something when the references are sound.
             if (errors.Count == 0) v.CheckReachability();
@@ -38,7 +39,7 @@ namespace Game.Core
         {
             readonly ChapterData d;
             readonly List<string> errors;
-            readonly HashSet<string> evidenceIds, locationIds, dialogueIds, puzzleIds, confrontIds;
+            readonly HashSet<string> evidenceIds, locationIds, dialogueIds, puzzleIds, confrontIds, chatIds;
             readonly HashSet<string> usedFlags = new HashSet<string>();
 
             public Run(ChapterData data, List<string> errorList)
@@ -50,6 +51,7 @@ namespace Game.Core
                 dialogueIds = new HashSet<string>(d.dialogues.Select(x => x.id));
                 puzzleIds = new HashSet<string>(d.puzzles.Select(p => p.id));
                 confrontIds = new HashSet<string>(d.confronts.Select(c => c.id));
+                chatIds = new HashSet<string>(d.chats.Select(c => c.id));
             }
 
             void Add(string message) => errors.Add(message);
@@ -190,30 +192,66 @@ namespace Game.Core
                     foreach (var line in dlg.lines)
                         if (string.IsNullOrWhiteSpace(line.text)) Add($"{w}: 본문이 빈 줄이 있다.");
 
-                    foreach (var a in dlg.then)
+                    CheckActions(dlg.then, w);
+                }
+            }
+
+            void CheckActions(List<ActionDef> actions, string w)
+            {
+                foreach (var a in actions)
+                {
+                    switch (a.type)
                     {
-                        switch (a.type)
+                        case ActionDef.GiveEvidence: NeedEvidence(a.id, $"{w} giveEvidence"); break;
+                        case ActionDef.SetFlag:
+                            if (a.id == "") Add($"{w} setFlag: 플래그 id가 없다.");
+                            break;
+                        case ActionDef.StartPuzzle:
+                            if (!puzzleIds.Contains(a.id)) Add($"{w} startPuzzle: 없는 퍼즐 id \"{a.id}\".");
+                            break;
+                        case ActionDef.StartConfront:
+                            if (!confrontIds.Contains(a.id)) Add($"{w} startConfront: 없는 추궁 id \"{a.id}\".");
+                            break;
+                        case ActionDef.StartChat:
+                            if (!chatIds.Contains(a.id)) Add($"{w} startChat: 없는 채팅 id \"{a.id}\".");
+                            break;
+                        case ActionDef.GoTo:
+                            if (!locationIds.Contains(a.id)) Add($"{w} goTo: 없는 장소 id \"{a.id}\".");
+                            break;
+                        case ActionDef.PlayDialogue: NeedDialogue(a.id, $"{w} playDialogue"); break;
+                        case ActionDef.EndChapter: break;
+                        default:
+                            Add($"{w}: 알 수 없는 동작 \"{a.type}\". 쓸 수 있는 동작: {string.Join(", ", ActionTypes)}");
+                            break;
+                    }
+                }
+            }
+
+            public void CheckChats()
+            {
+                foreach (var chat in d.chats)
+                {
+                    string w = $"채팅 {chat.id}";
+                    if (chat.steps.Count == 0) Add($"{w}: 메시지가 없다.");
+                    foreach (var step in chat.steps)
+                    {
+                        if (!step.IsChoice)
                         {
-                            case ActionDef.GiveEvidence: NeedEvidence(a.id, $"{w} giveEvidence"); break;
-                            case ActionDef.SetFlag:
-                                if (a.id == "") Add($"{w} setFlag: 플래그 id가 없다.");
-                                break;
-                            case ActionDef.StartPuzzle:
-                                if (!puzzleIds.Contains(a.id)) Add($"{w} startPuzzle: 없는 퍼즐 id \"{a.id}\".");
-                                break;
-                            case ActionDef.StartConfront:
-                                if (!confrontIds.Contains(a.id)) Add($"{w} startConfront: 없는 추궁 id \"{a.id}\".");
-                                break;
-                            case ActionDef.GoTo:
-                                if (!locationIds.Contains(a.id)) Add($"{w} goTo: 없는 장소 id \"{a.id}\".");
-                                break;
-                            case ActionDef.PlayDialogue: NeedDialogue(a.id, $"{w} playDialogue"); break;
-                            case ActionDef.EndChapter: break;
-                            default:
-                                Add($"{w}: 알 수 없는 동작 \"{a.type}\". 쓸 수 있는 동작: {string.Join(", ", ActionTypes)}");
-                                break;
+                            if (string.IsNullOrWhiteSpace(step.text)) Add($"{w}: 내용이 빈 메시지가 있다.");
+                            continue;
+                        }
+                        if (step.options.Count < 2) Add($"{w}: 고르기에는 답이 두 개 이상 있어야 한다.");
+                        foreach (var option in step.options)
+                        {
+                            if (option.label == "") Add($"{w}: 내용이 없는 답이 있다.");
+                            foreach (var reply in option.reply)
+                            {
+                                if (reply.IsChoice) Add($"{w}: 답에 딸린 메시지 안에는 고르기를 넣을 수 없다.");
+                                else if (string.IsNullOrWhiteSpace(reply.text)) Add($"{w}: 내용이 빈 메시지가 있다.");
+                            }
                         }
                     }
+                    CheckActions(chat.then, w);
                 }
             }
 
@@ -317,6 +355,14 @@ namespace Game.Core
                 foreach (var dlg in d.dialogues)
                     foreach (var a in dlg.then)
                         if (a.type == ActionDef.SetFlag) known.Add(a.id);
+                foreach (var chat in d.chats)
+                {
+                    foreach (var a in chat.then)
+                        if (a.type == ActionDef.SetFlag) known.Add(a.id);
+                    foreach (var step in chat.steps)
+                        foreach (var option in step.options)
+                            if (option.flag != "") known.Add(option.flag);
+                }
                 foreach (var loc in d.locations) known.Add(GameState.EnteredFlag(loc.id));
                 foreach (var t in d.chapter.triggers) known.Add(GameState.FiredFlag(t.id));
                 foreach (string flag in usedFlags)
@@ -336,6 +382,8 @@ namespace Game.Core
                     if (!all.puzzles.Contains(p.id)) Add($"퍼즐 {p.id}: 시작할 방법이 없다.");
                 foreach (var c in d.confronts)
                     if (!all.confronts.Contains(c.id)) Add($"추궁 {c.id}: 시작할 방법이 없다.");
+                foreach (var chat in d.chats)
+                    if (!all.chats.Contains(chat.id)) Add($"채팅 {chat.id}: 시작할 방법이 없다.");
                 foreach (var dlg in d.dialogues)
                     if (!all.dialogues.Contains(dlg.id)) Add($"대화 {dlg.id}: 어디에서도 재생되지 않는다.");
                 if (!all.ended) Add("이 장을 끝낼 방법이 없다. endChapter에 닿는 길이 없다.");
@@ -351,10 +399,11 @@ namespace Game.Core
                 public readonly HashSet<string> dialogues = new HashSet<string>();
                 public readonly HashSet<string> puzzles = new HashSet<string>();
                 public readonly HashSet<string> confronts = new HashSet<string>();
+                public readonly HashSet<string> chats = new HashSet<string>();
                 public bool ended;
 
                 public int Size => evidence.Count + flags.Count + locations.Count + dialogues.Count +
-                                   puzzles.Count + confronts.Count + (ended ? 1 : 0);
+                                   puzzles.Count + confronts.Count + chats.Count + (ended ? 1 : 0);
             }
 
             // Collects everything a player could ever reach. A negated term (!has:, !flag:) counts as
@@ -417,7 +466,12 @@ namespace Game.Core
                 if (string.IsNullOrEmpty(dialogueId) || !r.dialogues.Add(dialogueId)) return;
                 var dlg = d.FindDialogue(dialogueId);
                 if (dlg == null) return;
-                foreach (var a in dlg.then)
+                Act(r, dlg.then, skipOptionalConfronts);
+            }
+
+            void Act(Reached r, List<ActionDef> actions, bool skipOptionalConfronts)
+            {
+                foreach (var a in actions)
                 {
                     switch (a.type)
                     {
@@ -426,6 +480,14 @@ namespace Game.Core
                         case ActionDef.GoTo: r.locations.Add(a.id); break;
                         case ActionDef.PlayDialogue: Play(r, a.id, skipOptionalConfronts); break;
                         case ActionDef.EndChapter: r.ended = true; break;
+                        case ActionDef.StartChat:
+                            var chat = d.FindChat(a.id);
+                            if (chat == null || !r.chats.Add(a.id)) break;
+                            foreach (var step in chat.steps)
+                                foreach (var option in step.options)
+                                    if (option.flag != "") r.flags.Add(option.flag);
+                            Act(r, chat.then, skipOptionalConfronts);
+                            break;
                         case ActionDef.StartPuzzle:
                             r.puzzles.Add(a.id);
                             Play(r, d.FindPuzzle(a.id)?.solved, skipOptionalConfronts);

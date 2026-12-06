@@ -207,6 +207,30 @@ namespace Game.EditorTools
             hotspotLayer.gameObject.SetActive(false);
             puzzlePanel.gameObject.SetActive(false);
 
+            // Chat: an office PC window over the whole scene area. Messages pile up from the bottom
+            // and older ones slide out of sight at the top.
+            var chatPanel = MakePanel("Chat", stage, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero, Hex("1A1F2B"), true);
+            var chatWindow = MakePanel("Window", chatPanel, Vector2.zero, Vector2.one, new Vector2(120, 24), new Vector2(-120, -24), Hex("E4E8EF"));
+            var chatHeader = MakePanel("Header", chatWindow, new Vector2(0, 1), Vector2.one, new Vector2(0, -72), Vector2.zero, Hex("34435E"));
+            var chatTitle = MakeText("Title", chatHeader, bold, 32, Paper, TextAlignmentOptions.MidlineLeft);
+            Stretch(chatTitle.rectTransform, 32, 0, 32, 0);
+            var chatViewport = MakeRect("Viewport", chatWindow, Vector2.zero, Vector2.one, new Vector2(36, 20), new Vector2(-36, -92));
+            chatViewport.gameObject.AddComponent<RectMask2D>();
+            var chatList = MakeRect("Messages", chatViewport, Vector2.zero, new Vector2(1, 0), Vector2.zero, Vector2.zero);
+            chatList.pivot = new Vector2(0.5f, 0);
+            var chatLayout = chatList.gameObject.AddComponent<VerticalLayoutGroup>();
+            chatLayout.spacing = 14;
+            chatLayout.childAlignment = TextAnchor.LowerCenter;
+            chatLayout.childControlWidth = true;
+            chatLayout.childControlHeight = true;
+            chatLayout.childForceExpandWidth = true;
+            chatLayout.childForceExpandHeight = false;
+            chatList.gameObject.AddComponent<ContentSizeFitter>().verticalFit = ContentSizeFitter.FitMode.PreferredSize;
+            var chatOther = MakeChatBubbleTemplate(chatList, ChatSide.Other);
+            var chatMe = MakeChatBubbleTemplate(chatList, ChatSide.Me);
+            var chatNote = MakeChatBubbleTemplate(chatList, ChatSide.Note);
+            chatPanel.gameObject.SetActive(false);
+
             // ---- status bar: chapter name, current location ----
             var bar = MakePanel("StatusBar", canvas, new Vector2(0, 1), Vector2.one, new Vector2(0, -BarHeight), Vector2.zero, BarColor);
             var chapterLabel = MakeText("ChapterLabel", bar, bold, 34, Paper, TextAlignmentOptions.MidlineLeft);
@@ -259,6 +283,12 @@ namespace Game.EditorTools
             var pressButton = press.gameObject.AddComponent<Button>();
             pressButton.transition = Selectable.Transition.None;
             press.gameObject.SetActive(false);
+
+            // The same for the chat screen: a press anywhere brings the next message.
+            var chatPress = MakePanel("ChatPressArea", canvas, Vector2.zero, Vector2.one, Vector2.zero, new Vector2(0, -BarHeight), Clear, true);
+            var chatPressButton = chatPress.gameObject.AddComponent<Button>();
+            chatPressButton.transition = Selectable.Transition.None;
+            chatPress.gameObject.SetActive(false);
 
             // Button row at the bottom right of the dialogue box. Its own layer, above the press area.
             var choiceLayer = MakeRect("Choices", canvas, Vector2.zero, new Vector2(1, 0), new Vector2(0, 0), new Vector2(0, BoxHeight));
@@ -449,7 +479,18 @@ namespace Game.EditorTools
             Set(endingScreen, "listText", endingList);
             Set(endingScreen, "buttonLabel", endingButton.GetComponentInChildren<TMP_Text>(true));
 
+            var chatView = game.AddComponent<ChatView>();
+            Set(chatView, "panel", chatPanel.gameObject);
+            Set(chatView, "titleText", chatTitle);
+            Set(chatView, "list", chatList);
+            Set(chatView, "otherTemplate", chatOther);
+            Set(chatView, "meTemplate", chatMe);
+            Set(chatView, "noteTemplate", chatNote);
+            Set(chatView, "pressArea", chatPress.gameObject);
+
             var root = game.AddComponent<GameRoot>();
+            Set(root, "chat", chatView);
+            UnityEventTools.AddPersistentListener(chatPressButton.onClick, root.AdvanceChat);
             Set(root, "title", titleScreen);
             Set(root, "ending", endingScreen);
             UnityEventTools.AddPersistentListener(newGameButton.onClick, root.NewGame);
@@ -655,6 +696,52 @@ namespace Game.EditorTools
             Set(region, "label", label);
             rt.gameObject.SetActive(false);
             return region;
+        }
+
+        // One message of the chat screen. The row spans the window; the bubble sits left, right or centre in it.
+        static ChatBubble MakeChatBubbleTemplate(Transform parent, ChatSide side)
+        {
+            var row = MakeRect(side + "Template", parent, Vector2.zero, Vector2.zero, Vector2.zero, Vector2.zero);
+            var rowLayout = row.gameObject.AddComponent<HorizontalLayoutGroup>();
+            rowLayout.childAlignment = side == ChatSide.Me ? TextAnchor.MiddleRight
+                : side == ChatSide.Note ? TextAnchor.MiddleCenter : TextAnchor.MiddleLeft;
+            rowLayout.childControlWidth = true;
+            rowLayout.childControlHeight = true;
+            rowLayout.childForceExpandWidth = false;
+            rowLayout.childForceExpandHeight = false;
+
+            Color back = side == ChatSide.Me ? Hex("34435E") : side == ChatSide.Note ? Clear : Color.white;
+            Color ink = side == ChatSide.Me ? Paper : side == ChatSide.Note ? Hex("5C6475") : Ink;
+            var bubble = MakePanel("Bubble", row, Vector2.zero, Vector2.zero, Vector2.zero, Vector2.zero, back);
+            var bubbleLayout = bubble.gameObject.AddComponent<VerticalLayoutGroup>();
+            bubbleLayout.padding = new RectOffset(26, 26, 14, 16);
+            bubbleLayout.spacing = 4;
+            bubbleLayout.childAlignment = TextAnchor.UpperLeft;
+            bubbleLayout.childControlWidth = true;
+            bubbleLayout.childControlHeight = true;
+            bubbleLayout.childForceExpandWidth = false;
+            bubbleLayout.childForceExpandHeight = false;
+
+            TextMeshProUGUI sender = null;
+            if (side == ChatSide.Other)
+            {
+                sender = MakeText("Name", bubble, bold, 24, Accent, TextAlignmentOptions.TopLeft);
+                sender.textWrappingMode = TextWrappingModes.NoWrap;
+            }
+            var body = MakeText("Body", bubble, regular, side == ChatSide.Note ? 28 : 36, ink,
+                side == ChatSide.Note ? TextAlignmentOptions.Center : TextAlignmentOptions.TopLeft);
+            body.textWrappingMode = TextWrappingModes.Normal;
+            var bodySize = body.gameObject.AddComponent<LayoutElement>();
+
+            var chatBubble = row.gameObject.AddComponent<ChatBubble>();
+            if (sender != null) Set(chatBubble, "nameText", sender);
+            Set(chatBubble, "bodyText", body);
+            Set(chatBubble, "bodySize", bodySize);
+            var so = new SerializedObject(chatBubble);
+            so.FindProperty("side").enumValueIndex = (int)side;
+            so.ApplyModifiedPropertiesWithoutUndo();
+            row.gameObject.SetActive(false);
+            return chatBubble;
         }
 
         // A card of the order_cards row: its place number, what happened, and the time as written.
