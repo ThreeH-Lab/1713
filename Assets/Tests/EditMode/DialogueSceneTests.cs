@@ -42,7 +42,8 @@ namespace Game.Tests
         public void MissingArtShowsStandInBoxWithFileName()
         {
             Assert.That(root.Dialogue.Background.CurrentName, Is.EqualTo("bg_street"));
-            // No bg_street file exists yet, so the stand-in is used.
+            // A name with no file in Art/Final or Art/Placeholder falls back to the stand-in box.
+            root.Dialogue.Background.Show("no_such_picture");
             Assert.That(root.Dialogue.Background.IsStandIn, Is.True);
         }
 

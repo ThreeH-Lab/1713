@@ -14,8 +14,13 @@ namespace Game.Tests
     public class ArtSwapTests : SceneTestBase
     {
         const string FinalFolder = "Assets/Game/Art/Final";
-        const string BackgroundPath = FinalFolder + "/bg_desk.png";
+        // A name no chapter data uses, so the test never touches a real picture.
+        const string TestPicture = "zz_test_swap";
+        const string BackgroundPath = FinalFolder + "/" + TestPicture + ".png";
         const string PaperPath = FinalFolder + "/p01_b.png";
+
+        // Only pictures this test made are removed afterwards. A real picture already in Art/Final stays.
+        static readonly System.Collections.Generic.List<string> made = new System.Collections.Generic.List<string>();
 
         static void PutPicture(string assetPath, Color color, int width, int height)
         {
@@ -23,6 +28,8 @@ namespace Game.Tests
             var pixels = new Color[width * height];
             for (int i = 0; i < pixels.Length; i++) pixels[i] = color;
             texture.SetPixels(pixels);
+            Assert.That(File.Exists(assetPath), Is.False, "시험이 진짜 그림을 덮어쓰면 안 된다: " + assetPath);
+            made.Add(assetPath);
             File.WriteAllBytes(assetPath, texture.EncodeToPNG());
             Object.DestroyImmediate(texture);
             AssetDatabase.ImportAsset(assetPath, ImportAssetOptions.ForceSynchronousImport);
@@ -31,6 +38,7 @@ namespace Game.Tests
 
         static void RemovePicture(string assetPath)
         {
+            if (!made.Remove(assetPath)) return;
             if (AssetDatabase.DeleteAsset(assetPath)) RebuildCatalog();
         }
 
@@ -49,26 +57,20 @@ namespace Game.Tests
         {
             PressToEnd();
             var background = root.Dialogue.Background;
-            Assert.That(background.CurrentName, Is.EqualTo("bg_desk"));
-            Assert.That(background.IsStandIn, Is.True, "시험 전에는 bg_desk 그림이 없어야 한다.");
+            background.Show(TestPicture);
+            Assert.That(background.IsStandIn, Is.True, "그림이 없으면 단색 상자를 보여준다.");
 
             PutPicture(BackgroundPath, new Color(0.2f, 0.5f, 0.3f), 192, 72);
             var importer = (TextureImporter)AssetImporter.GetAtPath(BackgroundPath);
             Assert.That(importer.textureType, Is.EqualTo(TextureImporterType.Sprite), "Art 아래 그림은 저절로 스프라이트가 되어야 한다.");
 
-            // Showing the place again picks the new file up.
-            root.OpenMoveMenu();
-            root.MoveTo("common");
-            root.OpenMoveMenu();
-            root.MoveTo("desk");
+            // Showing the picture again picks the new file up.
+            background.Show(TestPicture);
             Assert.That(background.IsStandIn, Is.False);
             Assert.That(background.IsFinal, Is.True);
 
             RemovePicture(BackgroundPath);
-            root.OpenMoveMenu();
-            root.MoveTo("common");
-            root.OpenMoveMenu();
-            root.MoveTo("desk");
+            background.Show(TestPicture);
             Assert.That(background.IsStandIn, Is.True, "그림을 빼면 다시 단색 상자로 돌아가야 한다.");
         }
 
@@ -80,10 +82,15 @@ namespace Game.Tests
             PressToEnd();
             var paper = root.Puzzle.Board<PickOneBoard>().OptionPapers[1];
             Assert.That(paper.PictureName, Is.EqualTo("p01_b"));
-            Assert.That(paper.Writing, Is.Not.Empty, "임시 그림에는 글을 겹쳐 보여준다.");
-            Assert.That(paper.PictureIsFinal, Is.False);
 
-            PutPicture(PaperPath, Color.white, 121, 117);
+            // Once the real paper is in Art/Final, leave it alone and check only the final state.
+            if (!File.Exists(PaperPath))
+            {
+                Assert.That(paper.Writing, Is.Not.Empty, "임시 그림에는 글을 겹쳐 보여준다.");
+                Assert.That(paper.PictureIsFinal, Is.False);
+                PutPicture(PaperPath, Color.white, 121, 117);
+            }
+
             root.StartPuzzle("p01");
             paper = root.Puzzle.Board<PickOneBoard>().OptionPapers[1];
             Assert.That(paper.PictureIsFinal, Is.True);
