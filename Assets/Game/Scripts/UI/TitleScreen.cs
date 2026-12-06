@@ -12,8 +12,8 @@ namespace Game.UI
         [SerializeField] GameObject panel;
         [SerializeField] Button newGameButton;
         [SerializeField] Button continueButton;
-        [SerializeField] Color enabledColor = new Color(0.71f, 0.28f, 0.18f);
-        [SerializeField] Color disabledColor = new Color(0.62f, 0.60f, 0.55f);
+        [SerializeField] Color enabledColor = new Color(0.890f, 0.722f, 0.400f);
+        [SerializeField] Color disabledColor = new Color(0.290f, 0.337f, 0.427f);
 
         public bool IsVisible => panel.activeSelf;
         public bool ContinueEnabled => continueButton.interactable;

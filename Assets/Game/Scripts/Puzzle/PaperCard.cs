@@ -17,8 +17,8 @@ namespace Game.Puzzle
         [SerializeField] TMP_Text writing;
         [SerializeField] Image captionBack;
         [SerializeField] Button button;
-        [SerializeField] Color optionColor = new Color(0.71f, 0.28f, 0.18f);
-        [SerializeField] Color referenceColor = new Color(0.16f, 0.18f, 0.24f);
+        [SerializeField] Color optionColor = new Color(0.184f, 0.365f, 0.549f);
+        [SerializeField] Color referenceColor = new Color(0.133f, 0.176f, 0.259f);
 
         Action onPress;
 

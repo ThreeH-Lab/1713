@@ -30,15 +30,38 @@ namespace Game.EditorTools
         const float BoxHeight = 280f;
         const float PuzzleHeader = 88f;
 
-        static readonly Color Ink = Hex("22252E");
-        static readonly Color Edge = Hex("2A2F3D");
-        static readonly Color Paper = Hex("F3EEDF");
-        static readonly Color BarColor = Hex("1B2233");
-        static readonly Color Accent = Hex("B4472E");
-        static readonly Color RedPen = Hex("C8372D");
+        // "Night office" look (game-spec section 5): dark, cool panels that sit back so the pictures
+        // lead, light text, one amber accent like an elevator indicator. Rounded corners throughout.
+        // Things that are documents in the story (handwriting, tables, puzzle cards) stay light paper.
+        /// <summary>Dark text on paper.</summary>
+        static readonly Color Ink = Hex("1B2433");
+        /// <summary>Raised dark surface: buttons, tags, cards on a panel.</summary>
+        static readonly Color Edge = Hex("222D42");
+        /// <summary>Cool paper for documents, and the light text colour on dark panels.</summary>
+        static readonly Color Paper = Hex("E8ECF3");
+        static readonly Color BarColor = Hex("0C111B");
+        /// <summary>Amber. As a fill it carries dark text (Night), never light.</summary>
+        static readonly Color Accent = Hex("E3B866");
+        /// <summary>Amber dark enough to read as text on paper.</summary>
+        static readonly Color AccentInk = Hex("7A5A12");
+        static readonly Color RedPen = Hex("E5534B");
+        /// <summary>The dark panel text is read on: dialogue box, notebook, chat window.</summary>
+        static readonly Color Surface = Hex("151D2C");
+        /// <summary>Thin outline around a dark panel.</summary>
+        static readonly Color Line = Hex("344158");
+        /// <summary>Quieter light text.</summary>
+        static readonly Color Muted = Hex("A9B4C6");
+        static readonly Color Night = Hex("0C111B");
+        const string RoundSpritePath = "Assets/Game/Art/UI/round.png";
+        static Sprite round;
+        // Panels that fill their parent edge to edge keep square corners; so do these by name.
+        static readonly System.Collections.Generic.HashSet<string> SquarePanels = new System.Collections.Generic.HashSet<string>
+        {
+            "StatusBar", "DialogueBox", "Rule", "LineTemplate",
+        };
         // How far the placeholder handwriting leans when a paper asks for it (TMP italic, in percent).
         const byte WritingSlant = 16;
-        static readonly Color SceneBack = Hex("11141C");
+        static readonly Color SceneBack = Hex("0C111B");
         static readonly Color Clear = new Color(0, 0, 0, 0);
 
         static TMP_FontAsset regular, bold;
@@ -55,6 +78,8 @@ namespace Game.EditorTools
             regular = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>("Assets/Game/Fonts/Pretendard-Regular SDF.asset");
             bold = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>("Assets/Game/Fonts/Pretendard-Bold SDF.asset");
             if (regular == null || bold == null) throw new Exception("Font assets missing. Run Build Fonts And Title Scene first.");
+            round = AssetDatabase.LoadAssetAtPath<Sprite>(RoundSpritePath);
+            if (round == null) throw new Exception("Rounded corner sprite missing: " + RoundSpritePath);
             if (regular.italicStyle != WritingSlant)
             {
                 regular.italicStyle = WritingSlant;
@@ -96,8 +121,8 @@ namespace Game.EditorTools
             portraitRect.anchoredPosition = Vector2.zero;
 
             // Puzzle board: covers the whole scene area. Number and title on top, content below.
-            var puzzlePanel = MakePanel("Puzzle", stage, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero, Hex("2F5A5E"), true);
-            var puzzleBadge = MakePanel("Number", puzzlePanel, new Vector2(0, 1), new Vector2(0, 1), Vector2.zero, Vector2.zero, Hex("D9A441"));
+            var puzzlePanel = MakePanel("Puzzle", stage, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero, Hex("101826"), true);
+            var puzzleBadge = MakePanel("Number", puzzlePanel, new Vector2(0, 1), new Vector2(0, 1), Vector2.zero, Vector2.zero, Accent);
             puzzleBadge.pivot = new Vector2(0, 1);
             puzzleBadge.sizeDelta = new Vector2(190, 56);
             puzzleBadge.anchoredPosition = new Vector2(40, -16);
@@ -160,7 +185,7 @@ namespace Game.EditorTools
             // spot_region: one picture with pressable areas on it. PlaceholderArtBuilder draws
             // the floor plan in the same 1400 x 600 proportion.
             var spotContent = MakeRect("SpotRegion", puzzlePanel, Vector2.zero, Vector2.one, Vector2.zero, new Vector2(0, -PuzzleHeader));
-            var spotFrame = MakePanel("Frame", spotContent, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.zero, Edge);
+            var spotFrame = MakePanel("Frame", spotContent, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.zero, Line);
             spotFrame.sizeDelta = new Vector2(1416, 616);
             spotFrame.anchoredPosition = new Vector2(0, 2);
             var spotPicture = MakeArtSlot("Picture", spotFrame, catalog, 30);
@@ -229,9 +254,9 @@ namespace Game.EditorTools
 
             // Chat: an office PC window over the whole scene area. Messages pile up from the bottom
             // and older ones slide out of sight at the top.
-            var chatPanel = MakePanel("Chat", stage, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero, Hex("1A1F2B"), true);
-            var chatWindow = MakePanel("Window", chatPanel, Vector2.zero, Vector2.one, new Vector2(120, 24), new Vector2(-120, -24), Hex("E4E8EF"));
-            var chatHeader = MakePanel("Header", chatWindow, new Vector2(0, 1), Vector2.one, new Vector2(0, -72), Vector2.zero, Hex("34435E"));
+            var chatPanel = MakePanel("Chat", stage, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero, Night, true);
+            var chatWindow = MakePanel("Window", chatPanel, Vector2.zero, Vector2.one, new Vector2(120, 24), new Vector2(-120, -24), Surface);
+            var chatHeader = MakePanel("Header", chatWindow, new Vector2(0, 1), Vector2.one, new Vector2(0, -72), Vector2.zero, Edge);
             var chatTitle = MakeText("Title", chatHeader, bold, 32, Paper, TextAlignmentOptions.MidlineLeft);
             Stretch(chatTitle.rectTransform, 32, 0, 32, 0);
             var chatViewport = MakeRect("Viewport", chatWindow, Vector2.zero, Vector2.one, new Vector2(36, 20), new Vector2(-36, -92));
@@ -255,14 +280,14 @@ namespace Game.EditorTools
             var bar = MakePanel("StatusBar", canvas, new Vector2(0, 1), Vector2.one, new Vector2(0, -BarHeight), Vector2.zero, BarColor);
             var chapterLabel = MakeText("ChapterLabel", bar, bold, 34, Paper, TextAlignmentOptions.MidlineLeft);
             Stretch(chapterLabel.rectTransform, 40, 0, 40, 0);
-            var locationLabel = MakeText("LocationLabel", bar, regular, 34, Paper, TextAlignmentOptions.Center);
+            var locationLabel = MakeText("LocationLabel", bar, regular, 32, Muted, TextAlignmentOptions.Center);
             Stretch(locationLabel.rectTransform, 40, 0, 40, 0);
 
             // ---- dialogue box: dark edge, paper inside, name tag on the top-left edge ----
             var box = MakePanel("DialogueBox", canvas, Vector2.zero, new Vector2(1, 0), Vector2.zero, new Vector2(0, BoxHeight), SceneBack);
-            var frame = MakePanel("Frame", box, Vector2.zero, Vector2.one, new Vector2(24, 20), new Vector2(-24, -16), Edge);
-            var paper = MakePanel("Paper", frame, Vector2.zero, Vector2.one, new Vector2(6, 6), new Vector2(-6, -6), Paper);
-            var body = MakeText("Body", paper, regular, 44, Ink, TextAlignmentOptions.TopLeft);
+            var frame = MakePanel("Frame", box, Vector2.zero, Vector2.one, new Vector2(24, 20), new Vector2(-24, -16), Line);
+            var paper = MakePanel("Paper", frame, Vector2.zero, Vector2.one, new Vector2(2, 2), new Vector2(-2, -2), Surface);
+            var body = MakeText("Body", paper, regular, 44, Paper, TextAlignmentOptions.TopLeft);
             Stretch(body.rectTransform, 50, 52, 50, 24);
             body.textWrappingMode = TextWrappingModes.Normal;
             body.lineSpacing = 8;
@@ -282,11 +307,11 @@ namespace Game.EditorTools
             markNote.textWrappingMode = TextWrappingModes.NoWrap;
             markLayer.gameObject.SetActive(false);
 
-            var nameTag = MakePanel("NameTag", frame, new Vector2(0, 1), new Vector2(0, 1), Vector2.zero, Vector2.zero, Accent);
+            var nameTag = MakePanel("NameTag", frame, new Vector2(0, 1), new Vector2(0, 1), Vector2.zero, Vector2.zero, Edge);
             nameTag.pivot = new Vector2(0, 0.5f);
             nameTag.sizeDelta = new Vector2(300, 72);
             nameTag.anchoredPosition = new Vector2(44, 0);
-            var nameText = MakeText("Name", nameTag, bold, 38, Paper, TextAlignmentOptions.Center);
+            var nameText = MakeText("Name", nameTag, bold, 36, Accent, TextAlignmentOptions.Center);
             // The tag is at least 300 wide and grows to the right for a longer name ("청소 여사님의 말 1/3").
             nameText.textWrappingMode = TextWrappingModes.NoWrap;
             nameText.gameObject.AddComponent<LayoutElement>().minWidth = 220;
@@ -303,7 +328,7 @@ namespace Game.EditorTools
             next.pivot = new Vector2(1, 0);
             next.sizeDelta = new Vector2(132, 54);
             next.anchoredPosition = new Vector2(-20, 16);
-            var nextText = MakeText("Label", next, bold, 30, Paper, TextAlignmentOptions.Center);
+            var nextText = MakeText("Label", next, bold, 30, Accent, TextAlignmentOptions.Center);
             Stretch(nextText.rectTransform);
             nextText.text = "다음";
 
@@ -337,7 +362,7 @@ namespace Game.EditorTools
             row.gameObject.SetActive(false);
 
             // Notebook button on the status bar, with the evidence count.
-            var notebookButtonRect = MakePanel("NotebookButton", bar, new Vector2(1, 0.5f), new Vector2(1, 0.5f), Vector2.zero, Vector2.zero, Accent, true);
+            var notebookButtonRect = MakePanel("NotebookButton", bar, new Vector2(1, 0.5f), new Vector2(1, 0.5f), Vector2.zero, Vector2.zero, Edge, true);
             notebookButtonRect.pivot = new Vector2(1, 0.5f);
             notebookButtonRect.sizeDelta = new Vector2(200, 56);
             notebookButtonRect.anchoredPosition = new Vector2(-30, 0);
@@ -367,9 +392,9 @@ namespace Game.EditorTools
 
             // Notebook panel: over the scene area. The dim backdrop blocks presses on what is behind.
             var notebookPanel = MakePanel("Notebook", canvas, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero, new Color(0, 0, 0, 0.55f), true);
-            var bookFrame = MakePanel("Frame", notebookPanel, Vector2.zero, Vector2.one, new Vector2(60, BoxHeight + 10), new Vector2(-60, -(BarHeight + 20)), Edge);
-            var bookPaper = MakePanel("Paper", bookFrame, Vector2.zero, Vector2.one, new Vector2(6, 6), new Vector2(-6, -6), Paper);
-            var bookTitle = MakeText("Title", bookPaper, bold, 40, Ink, TextAlignmentOptions.MidlineLeft);
+            var bookFrame = MakePanel("Frame", notebookPanel, Vector2.zero, Vector2.one, new Vector2(60, BoxHeight + 10), new Vector2(-60, -(BarHeight + 20)), Line);
+            var bookPaper = MakePanel("Paper", bookFrame, Vector2.zero, Vector2.one, new Vector2(2, 2), new Vector2(-2, -2), Surface);
+            var bookTitle = MakeText("Title", bookPaper, bold, 40, Paper, TextAlignmentOptions.MidlineLeft);
             bookTitle.rectTransform.anchorMin = new Vector2(0, 1);
             bookTitle.rectTransform.anchorMax = new Vector2(1, 1);
             bookTitle.rectTransform.pivot = new Vector2(0.5f, 1);
@@ -387,7 +412,7 @@ namespace Game.EditorTools
             Stretch(closeLabel.rectTransform);
             closeLabel.text = UiText.NotebookClose;
 
-            var emptyNote = MakeText("EmptyNote", bookPaper, regular, 36, Ink, TextAlignmentOptions.Center);
+            var emptyNote = MakeText("EmptyNote", bookPaper, regular, 36, Muted, TextAlignmentOptions.Center);
             Stretch(emptyNote.rectTransform, 40, 96, 40, 30);
             emptyNote.text = UiText.NotebookEmpty;
 
@@ -438,9 +463,9 @@ namespace Game.EditorTools
             var endingBody = MakeText("Body", endingPanel, regular, 44, Paper, TextAlignmentOptions.Top);
             Stretch(endingBody.rectTransform, 200, 290, 200, 660);
             endingBody.textWrappingMode = TextWrappingModes.Normal;
-            var endingCount = MakeText("Count", endingPanel, bold, 38, Hex("D9A441"), TextAlignmentOptions.Center);
+            var endingCount = MakeText("Count", endingPanel, bold, 38, Accent, TextAlignmentOptions.Center);
             Stretch(endingCount.rectTransform, 200, 450, 200, 570);
-            var endingList = MakeText("List", endingPanel, regular, 34, Paper, TextAlignmentOptions.Top);
+            var endingList = MakeText("List", endingPanel, regular, 34, Muted, TextAlignmentOptions.Top);
             Stretch(endingList.rectTransform, 200, 530, 200, 220);
             endingList.lineSpacing = 6;
             endingList.textWrappingMode = TextWrappingModes.Normal;
@@ -582,7 +607,7 @@ namespace Game.EditorTools
 
         static EvidenceCard MakeCardTemplate(Transform parent, ContentCatalog catalog)
         {
-            var rt = MakePanel("CardTemplate", parent, Vector2.zero, Vector2.zero, Vector2.zero, Vector2.zero, Hex("E4DCC6"));
+            var rt = MakePanel("CardTemplate", parent, Vector2.zero, Vector2.zero, Vector2.zero, Vector2.zero, Edge);
 
             var picture = MakeArtSlot("Picture", rt, catalog, 22);
             var pictureRect = (RectTransform)picture.transform;
@@ -592,10 +617,10 @@ namespace Game.EditorTools
             pictureRect.sizeDelta = new Vector2(140, 140);
             pictureRect.anchoredPosition = new Vector2(15, 0);
 
-            var nameText = MakeText("Name", rt, bold, 34, Ink, TextAlignmentOptions.TopLeft);
+            var nameText = MakeText("Name", rt, bold, 34, Paper, TextAlignmentOptions.TopLeft);
             Stretch(nameText.rectTransform, 175, 14, 20, 110);
             nameText.textWrappingMode = TextWrappingModes.NoWrap;
-            var descText = MakeText("Desc", rt, regular, 26, Ink, TextAlignmentOptions.TopLeft);
+            var descText = MakeText("Desc", rt, regular, 26, Muted, TextAlignmentOptions.TopLeft);
             Stretch(descText.rectTransform, 175, 62, 20, 10);
             descText.textWrappingMode = TextWrappingModes.Normal;
 
@@ -606,7 +631,7 @@ namespace Game.EditorTools
             presentRect.anchoredPosition = new Vector2(-18, -24);
             var presentButton = presentRect.gameObject.AddComponent<Button>();
             presentButton.transition = Selectable.Transition.None;
-            var presentLabel = MakeText("Label", presentRect, bold, 30, Paper, TextAlignmentOptions.Center);
+            var presentLabel = MakeText("Label", presentRect, bold, 30, Night, TextAlignmentOptions.Center);
             Stretch(presentLabel.rectTransform);
             presentLabel.text = UiText.Present;
             presentRect.gameObject.SetActive(false);
@@ -625,12 +650,12 @@ namespace Game.EditorTools
         static PaperCard MakePaperTemplate(Transform parent, ContentCatalog catalog)
         {
             const float captionHeight = 64f, edge = 8f;
-            var rt = MakePanel("PaperTemplate", parent, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.zero, Edge, true);
+            var rt = MakePanel("PaperTemplate", parent, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.zero, Line, true);
             rt.sizeDelta = new Vector2(500, 540);
             var button = rt.gameObject.AddComponent<Button>();
             button.transition = Selectable.Transition.None;
 
-            var strip = MakePanel("Caption", rt, new Vector2(0, 1), Vector2.one, new Vector2(0, -captionHeight), Vector2.zero, Accent);
+            var strip = MakePanel("Caption", rt, new Vector2(0, 1), Vector2.one, new Vector2(0, -captionHeight), Vector2.zero, Edge);
             var caption = MakeText("Label", strip, bold, 30, Paper, TextAlignmentOptions.Center);
             Stretch(caption.rectTransform, 12, 0, 12, 0);
             caption.textWrappingMode = TextWrappingModes.NoWrap;
@@ -660,7 +685,7 @@ namespace Game.EditorTools
             var area = MakeRect("Table", parent, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
             area.gameObject.AddComponent<LayoutElement>().flexibleHeight = 1;
 
-            var frame = MakePanel("Frame", area, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.zero, Edge);
+            var frame = MakePanel("Frame", area, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.zero, Line);
             FitToChildren(frame, new RectOffset(6, 6, 6, 6), 0);
             var sheet = MakePanel("Sheet", frame, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero, Paper);
             FitToChildren(sheet, new RectOffset(36, 36, 20, 20), 12);
@@ -741,8 +766,8 @@ namespace Game.EditorTools
             rowLayout.childForceExpandWidth = false;
             rowLayout.childForceExpandHeight = false;
 
-            Color back = side == ChatSide.Me ? Hex("34435E") : side == ChatSide.Note ? Clear : Color.white;
-            Color ink = side == ChatSide.Me ? Paper : side == ChatSide.Note ? Hex("5C6475") : Ink;
+            Color back = side == ChatSide.Me ? Hex("2F5D8C") : side == ChatSide.Note ? Clear : Edge;
+            Color ink = side == ChatSide.Note ? Muted : Paper;
             var bubble = MakePanel("Bubble", row, Vector2.zero, Vector2.zero, Vector2.zero, Vector2.zero, back);
             var bubbleLayout = bubble.gameObject.AddComponent<VerticalLayoutGroup>();
             bubbleLayout.padding = new RectOffset(26, 26, 14, 16);
@@ -806,7 +831,7 @@ namespace Game.EditorTools
             badge.pivot = new Vector2(0, 0.5f);
             badge.sizeDelta = new Vector2(60, 60);
             badge.anchoredPosition = new Vector2(18, 0);
-            var badgeText = MakeText("Number", badge, bold, 34, Paper, TextAlignmentOptions.Center);
+            var badgeText = MakeText("Number", badge, bold, 34, Night, TextAlignmentOptions.Center);
             Stretch(badgeText.rectTransform);
             badge.gameObject.SetActive(false);
 
@@ -837,7 +862,7 @@ namespace Game.EditorTools
             var highlight = MakePanel("Highlight", rt, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero, new Color(Accent.r, Accent.g, Accent.b, 0.30f));
             highlight.gameObject.SetActive(false);
 
-            var position = MakeText("Position", rt, bold, 30, Accent, TextAlignmentOptions.TopLeft);
+            var position = MakeText("Position", rt, bold, 30, AccentInk, TextAlignmentOptions.TopLeft);
             Stretch(position.rectTransform, 22, 16, 22, 0);
             var title = MakeText("Title", rt, bold, 32, Ink, TextAlignmentOptions.Center);
             title.rectTransform.anchorMin = new Vector2(0, 0.42f);
@@ -903,7 +928,7 @@ namespace Game.EditorTools
             rt.gameObject.AddComponent<LayoutElement>().preferredHeight = 96;
             var button = rt.gameObject.AddComponent<Button>();
             button.transition = Selectable.Transition.None;
-            var label = MakeText("Label", rt, bold, 44, Paper, TextAlignmentOptions.Center);
+            var label = MakeText("Label", rt, bold, 44, Night, TextAlignmentOptions.Center);
             Stretch(label.rectTransform);
             label.text = text;
             return button;
@@ -1024,6 +1049,12 @@ namespace Game.EditorTools
             var image = rt.gameObject.AddComponent<Image>();
             image.color = color;
             image.raycastTarget = pressable;
+            bool fillsParent = anchorMin == Vector2.zero && anchorMax == Vector2.one && offsetMin == Vector2.zero && offsetMax == Vector2.zero;
+            if (round != null && color.a > 0 && !fillsParent && !SquarePanels.Contains(name))
+            {
+                image.sprite = round;
+                image.type = Image.Type.Sliced;
+            }
             return rt;
         }
 

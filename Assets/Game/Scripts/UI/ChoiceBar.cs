@@ -25,8 +25,8 @@ namespace Game.UI
     {
         [SerializeField] RectTransform row;
         [SerializeField] Button template;
-        [SerializeField] Color enabledColor = new Color(0.16f, 0.18f, 0.24f);
-        [SerializeField] Color disabledColor = new Color(0.62f, 0.60f, 0.55f);
+        [SerializeField] Color enabledColor = new Color(0.165f, 0.224f, 0.337f);
+        [SerializeField] Color disabledColor = new Color(0.106f, 0.133f, 0.192f);
 
         readonly List<Choice> current = new List<Choice>();
         readonly List<GameObject> spawned = new List<GameObject>();

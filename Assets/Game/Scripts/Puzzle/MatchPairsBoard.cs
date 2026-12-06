@@ -131,8 +131,8 @@ namespace Game.Puzzle
             if (image != null) image.color = CanConfirm ? enabledColor : disabledColor;
         }
 
-        [SerializeField] Color enabledColor = new Color(0.706f, 0.278f, 0.180f);
-        [SerializeField] Color disabledColor = new Color(0.45f, 0.45f, 0.45f);
+        [SerializeField] Color enabledColor = new Color(0.890f, 0.722f, 0.400f);
+        [SerializeField] Color disabledColor = new Color(0.290f, 0.337f, 0.427f);
 
         void Clear()
         {
