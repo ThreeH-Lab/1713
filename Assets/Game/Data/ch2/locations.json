@@ -108,7 +108,7 @@
           { "if": "!has:sheet", "dialogue": "corr_wall_before" },
           { "if": "", "dialogue": "corr_wall_after" }
         ] },
-      { "id": "nanny", "label": "청소 여사님", "rect": [0.868, 0.27, 0.085, 0.73], "figure": "nanny_normal",
+      { "id": "nanny", "label": "청소 여사님", "rect": [0.845, 0.27, 0.085, 0.73], "figure": "nanny_normal",
         "reactions": [
           { "if": "flag:talked_to_nanny", "dialogue": "corr_nanny_after" },
           { "if": "!has:sheet", "dialogue": "corr_nanny_before" },

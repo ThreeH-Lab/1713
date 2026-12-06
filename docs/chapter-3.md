@@ -544,7 +544,7 @@
 | 증거 | `ev_former`, `ev_former_talk`, `ev_driver`, `ev_caretaker`, `ev_father`, `ev_transfer`, `ev_files` | 수첩에 보일 증거 그림 |
 
 - 본사 앞은 1장의 `bg_street`, 17층은 2장의 `bg_corr_cart`, 경비실은 `bg_guard`, 12층은 `bg_common`을 그대로 쓴다.
-- `bg_common`에는 사수가 그려져 있다. 발령 뒤 "사수의 자리는 비어 있다"는 지문과 그림이 어긋난다. **확인 필요**: 사수가 없는 `bg_common_empty`를 따로 만들지, 그대로 둘지.
+- `bg_common`은 사람 없는 그림으로 바꾼다. 사수는 조사 지점의 `figure`로 서 있고, 증거 `transfer`를 얻으면 사라진다(`figureIf`). 발령 뒤의 "사수의 자리는 비어 있다"는 지문과 그림이 맞게 된다.
 - 3장의 본사 앞에는 "아버지" 조사 지점이 있다. `bg_street`의 노인 위에 놓는다.
 
 ## 스토리 바이블과 다른 점

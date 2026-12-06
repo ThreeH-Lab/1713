@@ -97,7 +97,7 @@
         "reactions": [
           { "if": "", "dialogue": "corr_wall" }
         ] },
-      { "id": "nanny", "label": "청소 여사님", "rect": [0.868, 0.27, 0.085, 0.73], "figure": "nanny_normal",
+      { "id": "nanny", "label": "청소 여사님", "rect": [0.845, 0.27, 0.085, 0.73], "figure": "nanny_normal",
         "reactions": [
           { "if": "has:caretaker", "dialogue": "corr_nanny_after" },
           { "if": "has:driver", "dialogue": "corr_nanny_confess" },

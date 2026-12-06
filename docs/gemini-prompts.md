@@ -604,4 +604,56 @@ Very important: there must be no readable writing of any kind. No Korean charact
 
 ### 3장에서 만들지 않는 그림
 
-- **사수가 떠난 뒤의 12층**: 발령 뒤 "사수의 자리는 비어 있다"는 지문이 나오지만 `bg_common`에는 사수가 그려져 있다. 지금 게임은 한 장소에 배경을 하나만 쓸 수 있어서, 사수 없는 그림을 만들어도 바로 넣을 수는 없다. 넣으려면 작은 코드 작업이 필요하다. 필요하면 따로 정한다.
+- **사수가 떠난 뒤의 12층**: 따로 만들지 않는다. `bg_common`을 사람 없이 다시 뽑고(아래 "사람 없는 배경"), 사수는 조사 지점의 인물 그림으로 세운다. 발령 뒤에는 인물 그림만 치운다.
+
+## 사람 없는 배경 (4장)
+
+말을 걸 수 있는 사람은 배경에서 뺀다. 조사 화면에서는 인물 그림이 그 자리에 서기 때문이다. 새로 그리지 않고 **지금 쓰는 배경을 첨부해서 사람만 지워 달라고** 요청한다. 그래야 물건의 자리가 그대로 남아 조사 지점을 다시 맞추지 않아도 된다.
+
+- 첨부할 그림은 `Assets/Game/Art/Final/`에 있는 지금의 배경이다. 처음에 받은 원본(`Downloads\1713-assets`)이 남아 있으면 그쪽이 더 좋다. 묘비 글자 같은 덧칠이 없기 때문이다.
+- 한 번에 한 장만 요청한다. 화풍 기준 그림은 붙이지 않아도 된다. 고치는 요청은 원래 그림의 화풍을 따른다.
+- 받은 그림은 같은 파일 이름으로 `Downloads\1713-assets`에 저장한다.
+
+### `bg_common` 12층 공용 공간 (사수 지우기)
+
+```
+Edit the attached image. Remove the man in the white shirt who is standing in the middle of the office, and remove the second person partly visible behind him. Fill the area where they stood with what would be behind them: the office floor, the desks and partitions, the office chairs and the windows with the city view, continuing the existing lines and perspective.
+
+Keep everything else exactly as it is: the notice board on the left wall, the water dispenser and the bin, the copier on the right, the ceiling, the lighting, the camera angle, the art style, the line weight and the colours. Do not add any people. Do not add any text. Same aspect ratio and framing as the attached image.
+```
+
+### `bg_guard` 지하 1층 경비실 (경비실장 지우기)
+
+```
+Edit the attached image. Remove the grey-haired security guard in the dark uniform who is standing on the left, and remove any other person visible behind him. Fill the area where he stood with what would be behind him: the desk with the two monitors on the left, the office chair, the wall and the floor, continuing the existing lines and perspective.
+
+Keep everything else exactly as it is: the wall of CCTV screens, the logbook on the end of the desk, the empty chair, the cardboard lost-and-found box with umbrellas on the right, the lighting, the camera angle, the art style, the line weight and the colours. Do not add any people. Do not add any text. Same aspect ratio and framing as the attached image.
+```
+
+### `bg_corr_cart` 17층 복도, 카트 (청소 여사님 지우기)
+
+```
+Edit the attached image. Remove the elderly cleaning woman holding a mop on the right side of the corridor, together with her mop and her shadow. Fill the area where she stood with the plain corridor wall, the skirting board and the floor, continuing the existing lines and perspective.
+
+Keep everything else exactly as it is: the double door and the nameplate on the left, the ceiling camera, the fire hose cabinet, the cleaning cart with the cardboard box in the middle, the blank white wall at the end of the corridor, the lighting, the camera angle, the art style, the line weight and the colours. Do not add any people. Do not add any text. Same aspect ratio and framing as the attached image.
+```
+
+### `bg_grave` 묘지 (아버지 지우기)
+
+```
+Edit the attached image. Remove the grey-haired man in the dark green padded jacket who is standing on the left. Fill the area where he stood with what would be behind him: the low stone wall with roof tiles, the bare trees, the distant hills, the dry grass and the stone path, continuing the existing lines and perspective.
+
+Keep everything else exactly as it is: the headstone and the grave mound, the white chrysanthemums in front of the headstone, the terraced graves on the hillside, the sky, the camera angle, the art style, the line weight and the colours. Keep the face of the headstone as it is in the attached image. Do not add any people. Do not add any new text. Same aspect ratio and framing as the attached image.
+```
+
+### 받은 그림 점검
+
+- [ ] 사람이 완전히 사라졌다. 그림자나 발, 손에 든 물건이 남지 않았다.
+- [ ] 사람이 서 있던 자리가 얼룩이나 빈 면이 아니라 뒤의 물건으로 자연스럽게 이어진다.
+- [ ] 나머지 물건의 자리가 원래 그림과 같다. 조사 지점(게시판, 복사기, 점검 일지, 카트, 묘비 등)이 움직이지 않았다.
+- [ ] 새로 생긴 글자나 사람이 없다.
+- [ ] `bg_grave`의 묘비 글자가 깨졌으면 알려 준다. 빈 면으로 다시 받아 글자를 얹으면 된다.
+
+### 지우지 않는 그림
+
+- `bg_street`: 출근하는 사람들과 멀리 피켓을 든 아버지는 그대로 둔다. 멀리 작게 보이는 풍경이고, 허리 위 인물 그림을 세울 자리가 아니다.
