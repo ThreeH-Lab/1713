@@ -113,11 +113,11 @@
         "reactions": [
           { "if": "", "dialogue": "street_gate" }
         ] },
-      { "id": "picket", "label": "피켓", "rect": [0.70, 0.24, 0.085, 0.125],
+      { "id": "picket", "label": "피켓", "rect": [0.672, 0.22, 0.113, 0.145],
         "reactions": [
           { "if": "", "dialogue": "street_picket" }
         ] },
-      { "id": "father", "label": "아버지", "rect": [0.715, 0.375, 0.085, 0.40],
+      { "id": "father", "label": "아버지", "rect": [0.70, 0.375, 0.10, 0.40],
         "reactions": [
           { "if": "", "dialogue": "street_father" }
         ] }
