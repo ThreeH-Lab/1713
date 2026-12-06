@@ -26,7 +26,8 @@ namespace Game.Explore
                 var button = Instantiate(template, layer);
                 button.gameObject.name = hotspot.id;
                 button.gameObject.SetActive(true);
-                button.Setup(hotspot, state.IsSeen(location.id, hotspot.id), () => onPress(captured));
+                button.Setup(hotspot, state.IsSeen(location.id, hotspot.id),
+                    ExploreRules.FigureFor(hotspot, state), () => onPress(captured));
                 buttons.Add(button);
             }
             layer.gameObject.SetActive(true);

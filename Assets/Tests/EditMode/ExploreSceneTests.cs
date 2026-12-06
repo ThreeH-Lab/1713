@@ -42,6 +42,21 @@ namespace Game.Tests
         }
 
         [Test]
+        public void APersonStandsAtTheirSpotAndLeavesTheSceneWhileTalking()
+        {
+            root.MoveTo("common");
+            PressToEnd();
+
+            var senior = root.Explore.Buttons.First(b => b.Id == "senior");
+            Assert.That(senior.Figure, Is.EqualTo("senior_normal"));
+            Assert.That(root.Explore.Buttons.Where(b => b.Id != "senior").All(b => b.Figure == null), Is.True,
+                "사람이 없는 조사 지점에는 인물 그림이 없다.");
+
+            senior.Press();
+            Assert.That(root.Explore.IsVisible, Is.False, "대화 중에는 가운데의 인물 그림 하나만 보인다.");
+        }
+
+        [Test]
         public void SeenHotspotIsDimmedAndOthersAreNot()
         {
             Assert.That(root.Explore.Buttons.All(b => !b.Seen), Is.True);

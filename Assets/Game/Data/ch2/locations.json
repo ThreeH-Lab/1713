@@ -36,7 +36,7 @@
           { "if": "!flag:heard_parcel", "dialogue": "common_peer_before" },
           { "if": "", "dialogue": "common_peer_after" }
         ] },
-      { "id": "senior", "label": "사수", "rect": [0.575, 0.25, 0.095, 0.72],
+      { "id": "senior", "label": "사수", "rect": [0.575, 0.28, 0.095, 0.72], "figure": "senior_normal",
         "reactions": [
           { "if": "", "dialogue": "common_senior" }
         ] },
@@ -70,7 +70,7 @@
     "unlock": "", "lockedLabel": "",
     "enterOnce": "guard_enter",
     "hotspots": [
-      { "id": "chief", "label": "경비실장", "rect": [0.08, 0.32, 0.165, 0.66],
+      { "id": "chief", "label": "경비실장", "rect": [0.08, 0.30, 0.165, 0.70], "figure": "guard_normal",
         "reactions": [
           { "if": "!has:loop", "dialogue": "guard_chief_before" },
           { "if": "", "dialogue": "guard_chief_after" }
@@ -108,7 +108,7 @@
           { "if": "!has:sheet", "dialogue": "corr_wall_before" },
           { "if": "", "dialogue": "corr_wall_after" }
         ] },
-      { "id": "nanny", "label": "청소 여사님", "rect": [0.868, 0.26, 0.085, 0.73],
+      { "id": "nanny", "label": "청소 여사님", "rect": [0.868, 0.27, 0.085, 0.73], "figure": "nanny_normal",
         "reactions": [
           { "if": "flag:talked_to_nanny", "dialogue": "corr_nanny_after" },
           { "if": "!has:sheet", "dialogue": "corr_nanny_before" },

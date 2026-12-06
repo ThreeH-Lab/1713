@@ -61,6 +61,13 @@ namespace Game.Core
         public string label = "";
         /// <summary>Left, top, width, height as fractions of the background.</summary>
         public float[] rect = new float[0];
+        /// <summary>
+        /// Picture of a person standing at this spot, or "". The background itself has no
+        /// people drawn in it, so the same person is never on screen twice.
+        /// </summary>
+        public string figure = "";
+        /// <summary>Condition for the figure to be there. Empty means always.</summary>
+        public string figureIf = "";
         public List<ReactionDef> reactions = new List<ReactionDef>();
     }
 

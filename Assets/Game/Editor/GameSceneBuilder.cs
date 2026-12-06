@@ -111,7 +111,7 @@ namespace Game.EditorTools
             Stretch((RectTransform)background.transform);
 
             var hotspotLayer = MakeRect("Hotspots", stage, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
-            var hotspotTemplate = MakeHotspotTemplate(hotspotLayer);
+            var hotspotTemplate = MakeHotspotTemplate(hotspotLayer, catalog);
 
             var portrait = MakeArtSlot("Portrait", stage, catalog, 32);
             var portraitRect = (RectTransform)portrait.transform;
@@ -575,11 +575,25 @@ namespace Game.EditorTools
             Debug.Log("[Setup] Game scene built.");
         }
 
-        static HotspotButton MakeHotspotTemplate(Transform parent)
+        static HotspotButton MakeHotspotTemplate(Transform parent, ContentCatalog catalog)
         {
             var rt = MakePanel("HotspotTemplate", parent, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero, new Color(1, 1, 1, 0.16f), true);
             var button = rt.gameObject.AddComponent<Button>();
             button.transition = Selectable.Transition.None;
+
+            // A person standing at the spot. As tall as the spot, standing on its bottom edge,
+            // and as wide as the picture needs; only the spot itself is pressed.
+            var figure = MakeArtSlot("Figure", rt, catalog, 22);
+            var figureRect = (RectTransform)figure.transform;
+            figureRect.anchorMin = new Vector2(0.5f, 0f);
+            figureRect.anchorMax = new Vector2(0.5f, 1f);
+            figureRect.pivot = new Vector2(0.5f, 0f);
+            figureRect.sizeDelta = Vector2.zero;
+            figure.GetComponent<Image>().preserveAspect = true;
+            var figureShape = figure.gameObject.AddComponent<AspectRatioFitter>();
+            figureShape.aspectMode = AspectRatioFitter.AspectMode.HeightControlsWidth;
+            figureShape.aspectRatio = 520f / 640f;
+            figure.gameObject.SetActive(false);
 
             var tag = MakePanel("Tag", rt, new Vector2(0, 1), new Vector2(0, 1), Vector2.zero, Vector2.zero, Edge);
             tag.pivot = new Vector2(0, 1);
@@ -601,6 +615,7 @@ namespace Game.EditorTools
             Set(hotspot, "fill", rt.GetComponent<Image>());
             Set(hotspot, "tagImage", tag.GetComponent<Image>());
             Set(hotspot, "label", label);
+            Set(hotspot, "figure", figure);
             rt.gameObject.SetActive(false);
             return hotspot;
         }

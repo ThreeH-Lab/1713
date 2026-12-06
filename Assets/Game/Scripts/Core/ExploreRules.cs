@@ -21,6 +21,10 @@ namespace Game.Core
             return null;
         }
 
+        /// <summary>Picture of the person standing at this spot right now, or "" when nobody is.</summary>
+        public static string FigureFor(HotspotDef hotspot, GameState state) =>
+            hotspot.figure != "" && Condition.Evaluate(hotspot.figureIf, state) ? hotspot.figure : "";
+
         /// <summary>Every location in data order. Locked ones are listed but cannot be chosen.</summary>
         public static List<MoveOption> MoveOptions(ChapterData data, GameState state)
         {

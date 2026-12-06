@@ -185,6 +185,8 @@ namespace Game.Core
                     id = Str(h, "id", w),
                     label = Str(h, "label", w),
                     rect = Floats(h, "rect", w),
+                    figure = Str(h, "figure", w),
+                    figureIf = Str(h, "figureIf", w),
                 };
                 foreach (object rn in Arr(Get(h, "reactions"), w + " reactions"))
                 {

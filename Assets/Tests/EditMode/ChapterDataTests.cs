@@ -174,6 +174,33 @@ namespace Game.Tests
         // ---- broken data must be caught ----
 
         [Test]
+        public void CatchesAFigureThatDoesNotStandOnTheBottomEdge()
+        {
+            var f = Ch1Files();
+            f.locations = Replace(f.locations, "[0.575, 0.28, 0.095, 0.72]", "[0.575, 0.10, 0.095, 0.72]");
+            AssertHasError(f, "rect가 그림 아래 끝까지 닿아야 한다");
+        }
+
+        [Test]
+        public void CatchesFigureIfWithoutAFigure()
+        {
+            var f = Ch1Files();
+            f.locations = Replace(f.locations, "\"figure\": \"senior_normal\"", "\"figureIf\": \"has:note\"");
+            AssertHasError(f, "figureIf는 figure가 있을 때만 쓴다");
+        }
+
+        [Test]
+        public void AFigureIsThereOnlyWhileItsConditionHolds()
+        {
+            var spot = new HotspotDef { figure = "senior_normal", figureIf = "!has:transfer" };
+            var state = new GameState();
+            Assert.That(ExploreRules.FigureFor(spot, state), Is.EqualTo("senior_normal"));
+            state.AddEvidence("transfer");
+            Assert.That(ExploreRules.FigureFor(spot, state), Is.EqualTo(""));
+            Assert.That(ExploreRules.FigureFor(new HotspotDef(), state), Is.EqualTo(""));
+        }
+
+        [Test]
         public void CatchesUnknownEvidenceId()
         {
             var f = Ch1Files();

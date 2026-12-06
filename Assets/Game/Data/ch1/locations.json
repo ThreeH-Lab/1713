@@ -35,7 +35,7 @@
         "reactions": [
           { "if": "", "dialogue": "common_water" }
         ] },
-      { "id": "senior", "label": "사수", "rect": [0.575, 0.25, 0.095, 0.72],
+      { "id": "senior", "label": "사수", "rect": [0.575, 0.28, 0.095, 0.72], "figure": "senior_normal",
         "reactions": [
           { "if": "flag:talked_to_senior", "dialogue": "common_senior_after" },
           { "if": "!has:order", "dialogue": "common_senior_before" },

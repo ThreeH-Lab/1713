@@ -180,6 +180,15 @@ namespace Game.Core
                         string hw = $"{lw} 조사 지점 {h.id}";
                         if (h.label == "") Add($"{hw}: 이름표가 없다.");
                         CheckRect(h.rect, hw);
+                        if (h.figure != "")
+                        {
+                            CheckCondition(h.figureIf, $"{hw} figureIf");
+                            // Figures are drawn from the waist up, so they have to stand on the bottom edge.
+                            if (h.rect.Length == 4 && h.rect[1] + h.rect[3] < 0.999f)
+                                Add($"{hw}: 인물 그림(figure)이 있으면 rect가 그림 아래 끝까지 닿아야 한다.");
+                        }
+                        else if (h.figureIf != "")
+                            Add($"{hw}: figureIf는 figure가 있을 때만 쓴다.");
                         for (int k = 0; k < i; k++)
                             if (Overlap(h.rect, loc.hotspots[k].rect))
                                 Add($"{hw}: 조사 지점 {loc.hotspots[k].id}와 영역이 겹친다.");
