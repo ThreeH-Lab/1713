@@ -20,6 +20,13 @@ MonoBehaviour:
     dialogues: {fileID: 4900000, guid: f9bf9d5d284639b47afe9e801abe39be, type: 3}
     puzzles: {fileID: 4900000, guid: 3a7b80974b4d06144a9e920d1ee0287a, type: 3}
     confronts: {fileID: 4900000, guid: c3234a472574ca64abc275ecad596e7b, type: 3}
+  - id: ch2
+    chapter: {fileID: 4900000, guid: 44c495b3c5e979e4589c56dee461c778, type: 3}
+    evidence: {fileID: 4900000, guid: a79418d6c7224ff45a28e8bd362ebdcd, type: 3}
+    locations: {fileID: 4900000, guid: 51f97ea96303b1e489c1ffa9bd03eaba, type: 3}
+    dialogues: {fileID: 4900000, guid: 7b9e54ca648cd79429b0700f87375919, type: 3}
+    puzzles: {fileID: 0}
+    confronts: {fileID: 0}
   finalArt:
   - {fileID: 21300000, guid: 59245513ecac61a4f913cdfdfdf89fea, type: 3}
   - {fileID: 21300000, guid: 7900ff936fa410840bb208b3c5f58ebd, type: 3}
