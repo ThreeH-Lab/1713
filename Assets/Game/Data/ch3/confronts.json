@@ -1,0 +1,25 @@
+[
+  { "id": "c_guard", "target": "경비실장", "portrait": "guard", "optional": false,
+    "stages": [
+      { "statements": [
+          { "text": "17층 화면은 엘리베이터 앞만 비추게 되어 있네. 처음부터 그랬어.",
+            "press": "c_guard_press11" },
+          { "text": "화면이 가끔 멈추는 건 기계가 낡아서야. 고장이지.",
+            "press": "c_guard_press12", "contradiction": "loop" },
+          { "text": "비서실 사람이 경비 장비까지 신경 쓸 일은 아니네.",
+            "press": "c_guard_press13" }
+        ],
+        "wrongEvidence": "c_guard_wrong",
+        "win": "c_guard_win1" },
+      { "statements": [
+          { "text": "피아노 소리 얘기는 직원들 안전 때문에 하는 걸세. 밤에 돌아다니다 다치면 안 되니까.",
+            "press": "c_guard_press21" },
+          { "text": "밤에 그 층에 올라가는 사람은 아무도 없네. 내가 화면을 보는데 모르겠나.",
+            "press": "c_guard_press22", "contradiction": "former_talk" },
+          { "text": "나는 화면만 보는 사람이야. 그 이상은 모르네.",
+            "press": "c_guard_press23" }
+        ],
+        "wrongEvidence": "c_guard_wrong",
+        "win": "c_guard_win2" }
+    ] }
+]

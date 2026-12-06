@@ -4,7 +4,10 @@
   "title": "들킨다",
   "intro": "intro",
   "startLocation": "sec",
-  "triggers": [],
+  "triggers": [
+    { "id": "all_pieces", "if": "has:former_talk & has:driver & has:caretaker", "dialogue": "all_pieces" },
+    { "id": "sunday", "if": "flag:chairman_knows & has:transfer", "dialogue": "sunday" }
+  ],
   "ending": {
     "title": "들켰다",
     "body": "회장님은 내가 누구의 딸인지 안다. 나는 아버지의 28년을 이제 막 펼쳤다."

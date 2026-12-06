@@ -3,19 +3,142 @@
     "unlock": "", "lockedLabel": "",
     "enterOnce": "",
     "hotspots": [
-      { "id": "computer", "label": "내 컴퓨터", "rect": [0.08, 0.30, 0.22, 0.40],
+      { "id": "computer", "label": "내 컴퓨터", "rect": [0.06, 0.32, 0.22, 0.40],
         "reactions": [
-          { "if": "!has:former_talk", "dialogue": "sec_computer_stub" },
-          { "if": "", "dialogue": "sec_computer_after" }
+          { "if": "!has:former", "dialogue": "sec_computer_idle" },
+          { "if": "!has:former_talk", "dialogue": "sec_computer_send" },
+          { "if": "flag:chairman_knows & !flag:chat4_done", "dialogue": "sec_computer_13" },
+          { "if": "!flag:chairman_knows", "dialogue": "sec_computer_silent" },
+          { "if": "", "dialogue": "sec_computer_quiet" }
         ] },
-      { "id": "cabinet", "label": "인사 캐비닛", "rect": [0.38, 0.12, 0.20, 0.60],
+      { "id": "cabinet", "label": "인사 캐비닛", "rect": [0.34, 0.10, 0.20, 0.62],
         "reactions": [
-          { "if": "!has:files", "dialogue": "sec_cabinet_stub" },
-          { "if": "", "dialogue": "sec_cabinet_after" }
+          { "if": "has:former", "dialogue": "sec_cabinet_after" },
+          { "if": "flag:asked_senior", "dialogue": "sec_cabinet_open" },
+          { "if": "", "dialogue": "sec_cabinet_need" }
         ] },
-      { "id": "chief", "label": "비서실장 자리", "rect": [0.66, 0.34, 0.24, 0.40],
+      { "id": "door", "label": "회장실 문", "rect": [0.60, 0.06, 0.15, 0.74],
         "reactions": [
-          { "if": "", "dialogue": "sec_stub_end" }
+          { "if": "flag:chairman_knows", "dialogue": "sec_chairman_closed" },
+          { "if": "flag:seen_by_guard", "dialogue": "sec_chairman_knows" },
+          { "if": "", "dialogue": "sec_chairman_lunch" }
+        ] },
+      { "id": "chief", "label": "비서실장 자리", "rect": [0.80, 0.42, 0.18, 0.36],
+        "reactions": [
+          { "if": "", "dialogue": "sec_chief" }
+        ] }
+    ] },
+
+  { "id": "common", "name": "12층 공용 공간", "background": "bg_common",
+    "unlock": "", "lockedLabel": "",
+    "enterOnce": "",
+    "hotspots": [
+      { "id": "board", "label": "게시판", "rect": [0.04, 0.05, 0.21, 0.70],
+        "reactions": [
+          { "if": "", "dialogue": "common_board" }
+        ] },
+      { "id": "water", "label": "정수기", "rect": [0.295, 0.46, 0.085, 0.50],
+        "reactions": [
+          { "if": "has:transfer", "dialogue": "common_water_empty" },
+          { "if": "", "dialogue": "common_peer" }
+        ] },
+      { "id": "senior", "label": "사수", "rect": [0.575, 0.25, 0.095, 0.72],
+        "reactions": [
+          { "if": "has:transfer", "dialogue": "common_senior_gone" },
+          { "if": "flag:chairman_knows", "dialogue": "common_senior_transfer" },
+          { "if": "flag:asked_senior", "dialogue": "common_senior_talk" },
+          { "if": "", "dialogue": "common_senior_ask" }
+        ] },
+      { "id": "copier", "label": "복사기", "rect": [0.76, 0.50, 0.23, 0.48],
+        "reactions": [
+          { "if": "", "dialogue": "common_copier" }
+        ] }
+    ] },
+
+  { "id": "guard", "name": "지하 1층 경비실", "background": "bg_guard",
+    "unlock": "", "lockedLabel": "",
+    "enterOnce": "",
+    "hotspots": [
+      { "id": "chief", "label": "경비실장", "rect": [0.08, 0.32, 0.165, 0.66],
+        "reactions": [
+          { "if": "flag:seen_by_guard", "dialogue": "guard_chief_absent" },
+          { "if": "has:driver", "dialogue": "guard_chief_after" },
+          { "if": "has:former_talk", "dialogue": "guard_chief_ask" },
+          { "if": "", "dialogue": "guard_chief_before" }
+        ] },
+      { "id": "log", "label": "점검 일지", "rect": [0.29, 0.62, 0.13, 0.20],
+        "reactions": [
+          { "if": "", "dialogue": "guard_log" }
+        ] },
+      { "id": "cctv", "label": "CCTV 화면", "rect": [0.25, 0.165, 0.47, 0.39],
+        "reactions": [
+          { "if": "flag:seen_by_guard", "dialogue": "guard_cctv_after" },
+          { "if": "", "dialogue": "guard_cctv_before" }
+        ] },
+      { "id": "lost", "label": "분실물 상자", "rect": [0.81, 0.46, 0.175, 0.51],
+        "reactions": [
+          { "if": "", "dialogue": "guard_lost" }
+        ] }
+    ] },
+
+  { "id": "corr", "name": "17층 복도", "background": "bg_corr_cart",
+    "unlock": "", "lockedLabel": "",
+    "enterOnce": "",
+    "hotspots": [
+      { "id": "door", "label": "1712호", "rect": [0.105, 0.05, 0.21, 0.88],
+        "reactions": [
+          { "if": "", "dialogue": "corr_door" }
+        ] },
+      { "id": "cart", "label": "청소 카트", "rect": [0.474, 0.39, 0.156, 0.60],
+        "reactions": [
+          { "if": "", "dialogue": "corr_cart" }
+        ] },
+      { "id": "wall", "label": "복도 끝", "rect": [0.636, 0.255, 0.138, 0.505],
+        "reactions": [
+          { "if": "", "dialogue": "corr_wall" }
+        ] },
+      { "id": "nanny", "label": "청소 여사님", "rect": [0.868, 0.26, 0.085, 0.73],
+        "reactions": [
+          { "if": "has:caretaker", "dialogue": "corr_nanny_after" },
+          { "if": "has:driver", "dialogue": "corr_nanny_confess" },
+          { "if": "", "dialogue": "corr_nanny_before" }
+        ] }
+    ] },
+
+  { "id": "street", "name": "본사 정문 앞", "background": "bg_street",
+    "unlock": "has:former_talk & has:driver & has:caretaker", "lockedLabel": "나갈 일이 없다",
+    "enterOnce": "street_enter",
+    "hotspots": [
+      { "id": "gate", "label": "정문", "rect": [0.37, 0.20, 0.26, 0.47],
+        "reactions": [
+          { "if": "", "dialogue": "street_gate" }
+        ] },
+      { "id": "picket", "label": "피켓", "rect": [0.70, 0.24, 0.085, 0.125],
+        "reactions": [
+          { "if": "", "dialogue": "street_picket" }
+        ] },
+      { "id": "father", "label": "아버지", "rect": [0.715, 0.375, 0.085, 0.40],
+        "reactions": [
+          { "if": "", "dialogue": "street_father" }
+        ] }
+    ] },
+
+  { "id": "grave", "name": "묘지", "background": "bg_grave",
+    "unlock": "flag:chairman_knows & has:transfer", "lockedLabel": "일요일에",
+    "enterOnce": "grave_enter",
+    "hotspots": [
+      { "id": "father", "label": "아버지", "rect": [0.10, 0.22, 0.17, 0.70],
+        "reactions": [
+          { "if": "!has:files", "dialogue": "grave_father_before" },
+          { "if": "", "dialogue": "grave_father_after" }
+        ] },
+      { "id": "stone", "label": "묘비", "rect": [0.42, 0.12, 0.18, 0.56],
+        "reactions": [
+          { "if": "", "dialogue": "grave_stone" }
+        ] },
+      { "id": "flowers", "label": "꽃", "rect": [0.43, 0.72, 0.16, 0.22],
+        "reactions": [
+          { "if": "", "dialogue": "grave_flowers" }
         ] }
     ] }
 ]

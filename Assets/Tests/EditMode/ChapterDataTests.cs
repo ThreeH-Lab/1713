@@ -96,6 +96,32 @@ namespace Game.Tests
         }
 
         [Test]
+        public void Chapter3HasExpectedContent()
+        {
+            var data = ChapterLoader.LoadFolder(Path.Combine(DataRoot, "ch3"));
+            Assert.That(data.evidence.Select(e => e.id), Is.EquivalentTo(
+                new[] { "former", "former_talk", "driver", "caretaker", "father", "transfer", "files" }));
+            Assert.That(data.locations.Select(l => l.id),
+                Is.EqualTo(new[] { "sec", "common", "guard", "corr", "street", "grave" }));
+            Assert.That(data.puzzles.Select(p => p.number), Is.EqualTo(new[] { 7, 8 }));
+            Assert.That(data.puzzles.Select(p => p.type), Is.EqualTo(new[] { PuzzleDef.PickOne, PuzzleDef.MatchPairs }));
+
+            // The first confrontation that has to be done, and the first with two stages.
+            var confront = data.FindConfront("c_guard");
+            Assert.That(confront.optional, Is.False);
+            Assert.That(confront.stages.Count, Is.EqualTo(2));
+            Assert.That(confront.stages[0].statements.Single(s => s.contradiction != "").contradiction, Is.EqualTo("loop"));
+            Assert.That(confront.stages[1].statements.Single(s => s.contradiction != "").contradiction, Is.EqualTo("former_talk"));
+
+            Assert.That(data.chats.Select(c => c.id), Is.EqualTo(new[] { "chat3", "chat4" }));
+            Assert.That(data.FindChat("chat3").title, Is.EqualTo("사내 메신저"));
+            Assert.That(data.FindChat("chat4").title, Is.Empty);
+            Assert.That(data.FindLocation("street").unlock, Is.EqualTo("has:former_talk & has:driver & has:caretaker"));
+            Assert.That(data.FindLocation("grave").unlock, Is.EqualTo("flag:chairman_knows & has:transfer"));
+            Assert.That(data.dialogues.Any(d => d.id.Contains("stub")), Is.False);
+        }
+
+        [Test]
         public void Chapter1HasExpectedContent()
         {
             var data = ChapterLoader.Parse(Ch1Files());
