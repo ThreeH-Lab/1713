@@ -177,7 +177,7 @@ namespace Game.Tests
         public void CatchesAFigureThatDoesNotStandOnTheBottomEdge()
         {
             var f = Ch1Files();
-            f.locations = Replace(f.locations, "[0.575, 0.28, 0.095, 0.72]", "[0.575, 0.10, 0.095, 0.72]");
+            f.locations = Replace(f.locations, "[0.38, 0.28, 0.095, 0.72]", "[0.38, 0.10, 0.095, 0.72]");
             AssertHasError(f, "rect가 그림 아래 끝까지 닿아야 한다");
         }
 

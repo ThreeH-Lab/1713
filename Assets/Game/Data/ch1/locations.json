@@ -26,22 +26,22 @@
     "unlock": "", "lockedLabel": "",
     "enterOnce": "",
     "hotspots": [
-      { "id": "board", "label": "게시판", "rect": [0.04, 0.05, 0.21, 0.70],
+      { "id": "board", "label": "게시판", "rect": [0.012, 0.11, 0.135, 0.50],
         "reactions": [
           { "if": "!has:power", "dialogue": "common_board_before" },
           { "if": "", "dialogue": "common_board_after" }
         ] },
-      { "id": "water", "label": "정수기", "rect": [0.295, 0.46, 0.085, 0.50],
+      { "id": "water", "label": "정수기", "rect": [0.148, 0.50, 0.062, 0.48],
         "reactions": [
           { "if": "", "dialogue": "common_water" }
         ] },
-      { "id": "senior", "label": "사수", "rect": [0.575, 0.28, 0.095, 0.72], "figure": "senior_normal",
+      { "id": "senior", "label": "사수", "rect": [0.38, 0.28, 0.095, 0.72], "figure": "senior_normal",
         "reactions": [
           { "if": "flag:talked_to_senior", "dialogue": "common_senior_after" },
           { "if": "!has:order", "dialogue": "common_senior_before" },
           { "if": "", "dialogue": "common_senior_ask" }
         ] },
-      { "id": "copier", "label": "복사기", "rect": [0.76, 0.50, 0.23, 0.48],
+      { "id": "copier", "label": "복사기", "rect": [0.89, 0.54, 0.11, 0.45],
         "reactions": [
           { "if": "!has:plan", "dialogue": "common_copier_before" },
           { "if": "", "dialogue": "common_copier_after" }

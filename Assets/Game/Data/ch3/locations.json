@@ -33,23 +33,23 @@
     "unlock": "", "lockedLabel": "",
     "enterOnce": "",
     "hotspots": [
-      { "id": "board", "label": "게시판", "rect": [0.04, 0.05, 0.21, 0.70],
+      { "id": "board", "label": "게시판", "rect": [0.012, 0.11, 0.135, 0.50],
         "reactions": [
           { "if": "", "dialogue": "common_board" }
         ] },
-      { "id": "water", "label": "정수기", "rect": [0.295, 0.46, 0.085, 0.50],
+      { "id": "water", "label": "정수기", "rect": [0.148, 0.50, 0.062, 0.48],
         "reactions": [
           { "if": "has:transfer", "dialogue": "common_water_empty" },
           { "if": "", "dialogue": "common_peer" }
         ] },
-      { "id": "senior", "label": "사수", "rect": [0.575, 0.28, 0.095, 0.72], "figure": "senior_normal", "figureIf": "!has:transfer",
+      { "id": "senior", "label": "사수", "rect": [0.38, 0.28, 0.095, 0.72], "figure": "senior_normal", "figureIf": "!has:transfer",
         "reactions": [
           { "if": "has:transfer", "dialogue": "common_senior_gone" },
           { "if": "flag:chairman_knows", "dialogue": "common_senior_transfer" },
           { "if": "flag:asked_senior", "dialogue": "common_senior_talk" },
           { "if": "", "dialogue": "common_senior_ask" }
         ] },
-      { "id": "copier", "label": "복사기", "rect": [0.76, 0.50, 0.23, 0.48],
+      { "id": "copier", "label": "복사기", "rect": [0.89, 0.54, 0.11, 0.45],
         "reactions": [
           { "if": "", "dialogue": "common_copier" }
         ] }
@@ -85,19 +85,19 @@
     "unlock": "", "lockedLabel": "",
     "enterOnce": "",
     "hotspots": [
-      { "id": "door", "label": "1712호", "rect": [0.105, 0.05, 0.21, 0.88],
+      { "id": "door", "label": "1712호", "rect": [0.05, 0.02, 0.125, 0.90],
         "reactions": [
           { "if": "", "dialogue": "corr_door" }
         ] },
-      { "id": "cart", "label": "청소 카트", "rect": [0.474, 0.39, 0.156, 0.60],
+      { "id": "cart", "label": "청소 카트", "rect": [0.45, 0.48, 0.13, 0.40],
         "reactions": [
           { "if": "", "dialogue": "corr_cart" }
         ] },
-      { "id": "wall", "label": "복도 끝", "rect": [0.636, 0.255, 0.138, 0.505],
+      { "id": "wall", "label": "복도 끝", "rect": [0.46, 0.27, 0.16, 0.20],
         "reactions": [
           { "if": "", "dialogue": "corr_wall" }
         ] },
-      { "id": "nanny", "label": "청소 여사님", "rect": [0.845, 0.27, 0.085, 0.73], "figure": "nanny_normal",
+      { "id": "nanny", "label": "청소 여사님", "rect": [0.80, 0.27, 0.085, 0.73], "figure": "nanny_normal",
         "reactions": [
           { "if": "has:caretaker", "dialogue": "corr_nanny_after" },
           { "if": "has:driver", "dialogue": "corr_nanny_confess" },
