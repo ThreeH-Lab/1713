@@ -892,6 +892,8 @@ namespace Game.EditorTools
             var size = rt.gameObject.AddComponent<LayoutElement>();
             size.minWidth = 170;
             size.minHeight = 68;
+            // As wide as its word and no wider; without this the row would stretch the blanks.
+            size.flexibleWidth = 0;
             var button = rt.gameObject.AddComponent<Button>();
             button.transition = Selectable.Transition.None;
             var layout = rt.gameObject.AddComponent<HorizontalLayoutGroup>();

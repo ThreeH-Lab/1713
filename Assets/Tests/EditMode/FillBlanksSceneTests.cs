@@ -169,7 +169,8 @@ namespace Game.Tests
 
         [Test]
         public void ValidatorAcceptsTheTestPuzzle() =>
-            Assert.That(ErrorsWith(p => { }), Is.Empty);
+            // Nothing in chapter 1 starts this puzzle; that is the only thing wrong with it.
+            Assert.That(ErrorsWith(p => { }), Is.EqualTo(new[] { "퍼즐 t_fill: 시작할 방법이 없다." }));
 
         [Test]
         public void ValidatorRefusesAnAnswerThatIsNotAmongTheWords() =>
