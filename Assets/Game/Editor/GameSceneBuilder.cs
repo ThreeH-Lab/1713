@@ -247,6 +247,59 @@ namespace Game.EditorTools
             Set(matchPairs, "confirmButton", matchConfirm);
             matchContent.gameObject.SetActive(false);
 
+            // fill_blanks: sentences with blanks in them, a row of word cards, and a button to hand them in.
+            var fillContent = MakeRect("FillBlanks", puzzlePanel, Vector2.zero, Vector2.one, Vector2.zero, new Vector2(0, -PuzzleHeader));
+            var fillLines = MakeRect("Lines", fillContent, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.zero);
+            fillLines.sizeDelta = new Vector2(1800, 340);
+            fillLines.anchoredPosition = new Vector2(0, 112);
+            var fillLinesLayout = fillLines.gameObject.AddComponent<VerticalLayoutGroup>();
+            fillLinesLayout.spacing = 12;
+            fillLinesLayout.childAlignment = TextAnchor.MiddleCenter;
+            fillLinesLayout.childControlWidth = true;
+            fillLinesLayout.childControlHeight = true;
+            fillLinesLayout.childForceExpandWidth = true;
+            fillLinesLayout.childForceExpandHeight = false;
+            var fillRow = MakeRect("RowTemplate", fillLines, Vector2.zero, Vector2.zero, Vector2.zero, Vector2.zero);
+            fillRow.gameObject.AddComponent<LayoutElement>().preferredHeight = 72;
+            var fillRowLayout = fillRow.gameObject.AddComponent<HorizontalLayoutGroup>();
+            fillRowLayout.spacing = 12;
+            fillRowLayout.childAlignment = TextAnchor.MiddleCenter;
+            fillRowLayout.childControlWidth = true;
+            fillRowLayout.childControlHeight = true;
+            fillRowLayout.childForceExpandWidth = false;
+            fillRowLayout.childForceExpandHeight = false;
+            fillRow.gameObject.SetActive(false);
+            var fillText = MakeText("TextTemplate", fillContent, regular, 38, Paper, TextAlignmentOptions.Midline);
+            fillText.textWrappingMode = TextWrappingModes.NoWrap;
+            fillText.gameObject.SetActive(false);
+            var fillCard = MakeFillCardTemplate(fillContent);
+            var fillWords = MakeRect("Words", fillContent, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.zero);
+            fillWords.sizeDelta = new Vector2(1800, 80);
+            fillWords.anchoredPosition = new Vector2(0, -132);
+            var fillWordsLayout = fillWords.gameObject.AddComponent<HorizontalLayoutGroup>();
+            fillWordsLayout.spacing = 20;
+            fillWordsLayout.childAlignment = TextAnchor.MiddleCenter;
+            fillWordsLayout.childControlWidth = true;
+            fillWordsLayout.childControlHeight = true;
+            fillWordsLayout.childForceExpandWidth = false;
+            fillWordsLayout.childForceExpandHeight = false;
+            var fillConfirm = MakeBigButton("Confirm", fillContent, UiText.Confirm);
+            var fillConfirmRect = (RectTransform)fillConfirm.transform;
+            fillConfirmRect.anchorMin = fillConfirmRect.anchorMax = new Vector2(0.5f, 0);
+            fillConfirmRect.pivot = new Vector2(0.5f, 0);
+            fillConfirmRect.sizeDelta = new Vector2(320, 88);
+            fillConfirmRect.anchoredPosition = new Vector2(0, 22);
+
+            var fillBlanks = fillContent.gameObject.AddComponent<FillBlanksBoard>();
+            Set(fillBlanks, "content", fillContent.gameObject);
+            Set(fillBlanks, "linesColumn", fillLines);
+            Set(fillBlanks, "rowTemplate", fillRow);
+            Set(fillBlanks, "textTemplate", fillText);
+            Set(fillBlanks, "cardTemplate", fillCard);
+            Set(fillBlanks, "wordsRow", fillWords);
+            Set(fillBlanks, "confirmButton", fillConfirm);
+            fillContent.gameObject.SetActive(false);
+
             background.gameObject.SetActive(false);
             portrait.gameObject.SetActive(false);
             hotspotLayer.gameObject.SetActive(false);
@@ -504,7 +557,7 @@ namespace Game.EditorTools
             Set(puzzle, "panel", puzzlePanel.gameObject);
             Set(puzzle, "numberText", puzzleNumber);
             Set(puzzle, "titleText", puzzleTitle);
-            SetList(puzzle, "boards", pickOne, spotRegion, orderCards, matchPairs);
+            SetList(puzzle, "boards", pickOne, spotRegion, orderCards, matchPairs, fillBlanks);
 
             var mark = game.AddComponent<ContradictionMark>();
             Set(mark, "layer", markLayer);
@@ -831,6 +884,42 @@ namespace Game.EditorTools
             return column;
         }
 
+        // A card of a fill_blanks puzzle. The same card is a blank inside a sentence and a word in
+        // the row below: as wide as its word, and never narrower than an empty blank.
+        static FillCard MakeFillCardTemplate(Transform parent)
+        {
+            var rt = MakePanel("FillCardTemplate", parent, Vector2.zero, Vector2.zero, Vector2.zero, Vector2.zero, Paper, true);
+            var size = rt.gameObject.AddComponent<LayoutElement>();
+            size.minWidth = 170;
+            size.minHeight = 68;
+            var button = rt.gameObject.AddComponent<Button>();
+            button.transition = Selectable.Transition.None;
+            var layout = rt.gameObject.AddComponent<HorizontalLayoutGroup>();
+            layout.padding = new RectOffset(26, 26, 10, 10);
+            layout.childAlignment = TextAnchor.MiddleCenter;
+            layout.childControlWidth = true;
+            layout.childControlHeight = true;
+            layout.childForceExpandWidth = true;
+            layout.childForceExpandHeight = true;
+
+            // Drawn first, so it lies under the word: the blank turns warm while it is chosen.
+            var highlight = MakePanel("Highlight", rt, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero, new Color(Accent.r, Accent.g, Accent.b, 0.55f));
+            highlight.gameObject.AddComponent<LayoutElement>().ignoreLayout = true;
+            highlight.GetComponent<Image>().sprite = round;
+            highlight.GetComponent<Image>().type = Image.Type.Sliced;
+            highlight.gameObject.SetActive(false);
+
+            var label = MakeText("Label", rt, bold, 34, Ink, TextAlignmentOptions.Center);
+            label.textWrappingMode = TextWrappingModes.NoWrap;
+
+            var card = rt.gameObject.AddComponent<FillCard>();
+            Set(card, "button", button);
+            Set(card, "label", label);
+            Set(card, "highlight", highlight.gameObject);
+            rt.gameObject.SetActive(false);
+            return card;
+        }
+
         // A card of a match_pairs column: a number badge on the left once it is joined, then the words.
         static MatchCard MakeMatchCardTemplate(Transform parent)
         {
@@ -1005,7 +1094,17 @@ namespace Game.EditorTools
                 else if (step == "solve")
                 {
                     var open = root.CurrentPuzzle;
-                    if (open.type == PuzzleDef.MatchPairs)
+                    if (open.type == PuzzleDef.FillBlanks)
+                    {
+                        var fill = root.Puzzle.Board<FillBlanksBoard>();
+                        for (int blank = 0; blank < open.blanks.Count; blank++)
+                        {
+                            if (fill.SelectedBlank != blank) fill.PressBlank(blank);
+                            fill.PressWord(open.words.IndexOf(open.blanks[blank]));
+                        }
+                        fill.Confirm();
+                    }
+                    else if (open.type == PuzzleDef.MatchPairs)
                     {
                         var match = root.Puzzle.Board<MatchPairsBoard>();
                         for (int left = 0; left < open.pairs.Count; left++)

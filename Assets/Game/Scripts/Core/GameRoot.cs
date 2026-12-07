@@ -146,10 +146,51 @@ namespace Game.Core
         /// <summary>Whether the chapter that follows this one has been made.</summary>
         public bool HasNextChapter => Data != null && Data.chapter.next != "" && catalog.HasChapter(Data.chapter.next);
 
-        /// <summary>The button on the chapter's closing screen: on to the next chapter, or back to the title.</summary>
+        /// <summary>The ending card on screen, or null. The chapter's own closing screen is not a card.</summary>
+        public EndingCardDef CurrentEndingCard { get; private set; }
+        Action afterEndingCard;
+
+        /// <summary>
+        /// Shows one ending as a card over the game without closing the chapter. Its button
+        /// leads back: whatever was to follow happens then. Nothing is saved or lost by looking.
+        /// </summary>
+        public void ShowEndingCard(string id, Action finished = null)
+        {
+            var def = Data.chapter.endings.Find(e => e.id == id);
+            if (def == null)
+            {
+                Debug.LogError($"[데이터] 없는 결말 id \"{id}\".");
+                if (finished != null) finished(); else ShowExplore();
+                return;
+            }
+            Mode = GameMode.Ending;
+            CurrentEndingCard = def;
+            afterEndingCard = finished;
+            explore.Hide();
+            choices.Clear();
+            notebook.Close();
+            toast.Hide();
+            ending.Show(def.title, def.body, "", new string[0], def.button);
+        }
+
+        /// <summary>
+        /// The button on the closing screen. On an ending card it goes back to the game; at the
+        /// end of a chapter it goes on to the next chapter, or back to the title.
+        /// </summary>
         public void LeaveEnding()
         {
             if (Mode != GameMode.Ending) return;
+            if (CurrentEndingCard != null)
+            {
+                var next = afterEndingCard;
+                CurrentEndingCard = null;
+                afterEndingCard = null;
+                ending.Hide();
+                next?.Invoke();
+                // Whatever followed, the card never leaves the player on a blank screen.
+                if (Mode == GameMode.Ending) ShowExplore();
+                return;
+            }
             if (HasNextChapter) StartChapter(Data.chapter.next, State);
             else ShowTitle();
         }
@@ -165,6 +206,8 @@ namespace Game.Core
         public void EndChapter()
         {
             Mode = GameMode.Ending;
+            CurrentEndingCard = null;
+            afterEndingCard = null;
             explore.Hide();
             choices.Clear();
             puzzle.Hide();
@@ -217,6 +260,8 @@ namespace Game.Core
             chatRun = null;
             title.Hide();
             ending.Hide();
+            CurrentEndingCard = null;
+            afterEndingCard = null;
         }
 
         // The status bar names the place only while the scene shows that place. A dialogue that
@@ -286,6 +331,10 @@ namespace Game.Core
                     case ActionDef.EndChapter:
                         // The closing screen takes over. Whatever would have followed is dropped.
                         EndChapter();
+                        return;
+                    case ActionDef.ShowEnding:
+                        int afterCard = i + 1;
+                        ShowEndingCard(action.id, () => RunActions(actions, afterCard, finished));
                         return;
                     default:
                         Debug.LogError($"[데이터] 모르는 동작: {action.type} {action.id}");

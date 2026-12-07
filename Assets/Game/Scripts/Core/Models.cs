@@ -20,6 +20,21 @@ namespace Game.Core
         public List<string> requires = new List<string>();
         public List<TriggerDef> triggers = new List<TriggerDef>();
         public EndingDef ending = new EndingDef();
+        /// <summary>Endings that can be shown in the middle of the chapter without closing it.</summary>
+        public List<EndingCardDef> endings = new List<EndingCardDef>();
+    }
+
+    /// <summary>
+    /// One ending shown as a card: a title, a body and one button that leads back to the game.
+    /// The chapter goes on from where it was.
+    /// </summary>
+    public sealed class EndingCardDef
+    {
+        public string id = "";
+        public string title = "";
+        public string body = "";
+        /// <summary>What the button that closes the card says.</summary>
+        public string button = "";
     }
 
     /// <summary>Dialogue played once, the first time its condition holds on the explore screen.</summary>
@@ -111,6 +126,7 @@ namespace Game.Core
         public const string PlayDialogue = "playDialogue";
         public const string EndChapter = "endChapter";
         public const string StartChat = "startChat";
+        public const string ShowEnding = "showEnding";
 
         public string type = "";
         public string id = "";
@@ -156,6 +172,7 @@ namespace Game.Core
         public const string SpotRegion = "spot_region";
         public const string OrderCards = "order_cards";
         public const string MatchPairs = "match_pairs";
+        public const string FillBlanks = "fill_blanks";
 
         public string id = "";
         public int number;
@@ -179,6 +196,12 @@ namespace Game.Core
         public List<PairDef> pairs = new List<PairDef>();
         /// <summary>The order the right cards are shown in, top to bottom: positions in "pairs" (match_pairs).</summary>
         public List<int> rightOrder = new List<int>();
+        /// <summary>The sentences of a fill_blanks puzzle. "{0}", "{1}" mark where the blanks are.</summary>
+        public List<string> lines = new List<string>();
+        /// <summary>The word cards to choose from, as shown (fill_blanks).</summary>
+        public List<string> words = new List<string>();
+        /// <summary>The right word for each blank, by the blank's number (fill_blanks).</summary>
+        public List<string> blanks = new List<string>();
         public List<string> hints = new List<string>();
     }
 

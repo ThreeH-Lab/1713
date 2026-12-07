@@ -150,6 +150,15 @@ namespace Game.Core
                 var e = Obj(Get(o, "ending"), w + " ending");
                 def.ending = new EndingDef { title = Str(e, "title", w), body = Str(e, "body", w) };
             }
+            foreach (object n in Arr(Get(o, "endings"), w + " endings"))
+            {
+                var e = Obj(n, w + " endings");
+                def.endings.Add(new EndingCardDef
+                {
+                    id = Str(e, "id", w), title = Str(e, "title", w),
+                    body = Str(e, "body", w), button = Str(e, "button", w),
+                });
+            }
             return def;
         }
 
@@ -324,6 +333,9 @@ namespace Game.Core
                 def.pairs.Add(new PairDef { left = Str(p, "left", w), right = Str(p, "right", w) });
             }
             foreach (float f in Floats(o, "rightOrder", w)) def.rightOrder.Add((int)f);
+            foreach (object n in Arr(Get(o, "lines"), w + " lines")) def.lines.Add(AsString(n, w + " lines"));
+            foreach (object n in Arr(Get(o, "words"), w + " words")) def.words.Add(AsString(n, w + " words"));
+            foreach (object n in Arr(Get(o, "blanks"), w + " blanks")) def.blanks.Add(AsString(n, w + " blanks"));
             foreach (object n in Arr(Get(o, "hints"), w + " hints")) def.hints.Add(AsString(n, w + " hints"));
             return def;
         }

@@ -104,7 +104,17 @@ namespace Game.Tests
         {
             Assert.That(root.Mode, Is.EqualTo(GameMode.Puzzle), "열린 퍼즐이 없다.");
             var puzzle = root.CurrentPuzzle;
-            if (puzzle.type == PuzzleDef.MatchPairs)
+            if (puzzle.type == PuzzleDef.FillBlanks)
+            {
+                var fill = root.Puzzle.Board<FillBlanksBoard>();
+                for (int blank = 0; blank < puzzle.blanks.Count; blank++)
+                {
+                    if (fill.SelectedBlank != blank) fill.PressBlank(blank);
+                    fill.PressWord(puzzle.words.IndexOf(puzzle.blanks[blank]));
+                }
+                fill.Confirm();
+            }
+            else if (puzzle.type == PuzzleDef.MatchPairs)
             {
                 var match = root.Puzzle.Board<MatchPairsBoard>();
                 for (int left = 0; left < puzzle.pairs.Count; left++)

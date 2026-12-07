@@ -13,10 +13,13 @@ namespace Game.Core
         static readonly HashSet<string> ActionTypes = new HashSet<string>
         {
             ActionDef.GiveEvidence, ActionDef.SetFlag, ActionDef.StartPuzzle, ActionDef.StartConfront,
-            ActionDef.GoTo, ActionDef.PlayDialogue, ActionDef.EndChapter, ActionDef.StartChat,
+            ActionDef.GoTo, ActionDef.PlayDialogue, ActionDef.EndChapter, ActionDef.StartChat, ActionDef.ShowEnding,
         };
 
-        static readonly HashSet<string> PuzzleTypes = new HashSet<string> { PuzzleDef.PickOne, PuzzleDef.SpotRegion, PuzzleDef.OrderCards, PuzzleDef.MatchPairs };
+        /// <summary>Longest fill_blanks sentence, not counting its blanks. It has to fit on one row.</summary>
+        public const int MaxFillLine = 30;
+
+        static readonly HashSet<string> PuzzleTypes = new HashSet<string> { PuzzleDef.PickOne, PuzzleDef.SpotRegion, PuzzleDef.OrderCards, PuzzleDef.MatchPairs, PuzzleDef.FillBlanks };
 
         /// <summary>
         /// Whether the chapter cannot be finished without getting this piece of evidence.
@@ -155,6 +158,10 @@ namespace Game.Core
                     if (string.IsNullOrWhiteSpace(t.condition)) Add($"트리거 {t.id}: 조건식이 비어 있다.");
                 }
                 if (c.ending.title == "" || c.ending.body == "") Add("chapter.json: ending의 title과 body가 있어야 한다.");
+                Unique("결말 카드", c.endings.Select(e => e.id));
+                foreach (var e in c.endings)
+                    if (e.id == "" || e.title == "" || e.body == "" || e.button == "")
+                        Add($"chapter.json endings \"{e.id}\": id, title, body, button이 모두 있어야 한다.");
                 foreach (string id in c.requires)
                     if (!d.carriedEvidence.Exists(e => e.id == id))
                         Add($"chapter.json requires: \"{id}\"는 앞 장의 증거가 아니다.");
@@ -243,6 +250,9 @@ namespace Game.Core
                             break;
                         case ActionDef.PlayDialogue: NeedDialogue(a.id, $"{w} playDialogue"); break;
                         case ActionDef.EndChapter: break;
+                        case ActionDef.ShowEnding:
+                            if (!d.chapter.endings.Exists(e => e.id == a.id)) Add($"{w} showEnding: 없는 결말 id \"{a.id}\".");
+                            break;
                         default:
                             Add($"{w}: 알 수 없는 동작 \"{a.type}\". 쓸 수 있는 동작: {string.Join(", ", ActionTypes)}");
                             break;
@@ -317,6 +327,26 @@ namespace Game.Core
                                            p.rightOrder.OrderBy(i => i).SequenceEqual(Enumerable.Range(0, p.pairs.Count));
                         if (!permutation) Add($"{w}: rightOrder에는 0부터 {p.pairs.Count - 1}까지가 한 번씩 있어야 한다.");
                         else if (PuzzleRules.IsInOrder(p.rightOrder)) Add($"{w}: rightOrder가 왼쪽과 같은 순서다. 섞어서 놓는다.");
+                        continue;
+                    }
+
+                    if (p.type == PuzzleDef.FillBlanks)
+                    {
+                        if (p.lines.Count == 0) Add($"{w}: 글이 없다.");
+                        if (p.blanks.Count < 2) Add($"{w}: 빈칸이 두 개 이상 있어야 한다.");
+                        if (p.wrong == "") Add($"{w}: 틀렸을 때 보여줄 문구가 없다.");
+                        if (p.words.Any(string.IsNullOrWhiteSpace)) Add($"{w}: 글자가 없는 낱말 카드가 있다.");
+                        if (p.words.Distinct().Count() != p.words.Count) Add($"{w}: 같은 낱말 카드가 두 번 있다.");
+                        if (p.words.Count <= p.blanks.Distinct().Count()) Add($"{w}: 정답이 아닌 낱말 카드가 하나 이상 있어야 한다.");
+                        foreach (string word in p.blanks.Distinct())
+                            if (!p.words.Contains(word)) Add($"{w}: 정답 \"{word}\"가 낱말 카드에 없다.");
+                        var marks = p.lines.SelectMany(PuzzleRules.SplitLine).Where(x => x.blank >= 0).Select(x => x.blank).ToList();
+                        if (!marks.OrderBy(i => i).SequenceEqual(Enumerable.Range(0, p.blanks.Count)))
+                            Add($"{w}: 글 속의 빈칸 번호는 {{0}}부터 {{{p.blanks.Count - 1}}}까지 한 번씩 있어야 한다.");
+                        // A sentence is shown on one row and is never wrapped.
+                        foreach (string line in p.lines)
+                            if (PuzzleRules.SplitLine(line).Where(x => x.blank < 0).Sum(x => x.text.Length) > MaxFillLine)
+                                Add($"{w}: 한 줄이 너무 길다(빈칸을 빼고 {MaxFillLine}자까지): \"{line}\"");
                         continue;
                     }
 
@@ -521,6 +551,8 @@ namespace Game.Core
                         case ActionDef.GoTo: r.locations.Add(a.id); break;
                         case ActionDef.PlayDialogue: Play(r, a.id, skipOptionalConfronts); break;
                         case ActionDef.EndChapter: r.ended = true; break;
+                        // An ending card comes back to the game, so what follows it still happens.
+                        case ActionDef.ShowEnding: break;
                         case ActionDef.StartChat:
                             var chat = d.FindChat(a.id);
                             if (chat == null || !r.chats.Add(a.id)) break;
