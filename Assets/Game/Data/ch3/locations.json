@@ -129,8 +129,8 @@
     "hotspots": [
       { "id": "father", "label": "아버지", "rect": [0.13, 0.14, 0.125, 0.86], "figure": "father_normal",
         "reactions": [
-          { "if": "!has:files", "dialogue": "grave_father_before" },
-          { "if": "", "dialogue": "grave_father_after" }
+          { "if": "has:files", "dialogue": "grave_father_after" },
+          { "if": "", "dialogue": "grave_father_before" }
         ] },
       { "id": "stone", "label": "묘비", "rect": [0.545, 0.34, 0.105, 0.54],
         "reactions": [

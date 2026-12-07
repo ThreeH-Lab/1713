@@ -193,7 +193,8 @@ namespace Game.Tests
                 Assert.That(root.Ending.List, Does.Contain(root.Data.FindEvidence(id).name));
 
             root.LeaveEnding();
-            Assert.That(root.Mode, Is.EqualTo(GameMode.Title));
+            Assert.That(root.Data.chapter.id, Is.EqualTo("ch4"), "3장이 끝나면 4장으로 넘어간다.");
+            Assert.That(root.Mode, Is.EqualTo(GameMode.Dialogue));
         }
 
         // ---- gates ----
