@@ -94,16 +94,16 @@
     "unlock": "has:flight & has:loop & has:parcel", "lockedLabel": "단서 부족",
     "enterOnce": "corr_enter",
     "hotspots": [
-      { "id": "door", "label": "1712호", "rect": [0.05, 0.02, 0.125, 0.90],
+      { "id": "door", "label": "1712호", "rect": [0.065, 0.0, 0.155, 0.92],
         "reactions": [
           { "if": "", "dialogue": "corr_door" }
         ] },
-      { "id": "cart", "label": "청소 카트", "rect": [0.45, 0.48, 0.13, 0.40],
+      { "id": "cart", "label": "청소 카트", "rect": [0.44, 0.48, 0.135, 0.42],
         "reactions": [
           { "if": "!has:sheet", "dialogue": "corr_cart_before" },
           { "if": "", "dialogue": "corr_cart_after" }
         ] },
-      { "id": "wall", "label": "복도 끝", "rect": [0.46, 0.27, 0.16, 0.20],
+      { "id": "wall", "label": "복도 끝", "rect": [0.455, 0.275, 0.19, 0.20],
         "reactions": [
           { "if": "!has:sheet", "dialogue": "corr_wall_before" },
           { "if": "", "dialogue": "corr_wall_after" }
