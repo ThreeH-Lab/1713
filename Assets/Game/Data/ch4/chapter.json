@@ -1,0 +1,21 @@
+{
+  "id": "ch4",
+  "number": 4,
+  "title": "1713호",
+  "intro": "intro",
+  "startLocation": "sec",
+  "requires": [ "former_talk", "driver", "files" ],
+  "triggers": [
+    { "id": "night_falls", "if": "has:thursday", "dialogue": "night_falls" },
+    { "id": "next_day", "if": "flag:confessed", "dialogue": "next_day" }
+  ],
+  "endings": [
+    { "id": "dropout", "title": "탈락",
+      "body": "그날 밤 나는 집으로 갔다. 다음 목요일에도, 그다음 목요일에도. 전환 심사 결과는 메일 한 통으로 왔다. 사유는 적혀 있지 않았다. 사옥은 예정대로 철거됐고, 17층의 벽은 누구도 두드려 보지 않은 채 사라졌다. 신사옥에도 벽이 유난히 두꺼운 층이 하나 있다고 한다.",
+      "button": "로비로 돌아간다" }
+  ],
+  "ending": {
+    "title": "1713호",
+    "body": "아무도 모르는 방이 아니었다. 모두가 모르기로 한 방이었다. 이제 나도 아는 사람이다."
+  }
+}

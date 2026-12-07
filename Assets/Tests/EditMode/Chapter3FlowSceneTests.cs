@@ -172,7 +172,7 @@ namespace Game.Tests
             Assert.That(root.Ending.Title, Is.EqualTo("들켰다"));
             Assert.That(root.Ending.Body, Is.EqualTo(root.Data.chapter.ending.body));
             Assert.That(root.Ending.Count, Is.EqualTo($"수첩에 남은 증거 {evidenceCount}/19"));
-            Assert.That(root.Ending.ButtonLabel, Is.EqualTo(UiText.BackToTitle), "4장이 없는 동안은 제목으로 돌아간다.");
+            Assert.That(root.Ending.ButtonLabel, Is.EqualTo(UiText.NextChapter), "4장으로 이어진다.");
         }
 
         // ---- whole run ----

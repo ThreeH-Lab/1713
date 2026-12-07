@@ -1,0 +1,25 @@
+[
+  { "id": "c_advisor", "target": "고문", "portrait": "advisor", "optional": true,
+    "stages": [
+      { "statements": [
+          { "text": "1998년이라. 오래된 일이군. 나는 그 화재와 별 인연이 없네.",
+            "press": "c_advisor_press11", "contradiction": "files" },
+          { "text": "이 회사에는 퇴직하고 나서 우연히 연이 닿았지.",
+            "press": "c_advisor_press12" },
+          { "text": "자네 같은 젊은 사람이 캐고 다닐 일이 아니야.",
+            "press": "c_advisor_press13" }
+        ],
+        "wrongEvidence": "c_advisor_wrong",
+        "win": "c_advisor_win1" },
+      { "statements": [
+          { "text": "수사는 절차대로 했네. 신원도 절차대로 확인했고.",
+            "press": "c_advisor_press21", "contradiction": "sister" },
+          { "text": "원인은 아이들 불장난으로 정리됐네. 기록이 그래.",
+            "press": "c_advisor_press22" },
+          { "text": "다 끝난 일이야. 시효도 지났고.",
+            "press": "c_advisor_press23" }
+        ],
+        "wrongEvidence": "c_advisor_wrong",
+        "win": "c_advisor_win2" }
+    ] }
+]

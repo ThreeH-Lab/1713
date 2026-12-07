@@ -132,6 +132,42 @@ namespace Game.Tests
         }
 
         [Test]
+        public void Chapter4HasExpectedContent()
+        {
+            var data = ChapterLoader.LoadFolder(Path.Combine(DataRoot, "ch4"));
+            Assert.That(data.evidence.Select(e => e.id), Is.EqualTo(
+                new[] { "thursday", "door", "drafts", "haewon", "sister", "confession", "report" }));
+            Assert.That(data.locations.Select(l => l.id),
+                Is.EqualTo(new[] { "sec", "corr", "lobby", "night", "room", "advisor" }));
+            Assert.That(data.puzzles.Select(p => p.number), Is.EqualTo(new[] { 9, 10, 11 }));
+            Assert.That(data.puzzles.Select(p => p.type),
+                Is.EqualTo(new[] { PuzzleDef.SpotRegion, PuzzleDef.PickOne, PuzzleDef.FillBlanks }));
+            Assert.That(data.chapter.requires, Is.EqualTo(new[] { "former_talk", "driver", "files" }));
+
+            // The fourth twist is a side path: the advisor does not have to be questioned.
+            var confront = data.FindConfront("c_advisor");
+            Assert.That(confront.optional, Is.True);
+            Assert.That(confront.stages.Count, Is.EqualTo(2));
+            Assert.That(confront.stages[0].statements.Single(s => s.contradiction != "").contradiction, Is.EqualTo("files"));
+            Assert.That(confront.stages[1].statements.Single(s => s.contradiction != "").contradiction, Is.EqualTo("sister"));
+
+            // The only ending that can be seen here is a card, and the game comes back from it.
+            Assert.That(data.chapter.endings.Select(e => e.id), Is.EqualTo(new[] { "dropout" }));
+            var gate = data.FindDialogue("lobby_gate");
+            Assert.That(gate.then.Select(a => a.type), Is.EqualTo(new[] { ActionDef.ShowEnding, ActionDef.SetFlag }));
+
+            Assert.That(data.FindLocation("lobby").unlock, Is.EqualTo("has:thursday"));
+            Assert.That(data.FindLocation("room").unlock, Is.EqualTo("has:door"));
+            Assert.That(data.FindLocation("advisor").unlock, Is.EqualTo("flag:confessed"));
+            // The three things the true ending will look for can all be set in this chapter or the last.
+            Assert.That(data.FindChat("chat5").then.Single().id, Is.EqualTo("chat5_done"));
+            Assert.That(data.FindDialogue("room_piano_stay").then.Single().id, Is.EqualTo("stayed"));
+            // People stand in the scene; the backgrounds are drawn without them.
+            Assert.That(data.FindLocation("room").hotspots.Single(h => h.figure != "").figure, Is.EqualTo("haewon_normal"));
+            Assert.That(data.FindLocation("advisor").hotspots.Single(h => h.figure != "").figure, Is.EqualTo("advisor_normal"));
+        }
+
+        [Test]
         public void Chapter3HasExpectedContent()
         {
             var data = ChapterLoader.LoadFolder(Path.Combine(DataRoot, "ch3"));

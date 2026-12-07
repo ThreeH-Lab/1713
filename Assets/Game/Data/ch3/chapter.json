@@ -4,6 +4,7 @@
   "title": "들킨다",
   "intro": "intro",
   "startLocation": "sec",
+  "next": "ch4",
   "requires": [ "loop" ],
   "triggers": [
     { "id": "all_pieces", "if": "has:former_talk & has:driver & has:caretaker", "dialogue": "all_pieces" },

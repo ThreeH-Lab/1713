@@ -1,0 +1,150 @@
+[
+  { "id": "sec", "name": "비서실", "background": "bg_sec",
+    "unlock": "", "lockedLabel": "",
+    "enterOnce": "",
+    "hotspots": [
+      { "id": "computer", "label": "내 컴퓨터", "rect": [0.012, 0.47, 0.23, 0.38],
+        "reactions": [
+          { "if": "flag:read_files2 & !flag:chat5_done & !has:door", "dialogue": "sec_computer_13" },
+          { "if": "", "dialogue": "sec_computer_quiet" }
+        ] },
+      { "id": "bag", "label": "내 가방", "rect": [0.012, 0.86, 0.36, 0.14],
+        "reactions": [
+          { "if": "!flag:read_files2", "dialogue": "sec_bag_read" },
+          { "if": "", "dialogue": "sec_bag_after" }
+        ] },
+      { "id": "leave", "label": "퇴근", "rect": [0.265, 0.255, 0.215, 0.58],
+        "reactions": [
+          { "if": "has:report", "dialogue": "sec_leave_report" },
+          { "if": "flag:confessed & flag:asked_leave", "dialogue": "sec_leave_plain" },
+          { "if": "flag:confessed", "dialogue": "sec_leave_ask" },
+          { "if": "", "dialogue": "sec_leave_notyet" }
+        ] },
+      { "id": "door", "label": "회장실 문", "rect": [0.535, 0.05, 0.25, 0.81],
+        "reactions": [
+          { "if": "has:door", "dialogue": "sec_chairman_call" },
+          { "if": "", "dialogue": "sec_chairman_thursday" }
+        ] },
+      { "id": "chief", "label": "비서실장 자리", "rect": [0.815, 0.66, 0.165, 0.19],
+        "reactions": [
+          { "if": "", "dialogue": "sec_chief" }
+        ] }
+    ] },
+
+  { "id": "corr", "name": "17층 복도", "background": "bg_corr_cart",
+    "unlock": "", "lockedLabel": "",
+    "enterOnce": "",
+    "hotspots": [
+      { "id": "door", "label": "1712호", "rect": [0.065, 0.0, 0.155, 0.92],
+        "reactions": [
+          { "if": "", "dialogue": "corr_door" }
+        ] },
+      { "id": "cart", "label": "청소 카트", "rect": [0.44, 0.48, 0.135, 0.42],
+        "reactions": [
+          { "if": "", "dialogue": "corr_cart" }
+        ] },
+      { "id": "wall", "label": "복도 끝", "rect": [0.455, 0.275, 0.19, 0.20],
+        "reactions": [
+          { "if": "", "dialogue": "corr_wall" }
+        ] },
+      { "id": "nanny", "label": "청소 여사님", "rect": [0.80, 0.27, 0.085, 0.73], "figure": "nanny_normal",
+        "reactions": [
+          { "if": "flag:confessed", "dialogue": "corr_nanny_nextday" },
+          { "if": "has:thursday", "dialogue": "corr_nanny_wait" },
+          { "if": "flag:read_files2", "dialogue": "corr_nanny_tell" },
+          { "if": "", "dialogue": "corr_nanny_busy" }
+        ] }
+    ] },
+
+  { "id": "lobby", "name": "1층 로비, 목요일 밤", "background": "bg_lobby",
+    "unlock": "has:thursday", "lockedLabel": "밤이 되면",
+    "enterOnce": "lobby_enter",
+    "hotspots": [
+      { "id": "elevator", "label": "엘리베이터", "rect": [0.10, 0.10, 0.25, 0.80],
+        "reactions": [
+          { "if": "", "dialogue": "lobby_elevator" }
+        ] },
+      { "id": "gate", "label": "정문", "rect": [0.45, 0.20, 0.25, 0.55],
+        "reactions": [
+          { "if": "flag:seen_dropout", "dialogue": "lobby_gate_seen" },
+          { "if": "", "dialogue": "lobby_gate" }
+        ] },
+      { "id": "desk", "label": "안내 데스크", "rect": [0.75, 0.50, 0.22, 0.40],
+        "reactions": [
+          { "if": "", "dialogue": "lobby_desk" }
+        ] }
+    ] },
+
+  { "id": "night", "name": "17층 복도, 밤", "background": "bg_corr_night",
+    "unlock": "flag:went_up", "lockedLabel": "엘리베이터로",
+    "enterOnce": "night_enter",
+    "hotspots": [
+      { "id": "door", "label": "1712호", "rect": [0.065, 0.0, 0.155, 0.92],
+        "reactions": [
+          { "if": "", "dialogue": "night_door" }
+        ] },
+      { "id": "camera", "label": "천장 카메라", "rect": [0.28, 0.0, 0.10, 0.14],
+        "reactions": [
+          { "if": "", "dialogue": "night_camera" }
+        ] },
+      { "id": "wall", "label": "복도 끝", "rect": [0.455, 0.275, 0.19, 0.40],
+        "reactions": [
+          { "if": "has:door", "dialogue": "night_wall_open" },
+          { "if": "", "dialogue": "night_wall" }
+        ] }
+    ] },
+
+  { "id": "room", "name": "1713호", "background": "bg_room",
+    "unlock": "has:door", "lockedLabel": "문을 찾아야",
+    "enterOnce": "room_enter",
+    "hotspots": [
+      { "id": "desk", "label": "책상", "rect": [0.05, 0.50, 0.22, 0.40],
+        "reactions": [
+          { "if": "has:drafts", "dialogue": "room_desk_after" },
+          { "if": "", "dialogue": "room_desk" }
+        ] },
+      { "id": "photos", "label": "벽의 사진", "rect": [0.28, 0.08, 0.14, 0.40],
+        "reactions": [
+          { "if": "has:sister", "dialogue": "room_photos_after" },
+          { "if": "", "dialogue": "room_photos" }
+        ] },
+      { "id": "haewon", "label": "해원", "rect": [0.44, 0.20, 0.10, 0.80], "figure": "haewon_normal",
+        "reactions": [
+          { "if": "flag:confessed", "dialogue": "room_haewon_after" },
+          { "if": "has:sister", "dialogue": "room_haewon_confess" },
+          { "if": "has:haewon", "dialogue": "room_haewon_day" },
+          { "if": "has:drafts", "dialogue": "room_haewon_truth" },
+          { "if": "", "dialogue": "room_haewon_first" }
+        ] },
+      { "id": "piano", "label": "피아노", "rect": [0.62, 0.35, 0.20, 0.55],
+        "reactions": [
+          { "if": "flag:stayed", "dialogue": "room_piano_after" },
+          { "if": "flag:confessed", "dialogue": "room_piano_stay" },
+          { "if": "", "dialogue": "room_piano" }
+        ] },
+      { "id": "door", "label": "문", "rect": [0.86, 0.10, 0.12, 0.80],
+        "reactions": [
+          { "if": "", "dialogue": "room_door" }
+        ] }
+    ] },
+
+  { "id": "advisor", "name": "고문의 사무실", "background": "bg_advisor",
+    "unlock": "flag:confessed", "lockedLabel": "아직 갈 이유가 없다",
+    "enterOnce": "advisor_enter",
+    "hotspots": [
+      { "id": "award", "label": "표창장", "rect": [0.15, 0.10, 0.14, 0.30],
+        "reactions": [
+          { "if": "", "dialogue": "advisor_award" }
+        ] },
+      { "id": "advisor", "label": "고문", "rect": [0.45, 0.22, 0.10, 0.78], "figure": "advisor_normal",
+        "reactions": [
+          { "if": "has:report", "dialogue": "advisor_after" },
+          { "if": "", "dialogue": "advisor_ask" }
+        ] },
+      { "id": "safe", "label": "금고", "rect": [0.80, 0.55, 0.15, 0.40],
+        "reactions": [
+          { "if": "has:report", "dialogue": "advisor_safe_open" },
+          { "if": "", "dialogue": "advisor_safe" }
+        ] }
+    ] }
+]
