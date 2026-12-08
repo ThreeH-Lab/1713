@@ -908,3 +908,131 @@ The new things must not cover or touch the monitor, the filing cabinet drawers, 
 - [ ] `p09_wall`은 위 "꼭 확인할 것"을 따로 본다.
 - [ ] `ev_sister`의 이름표 두 개가 비어 있다.
 - [ ] 어느 그림에도 읽히는 글자가 없다.
+
+## 5장 그림 (9장)
+
+5장에 새로 필요한 그림이다. 쓰는 순서와 주의할 점은 이 문서 맨 위와 같고, 기준 그림을 첨부하는 방식은 4장과 같다. 장면 설명은 `chapter-5.md`에 있다.
+
+| 종류 | 장수 | 첨부할 기준 그림 | 비율 |
+|---|---|---|---|
+| 인물 | 2 | 고칠 그림 그 자체 (`chairman_normal`, `haewon_normal`) | 원본 그대로 |
+| 배경 | 3 | `bg_sec` (화풍) | 21:9 |
+| 증거 | 4 | `ev_note` | 1:1 |
+
+- 새로 그리는 요청은 맨 끝에 "공통 화풍" 문단을 붙인다. 그림을 고치는 요청(`chairman_troubled`, `haewon_soft`)에는 붙이지 않는다.
+- **배경은 꼭 21:9로 뽑는다.** 4장의 `bg_corr_night`가 16:9로 나와서 위아래가 많이 잘렸다. 비율이 다르게 나오면 다시 뽑는다.
+- **배경에는 사람을 그리지 않는다.** 회장은 인물 그림으로 회장실 가운데에 선다.
+- **뽑는 순서**: 표정 두 장(`chairman_troubled`, `haewon_soft`)을 먼저 뽑는다. 결말 장면에 나오는 얼굴이라 가장 중요하다. 그다음 `bg_chairman`, 결말 배경 둘, 증거 순이다.
+- `bg_grave_blank`(글이 없는 묘비)는 만들지 않는다. 이미 넣었다.
+
+### 인물 (2장)
+
+#### `chairman_troubled` 회장, 웃음이 사라진 얼굴
+
+게임에 넣은 `chairman_normal`을 첨부하고 요청한다. 회장은 석 달 동안 한 번도 웃음을 거두지 않은 사람이다. 이 그림은 추궁에서 사실이 하나씩 드러날 때와, 진엔딩에서 방 밖의 딸을 볼 때 쓴다.
+
+```
+Edit the attached character image. Keep everything exactly the same: the same person, the same hair, the same suit, the same pose, the same framing, the same size and position in the frame, the same flat green background.
+
+Change only the face: the warm, fatherly smile is completely gone. His mouth is closed and level. His eyes, which were crinkled with kindness, are now fully open and still, looking straight at the viewer. He suddenly looks his age. Not angry, not frightened, not villainous: a man who has just heard out loud the thing he has not said for twenty-eight years. Do not exaggerate.
+```
+
+#### `haewon_soft` 해원, 옅게 웃는 얼굴
+
+게임에 넣은 `haewon_normal`을 첨부하고 요청한다. 진엔딩의 마지막 장면, 묘지에서 한 번 쓴다. 28년 만에 밖에 선 사람이다.
+
+```
+Edit the attached character image. Keep everything exactly the same: the same person, the same hair, the same clothes, the same pose, the same framing, the same size and position in the frame, the same flat green background.
+
+Change only the face: a small, real, unguarded smile, the first one she has allowed herself in a very long time. Her eyes are slightly narrowed by the smile and a little wet, but she is not crying. Her eyebrows are relaxed. It is a quiet smile of relief, not a happy grin. Do not exaggerate.
+```
+
+### 배경 (3장)
+
+#### `bg_chairman` 회장실
+
+`bg_sec`(화풍)를 첨부한다. 비서실의 큰 문 안쪽 방이다. 조사 지점은 왼쪽부터 벽의 사진, (가운데에 회장이 선다), 책상 위의 액자다. 사옥 이전을 이틀 앞두고도 이 방에만 이삿짐 상자가 없다.
+
+```
+Use the attached image as the art style reference. Match its line weight, shading and colour palette exactly. The attached image shows the secretarial office outside this room; this room has the same dark wood panelling.
+
+Background illustration for a visual novel. The private office of the elderly founder and chairman of a Korean conglomerate, on the top executive floor of the headquarters tower, on a grey afternoon. Dark wood panelling, a thick carpet, a large window with a view of the Seoul skyline on the far right. The room is orderly and completely unpacked: there are NO moving boxes anywhere. No people.
+
+Three things must be clearly visible, large, and well separated from each other, from left to right:
+1. Left, in the upper half, on the wall: one large framed black-and-white photograph of a low 1970s factory building with a row of small windows and one open side door. No readable signs or writing on the building.
+2. Centre, further back: a wide, heavy executive desk with a high-backed leather chair pushed in behind it. The desk top is almost empty. The floor in front of the desk is empty.
+3. Right of centre, on the right end of the desk: one small standing photo frame, turned so that the viewer sees it at an angle. The picture inside is too small to make out: only the suggestion of a child's portrait.
+
+Wide shot at eye level. Aspect ratio 21:9. Keep all important objects away from the top and bottom edges, because the image will be cropped to a wider strip. Leave the lower centre of the image uncluttered, because a character sprite will stand there.
+
+[공통 화풍]
+```
+
+#### `bg_newcorr` 신사옥 13층 복도
+
+`bg_sec`(화풍)를 첨부한다. 침묵 결말의 장면이다. 일 년 뒤, 새 건물에도 복도 끝에 흰 벽이 있다. 조사 지점은 없다.
+
+```
+Use the attached image as the art style reference. Match its line weight, shading and colour palette exactly.
+
+Background illustration for a visual novel. A corridor on the 13th floor of a brand-new corporate headquarters tower in Seoul, on a bright weekday morning. Everything is new and expensive: pale stone floor, glass office fronts with frosted bands along both sides, slim recessed ceiling lights, a few potted plants. Daylight spills in from the glass offices. No people.
+
+The corridor runs straight away from the viewer and ends, in the centre of the image, at a completely blank white wall: no door, no sign, no window, no handle. The glass office fronts stop a little before it, so the last stretch of corridor has only plain walls. Nothing marks the end wall as unusual except that the corridor leads to it and stops.
+
+Mood: clean, calm, slightly cold. Not horror.
+
+Wide shot at eye level, one-point perspective. Aspect ratio 21:9. Keep the end wall away from the top and bottom edges, because the image will be cropped to a wider strip. No text, no numbers, no logos.
+
+[공통 화풍]
+```
+
+#### `bg_newroom` 신사옥의 새 방
+
+`bg_sec`(화풍)와 게임에 넣은 `bg_room`을 함께 첨부한다. 계승 결말의 장면이다. 해원이 떠난 뒤 서진이 쓰는 방이다. 조사 지점은 없다.
+
+```
+Use the first attached image as the art style reference. Match its line weight, shading and colour palette exactly. The second attached image shows an older hidden room; this picture shows its replacement in a new building. Do not copy its furniture.
+
+Background illustration for a visual novel. A newly built hidden one-room living space inside a brand-new office tower. It has NO windows at all: every wall is solid. It is larger and newer than the old room: smooth pale walls, a new built-in wardrobe, a neatly made single bed against the back wall, recessed ceiling lights that are switched off. The only light is one desk lamp. Almost nothing personal has been unpacked yet. No people.
+
+Two things must be clearly visible and large:
+1. Left of centre: a plain new writing desk with a lit desk lamp, a tall neat stack of formal company paper, a fountain pen and an ink bottle. The top sheet shows a few lines of illegible handwriting.
+2. Far right: a plain flush door with no window, with a heavy sliding bolt on the inside of it. The bolt is drawn back, unlocked.
+
+On the otherwise bare wall above the desk, one single picture postcard is pinned: a tiny image of the sea. There is no piano and there are no other photographs.
+
+Mood: quiet and a little lonely, not frightening.
+
+Wide shot at eye level. Aspect ratio 21:9. Keep all important objects away from the top and bottom edges, because the image will be cropped to a wider strip. No readable text.
+
+[공통 화풍]
+```
+
+### 증거 (4장)
+
+1~4장과 같은 틀을 쓴다. `ev_note`를 첨부하고, 4장 "증거" 절의 틀에서 `OBJECT` 자리에 아래 표의 설명을 넣는다.
+
+| 파일 이름 | 증거 | `OBJECT`에 넣을 설명 |
+|---|---|---|
+| `ev_newroom` | 신사옥의 남는 자리 | A folded architectural floor plan drawn in thin blue lines, showing a row of identical office rooms and, at one end, one solid dark rectangle where a room should be. No labels and no numbers. |
+| `ev_move_night` | 이사의 13분 | A small CCTV monitor showing an empty office corridor at night in grey-green tones, with a red padlock-shaped pause symbol in one corner of the screen. No clock digits. |
+| `ev_silence` | 모르기로 한 사람들 | Five plain employee ID cards on lanyards lying in a loose fan, all turned face down so that only their blank backs show. |
+| `ev_offer` | 회장의 제안 | A heavy cream-coloured envelope, unsealed, with a single blank business card half pulled out of it and an expensive black fountain pen lying across it. |
+
+### 5장에서 만들지 않는 그림
+
+- **퍼즐 그림**: 퍼즐 12는 표, 퍼즐 13과 14는 카드다. 그림이 없다.
+- **`bg_grave_blank`**: 받은 `bg_grave` 원본(묘비가 빈 그림)을 글 없이 다시 변환해서 넣었다. 언니의 이름이 정해지면 그 위에 얹는다.
+- **비서실, 17층 복도, 경비실, 1713호, 로비, 본사 앞**: 앞 장의 그림을 그대로 쓴다.
+
+### 받은 그림 점검 (5장)
+
+- [ ] `chairman_normal`과 `chairman_troubled`, `haewon_normal`과 `haewon_soft`를 겹쳐 봤을 때 얼굴 말고는 움직이지 않는다.
+- [ ] `chairman_troubled`가 악당처럼 보이지 않는다. 화난 얼굴이 아니라 웃음이 사라진 얼굴이다.
+- [ ] `haewon_soft`가 활짝 웃지 않는다. 옅은 웃음이다.
+- [ ] 배경 세 장이 21:9다. 사람이 없다.
+- [ ] `bg_chairman`에 이삿짐 상자가 없다. 벽의 사진, 책상, 책상 위의 액자가 서로 떨어져 있고 가운데 아래가 비어 있다.
+- [ ] `bg_newcorr`의 복도 끝이 아무것도 없는 흰 벽이다. 문이나 표지가 없다.
+- [ ] `bg_newroom`에 창이 없다. 피아노가 없다. 문의 잠금쇠가 풀려 있다.
+- [ ] `ev_silence`의 사원증이 모두 뒤집혀 있다.
+- [ ] 어느 그림에도 읽히는 글자가 없다.
