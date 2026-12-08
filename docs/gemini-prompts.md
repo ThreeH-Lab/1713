@@ -657,3 +657,254 @@ Keep everything else exactly as it is: the headstone and the grave mound, the wh
 ### 지우지 않는 그림
 
 - `bg_street`: 출근하는 사람들과 멀리 피켓을 든 아버지는 그대로 둔다. 멀리 작게 보이는 풍경이고, 허리 위 인물 그림을 세울 자리가 아니다.
+
+## 4장 그림 (16장)
+
+4장에 새로 필요한 그림이다. 쓰는 순서와 주의할 점은 이 문서 맨 위와 같고, 기준 그림을 첨부하는 방식은 2장, 3장과 같다. 장면 설명은 `chapter-4.md`에 있다.
+
+| 종류 | 장수 | 첨부할 기준 그림 | 비율 |
+|---|---|---|---|
+| 인물 | 4 | `senior_normal`, 또는 고칠 그림 그 자체 | 4:5 |
+| 배경 | 4 | `bg_sec` (새 장소), 또는 고칠 그림 그 자체 | 21:9 |
+| 퍼즐 | 1 | `bg_corr_cart` | 21:9 |
+| 증거 | 7 | `ev_note` | 1:1 |
+
+- 새로 그리는 요청은 맨 끝에 "공통 화풍" 문단을 붙인다. 그림을 고치는 요청(`haewon_down`, `advisor_troubled`, `bg_corr_night`)에는 붙이지 않는다.
+- **배경에는 사람을 그리지 않는다.** 해원과 고문은 인물 그림으로 조사 지점에 선다. 그래서 `bg_room`과 `bg_advisor`는 화면 가운데를 비워 둔다.
+- **뽑는 순서**: 해원(`haewon_normal`)을 가장 먼저 뽑는다. 4장의 얼굴이 되는 그림이라 여기서 여러 번 다시 뽑게 된다. 그다음 고문, 배경 넷, 퍼즐, 증거 순이다.
+
+### 인물 (4장)
+
+#### `haewon_normal` 도해원, 평소
+
+37세. 서류로는 아홉 살에 죽은 사람이다. 열두 살부터 창 없는 방에서 살았고, 15년째 아버지의 글씨로 회사를 움직여 왔다. `senior_normal`(화풍)을 첨부한다. `chairman_normal`도 함께 첨부하면 아버지와 닮은 데가 생긴다.
+
+유령이나 갇힌 피해자처럼 그리지 않는다. 여사님의 말대로 "무서운 사람이 아니다". 차분하고 똑똑하고, 오래 혼자 있었던 사람이다.
+
+```
+Use the first attached image as the art style reference. Match its line weight, shading and colour palette exactly. Draw a different person. If a second image of an elderly man in glasses is attached, this woman is his daughter: give her a faint family resemblance around the eyes, nothing more.
+
+Character sprite for a visual novel. A Korean woman aged 37 who has lived indoors, in one windowless room, since she was twelve. She has not been in sunlight for decades: pale skin, slight build, very upright and still. Intelligent, composed, quietly spoken, used to being alone. She is not a ghost and not a prisoner; she looks like someone who works at a desk all night. Long straight black hair tied loosely at the nape, a few strands loose, clearly cut by herself. No make-up. Plain, clean, comfortable indoor clothes that are a little out of date: a soft grey-blue knitted cardigan over a simple white collared blouse. No jewellery, no employee ID card, no lanyard. A faint ink stain on the fingers of her right hand.
+
+Pose: standing, facing the viewer, hands loosely clasped in front of her at the waist. Framed from the waist up, centred, with a little empty space above the head.
+
+Expression: calm and attentive, looking straight at the viewer, the very slight beginning of a smile. She has been waiting for this visitor for a long time.
+
+Background: a single flat pure green (#00FF00) with no shadows and no gradient. No green anywhere on the character.
+
+Aspect ratio 4:5, portrait.
+
+[공통 화풍]
+```
+
+#### `haewon_down` 도해원, 고개를 숙인 얼굴
+
+`haewon_normal`로 확정한 그림을 첨부하고 요청한다. 비상구 이야기, 피아노를 대신 배운 이야기, 고백을 할 때 쓴다.
+
+```
+Edit the attached character image. Keep everything exactly the same: the same person, the same hair, the same clothes, the same pose, the same framing, the same size and position in the frame, the same flat green background.
+
+Change only the face and the tilt of the head: her head is lowered slightly and her eyes look down and to one side, away from the viewer. The faint smile is gone. Eyebrows very slightly drawn together. She is saying something she has carried alone for twenty-eight years. She does not cry. Do not exaggerate.
+```
+
+#### `advisor_normal` 고문, 평소
+
+60대 후반. 1998년 화재의 담당 경찰이었고, 퇴직한 이듬해에 그룹의 고문이 됐다. `senior_normal`을 첨부한다.
+
+```
+Use the attached image as the art style reference. Match its line weight, shading and colour palette exactly. Draw a different person.
+
+Character sprite for a visual novel. A Korean man in his late 60s, a retired police detective who has spent the last two decades as a well-paid adviser to a large conglomerate. Heavy-set, broad shoulders gone soft, thinning grey hair combed back, heavy eyelids, deep lines beside the mouth. He still stands like a policeman. An expensive dark brown three-piece suit that is slightly too tight, a plain tie, no glasses, no employee ID card. A man who is used to being the one asking the questions.
+
+Pose: standing, facing the viewer, one hand in his trouser pocket, the other hanging at his side. Framed from the waist up, centred, with a little empty space above the head.
+
+Expression: dismissive and unhurried, chin slightly raised, a thin patient smile, eyes half closed as if the visitor is not worth much of his time.
+
+Background: a single flat pure green (#00FF00) with no shadows and no gradient. No green anywhere on the character.
+
+Aspect ratio 4:5, portrait.
+
+[공통 화풍]
+```
+
+#### `advisor_troubled` 고문, 곤란함
+
+`advisor_normal`로 확정한 그림을 첨부하고 요청한다.
+
+```
+Edit the attached character image. Keep everything exactly the same: the same person, the same suit, the same pose, the same framing, the same size and position in the frame, the same flat green background.
+
+Change only the face: the thin smile is gone and the chin has come down. His eyes are fully open now and fixed on the viewer, then tired. He looks like a man who has slept badly for twenty-eight years and has just been told why. Jaw slack rather than set. Not frightened, not angry. Do not exaggerate.
+```
+
+### 배경 (4장)
+
+#### `bg_lobby` 1층 로비, 목요일 밤
+
+`bg_sec`(화풍)를 첨부한다. 조사 지점은 왼쪽부터 엘리베이터, 정문, 안내 데스크다.
+
+```
+Use the attached image as the art style reference. Match its line weight, shading and colour palette exactly.
+
+Background illustration for a visual novel. The ground-floor lobby of a Korean conglomerate's headquarters tower at ten past eleven at night. A large stone-and-glass lobby from the early 2000s with a polished floor. Only half of the ceiling lights are on, so the space is dim, with long reflections on the floor. Completely empty. No people.
+
+Three things must be clearly visible, large, and well separated from each other, from left to right:
+1. Left: a pair of brushed-steel elevator doors set in a stone wall. One of them stands open, with warm light spilling out of the empty elevator car onto the floor.
+2. Centre, further away: the main entrance, a glass wall with a revolving door in the middle. Beyond the glass, an empty plaza at night under street lamps.
+3. Right, in the lower half: a long reception desk with nobody behind it, its small desk lamp switched off.
+
+Mood: quiet, a moment of decision. Not horror. No blood, no ghosts.
+
+Wide shot at eye level. Aspect ratio 21:9. Keep all important objects away from the top and bottom edges, because the image will be cropped to a wider strip. Leave the lower centre of the image uncluttered.
+
+[공통 화풍]
+```
+
+#### `bg_corr_night` 17층 복도, 밤
+
+새로 그리지 않는다. 게임에 넣은 `bg_corr_cart`를 첨부하고 고쳐 달라고 한다. 그래야 낮의 복도와 같은 복도로 보이고, 조사 지점(문, 카메라, 복도 끝)을 다시 맞추지 않아도 된다. 화풍 문단은 붙이지 않는다.
+
+```
+Edit the attached image, a corridor in an office tower. Keep the corridor exactly as it is: the same walls, the double door and nameplate on the left, the ceiling camera, the fire hose cabinet, the blank white wall at the end, the carpet, the perspective, the framing and the drawing style. Do not move or redraw any of them.
+
+Make two changes:
+1. Remove the cleaning cart in the middle of the corridor completely, with its buckets, bottles and cardboard boxes and its shadow. Fill the space with the plain carpet and the end wall behind it.
+2. Change the time to after eleven at night with all ceiling lights switched off. The only light is the green glow of the emergency exit sign above the corridor, which reaches along the carpet to the blank end wall. Everything else is in deep blue-grey shadow, but the door, the camera and the end wall must still be clearly readable.
+
+Do not add any people. Do not add any light on the ceiling camera. Do not add or change any text. Mood: quiet, not horror. Same aspect ratio and framing as the attached image.
+```
+
+#### `bg_room` 1713호
+
+`bg_sec`(화풍)를 첨부한다. 조사 지점은 왼쪽부터 책상, 벽의 사진, (가운데에 해원이 선다), 피아노, 문이다.
+
+초라한 감방처럼 그리지 않는다. 25년 동안 한 사람이 정돈하며 산 방이다. 창이 없다는 것만 이상하다.
+
+```
+Use the attached image as the art style reference. Match its line weight, shading and colour palette exactly.
+
+Background illustration for a visual novel. A hidden one-room living space inside an office tower, where one woman has lived for twenty-five years. It has NO windows at all: every wall is solid. It is tidy, warm and well kept, like a careful person's studio flat, lit only by one desk lamp and a small standing lamp, so the corners fall into soft shadow. No people.
+
+Four things must be clearly visible, large, and well separated from each other, from left to right:
+1. Far left, in the lower half: a wooden writing desk with a lit desk lamp, a neat stack of paper, a fountain pen and an ink bottle.
+2. Centre left, in the upper half: a wall densely covered with dozens of small pinned photographs, all of them portraits of young people in graduation gowns or school uniforms. The photographs are too small for any face to be drawn in detail. No readable writing.
+3. Centre right: an old upright piano against the wall with its keyboard cover open and a sheet-music booklet on the stand.
+4. Far right: a plain flush door with no window, and a heavy sliding bolt on the inside of it.
+
+Behind these, against the back wall, a narrow single bed, neatly made, kept simple so it does not compete with the four things. The middle of the room, between the photograph wall and the piano, is empty floor.
+
+Wide shot at eye level. Aspect ratio 21:9. Keep all important objects away from the top and bottom edges, because the image will be cropped to a wider strip. Leave the centre of the image uncluttered, because a character sprite will stand there.
+
+[공통 화풍]
+```
+
+#### `bg_advisor` 고문의 사무실
+
+`bg_sec`(화풍)를 첨부한다. 조사 지점은 왼쪽부터 표창장, (가운데에 고문이 선다), 금고다. 사옥 이전을 앞두고 짐을 싸는 중이다.
+
+```
+Use the attached image as the art style reference. Match its line weight, shading and colour palette exactly.
+
+Background illustration for a visual novel. A senior adviser's private office on the 20th floor of a Korean conglomerate's headquarters, on a grey afternoon. Dark wood, leather, a large window with a view of the Seoul skyline. The office is half packed for a move: open cardboard moving boxes, some shelves already emptied. No people.
+
+Three things must be clearly visible, large, and well separated from each other, from left to right:
+1. Left, in the upper half, on the wall: one framed commendation certificate with a gold seal and a ribbon. The certificate shows only a few lines of illegible scribble, no readable text.
+2. Centre, further back: a heavy executive desk with a leather chair pushed in behind it. The floor in front of the desk is empty.
+3. Far right, in the lower half, in the corner: an old-fashioned steel safe with a combination dial, scratched and decades older than everything else in the room. It stands apart from the moving boxes. Its door is closed.
+
+Wide shot at eye level. Aspect ratio 21:9. Keep all important objects away from the top and bottom edges, because the image will be cropped to a wider strip. Leave the lower centre of the image uncluttered, because a character sprite will stand there.
+
+[공통 화풍]
+```
+
+### 퍼즐 그림 (1장)
+
+#### 퍼즐 09 벽의 어디를 두드릴까: `p09_wall`
+
+복도 끝의 벽을 정면에서 본 그림이다. 벽은 다섯 칸으로 나뉘어 있고, **넷째 칸 앞의 카펫만 닳아 있다.** 이것이 퍼즐의 유일한 단서다. 게임에 넣은 `bg_corr_cart`를 첨부해서 같은 벽과 같은 카펫으로 보이게 한다.
+
+- 비율 21:9로 뽑는다. 게임의 칸(1400 × 600)과 같은 비율이라 자르지 않는다.
+- 누르는 영역의 위치는 그림이 나온 뒤 그림에 맞춰 데이터에서 옮긴다.
+- 닳은 자리가 너무 뚜렷하면 퍼즐이 되지 않고, 안 보이면 풀 수 없다. "가만히 보면 보이는" 정도가 맞다.
+
+```
+Use the attached image as the reference for the art style, the wall colour and the carpet. This new picture shows the blank white wall at the far end of that corridor, seen straight on from close up.
+
+A flat, frontal, symmetrical view with no perspective: the end wall fills the upper two thirds of the image from edge to edge, and the grey office carpet fills the lower third. A dark skirting board runs along the bottom of the wall. It is night and the lights are off; the scene is lit by a soft pool of torchlight and a faint green glow from the left, but everything is clearly visible.
+
+The wall is divided into exactly FIVE identical tall vertical panels of equal width, side by side, separated only by very thin, faint vertical seams. All five panels are completely identical and completely blank: no door, no handle, no hinge, no keyhole, no card reader, no sign, no mark, no stain.
+
+The carpet is where the difference is. In front of the FOURTH panel, counting from the left, there is one small patch of carpet, about the width of a person standing, directly against the skirting board, where the pile has been worn flat and slightly paler by someone standing in exactly that spot every day for many years. The carpet in front of the other four panels is even and untouched. The worn patch is subtle: noticeable when looked for, not highlighted or outlined.
+
+No people, no furniture, no objects on the floor. No text, no letters, no numbers. Aspect ratio 21:9.
+
+[공통 화풍]
+```
+
+##### 꼭 확인할 것
+
+- [ ] 벽의 칸이 정확히 다섯이고 폭이 같다.
+- [ ] 다섯 칸이 모두 똑같다. 문틀, 손잡이, 얼룩 같은 것이 어느 칸에도 없다.
+- [ ] 카펫이 닳은 자리가 왼쪽에서 넷째 칸 앞에만 있다.
+- [ ] 닳은 자리가 한눈에 튀지는 않지만, 바닥을 보라는 힌트를 듣고 보면 찾을 수 있다.
+- [ ] 글자와 숫자가 없다.
+
+### 증거 (7장)
+
+1~3장과 같은 틀을 쓴다. `ev_note`를 첨부하고, 아래 틀의 `OBJECT` 자리에 표의 설명을 넣는다.
+
+```
+Use the attached image as the art style reference. Match its line weight, shading and colour palette exactly.
+
+Item icon for a visual-novel evidence notebook. One single object, large, centred, seen from a slight angle, with a thin dark outline. Background: a single flat pure green (#00FF00) with no shadows and no gradient. No green on the object. Aspect ratio 1:1.
+
+OBJECT: [아래 표의 설명]
+
+Very important: there must be no readable writing of any kind. No Korean characters, no English words, no numbers. Any writing is an abstract scribble that cannot be read.
+
+[공통 화풍]
+```
+
+| 파일 이름 | 증거 | `OBJECT`에 넣을 설명 |
+|---|---|---|
+| `ev_thursday` | 목요일 밤의 시간 | A round analogue office wall clock with a plain white face, simple tick marks instead of numerals, and its hands pointing to eleven o'clock. |
+| `ev_door` | 벽 안의 문 | A section of plain white wall in which a tall flush door, with no handle and no frame, stands open by a hand's width, with a thin line of warm lamplight showing through the gap. |
+| `ev_drafts` | 지시서의 초안 | A small neat stack of formal company paper, the top sheet covered with a few lines of illegible handwriting in wet black ink, with a fountain pen lying across it and an open ink bottle beside it. |
+| `ev_haewon` | 도해원 | An old brass door key lying on top of a small passport-style booklet with a completely blank dark cover. Both are clean and have clearly never been used. |
+| `ev_sister` | 무덤의 아이 | Two small rectangular children's name badges with safety pins, lying side by side and overlapping slightly, as if they have been swapped. Both badge faces are completely blank. |
+| `ev_confession` | 해원의 고백 | A short white candle stub, burned most of the way down and not lit, standing on a small plain saucer. |
+| `ev_report` | 감식 보고서 원본 | An old yellowed paper document folder tied shut with string, with a faded round red ink stamp on the cover whose marks cannot be read, and the corner of a sheet with a line drawing of an electrical fuse panel sticking out of it. |
+
+### 4장에서 만들지 않는 그림
+
+- **`p10_a`, `p10_b`, `p10_c` (지시서 세 장)**: 만들지 않는다. 퍼즐 10은 종이, 날짜, 글씨를 적은 표로 보여 준다. 세 장의 글씨가 같고 날짜만 다르다는 것이 문제라서, 그림보다 표가 정확하다.
+- **비서실, 낮의 17층 복도**: `bg_sec`와 `bg_corr_cart`를 그대로 쓴다.
+
+### `bg_sec` 비서실 (가방과 외투 걸이 더하기, 선택)
+
+4장의 비서실에는 "내 가방"과 "퇴근" 조사 지점이 있는데, 지금의 `bg_sec`에는 가방도 나가는 곳도 그려져 있지 않다. 그림을 고치기로 하면 게임에 넣은 `bg_sec`를 첨부하고 아래처럼 요청한다. 화풍 문단은 붙이지 않는다. 이 그림은 3장에서도 쓰인다. 고치지 않기로 하면 이 요청은 건너뛴다.
+
+```
+Edit the attached image, a secretarial office. Keep everything exactly as it is: the secretary's desk and monitor on the left, the wooden filing cabinet, the heavy double door, the older desk with the stamp and ink pad on the right, the panelling, the carpet, the lighting, the perspective and the drawing style. Do not move or redraw any of them.
+
+Add two things:
+1. On the floor at the left end of the secretary's desk, leaning against the desk: a woman's plain dark leather shoulder bag, large enough to hold a thick binder, with its flap closed.
+2. Against the wall between the filing cabinet and the double door: a slim wooden coat stand with one plain beige trench coat hanging on it.
+
+The new things must not cover or touch the monitor, the filing cabinet drawers, the double door or the older desk. Do not add any people. Do not add any text.
+```
+
+### 받은 그림 점검 (4장)
+
+- [ ] 해원이 유령이나 환자처럼 보이지 않는다. 차분하고 똑똑한 사람으로 보인다. 무섭게 보이면 다시 뽑는다.
+- [ ] 해원에게 사원증이 없다.
+- [ ] `haewon_normal`과 `haewon_down`, `advisor_normal`과 `advisor_troubled`를 겹쳐 봤을 때 얼굴(해원은 고개 기울기까지) 말고는 움직이지 않는다.
+- [ ] `bg_lobby`, `bg_room`, `bg_advisor`에 사람이 없다.
+- [ ] `bg_room`에 창이 하나도 없다. 책상, 사진 벽, 피아노, 문이 모두 보이고 가운데가 비어 있다.
+- [ ] `bg_room`의 문 안쪽에 잠금쇠가 보인다.
+- [ ] `bg_corr_night`가 낮의 복도와 같은 복도다. 카트가 사라졌고, 문, 카메라, 끝 벽이 그대로 있다. 명패 글자가 깨졌으면 알려 준다.
+- [ ] `bg_corr_night`의 카메라에 빨간 불이 없다(대사에서 꺼져 있다고 한다).
+- [ ] `bg_advisor`의 금고가 이삿짐 상자와 떨어져 있고 닫혀 있다.
+- [ ] `p09_wall`은 위 "꼭 확인할 것"을 따로 본다.
+- [ ] `ev_sister`의 이름표 두 개가 비어 있다.
+- [ ] 어느 그림에도 읽히는 글자가 없다.

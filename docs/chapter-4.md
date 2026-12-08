@@ -663,10 +663,11 @@
 | 인물 | `haewon_normal`, `haewon_down` | 도해원. 37세 여성. 28년간 실내에서만 산 사람. 평소 얼굴과 고개를 숙인 얼굴 |
 | 인물 | `advisor_normal`, `advisor_troubled` | 고문. 60대 후반 남성. 전직 경찰 |
 | 퍼즐 | `p09_wall` | 복도 끝 벽과 바닥의 정면. 벽판 다섯 장, 넷째 판 앞의 카펫만 닳아 있다 |
-| 퍼즐 | `p10_a`, `p10_b`, `p10_c` | 지시서 세 장. 글씨는 같고 날짜만 다르다. 날짜는 나중에 얹는다 |
+| 퍼즐 | `p10_a`, `p10_b`, `p10_c` | 만들지 않는다. 퍼즐 10은 표로 보여 준다(M20) |
 | 증거 | `ev_thursday`, `ev_door`, `ev_drafts`, `ev_haewon`, `ev_sister`, `ev_confession`, `ev_report` | 수첩에 보일 증거 그림 |
 
 - 비서실은 `bg_sec`, 낮의 17층은 `bg_corr_cart`를 그대로 쓴다.
+- 그림 요청 프롬프트는 `gemini-prompts.md`의 "4장 그림"에 있다.
 - 대화에서 이름을 밝히기 전의 해원은 이름표가 "???"다. 그림은 `haewon_normal`이다.
 
 ## 스토리 바이블과 다른 점
