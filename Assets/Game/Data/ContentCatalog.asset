@@ -45,6 +45,14 @@ MonoBehaviour:
     puzzles: {fileID: 4900000, guid: f42e4c5dc4ba2c2439ad48d4b4619d16, type: 3}
     confronts: {fileID: 4900000, guid: 17430b2397a5e0d4f958bebb0176b78e, type: 3}
     chats: {fileID: 4900000, guid: 934a2a547504d1f42af2afcec7de0a6b, type: 3}
+  - id: ch5
+    chapter: {fileID: 4900000, guid: 7ac18bc46fc53a44caef520fc77c8fa8, type: 3}
+    evidence: {fileID: 4900000, guid: 1ebe699244ef2ee46a6f983c7e190191, type: 3}
+    locations: {fileID: 4900000, guid: c21af3a441612f441b0b88014e3d0bd4, type: 3}
+    dialogues: {fileID: 4900000, guid: 257ef684898c61745adbbd1f2e21aeac, type: 3}
+    puzzles: {fileID: 4900000, guid: e24fa52b5055a944aa4b8076c6932a04, type: 3}
+    confronts: {fileID: 4900000, guid: 94e0f998bca027b4d84c3bd4b6c71d05, type: 3}
+    chats: {fileID: 4900000, guid: 282ec636884c2954b8d726f3af73ee12, type: 3}
   finalArt:
   - {fileID: 21300000, guid: d6043f312f1d5014389a744b6b2d655c, type: 3}
   - {fileID: 21300000, guid: a924434342cb59f46ad845677a8abf82, type: 3}
@@ -55,6 +63,7 @@ MonoBehaviour:
   - {fileID: 21300000, guid: 74f6b0c5a5db12143bc748a99fd8de38, type: 3}
   - {fileID: 21300000, guid: baeb8ce3ae496d94c8a23f62c8e012db, type: 3}
   - {fileID: 21300000, guid: 5c960e66295b218498a8acc767a9e1e0, type: 3}
+  - {fileID: 21300000, guid: b047c3b3d1296a446b3113f85deee125, type: 3}
   - {fileID: 21300000, guid: f22f365fa22218b47b3fe0dd26a3ae49, type: 3}
   - {fileID: 21300000, guid: 544cf6636a12c344ea0c08d26faf274a, type: 3}
   - {fileID: 21300000, guid: fbc2fda3c64e2c445b50f3e22e96641b, type: 3}
