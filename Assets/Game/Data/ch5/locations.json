@@ -1,0 +1,140 @@
+[
+  { "id": "sec", "name": "비서실", "background": "bg_sec",
+    "unlock": "", "lockedLabel": "",
+    "enterOnce": "",
+    "hotspots": [
+      { "id": "computer", "label": "내 컴퓨터", "rect": [0.012, 0.47, 0.23, 0.52],
+        "reactions": [
+          { "if": "!has:silence", "dialogue": "sec_computer_form" },
+          { "if": "!flag:chat6_done & !has:offer", "dialogue": "sec_computer_13" },
+          { "if": "", "dialogue": "sec_computer_quiet" }
+        ] },
+      { "id": "cabinet", "label": "인사 캐비닛", "rect": [0.265, 0.255, 0.215, 0.635],
+        "reactions": [
+          { "if": "", "dialogue": "sec_cabinet" }
+        ] },
+      { "id": "door", "label": "회장실 문", "rect": [0.535, 0.05, 0.25, 0.81],
+        "reactions": [
+          { "if": "has:offer", "dialogue": "sec_door_after" },
+          { "if": "has:newroom & has:move_night & has:silence", "dialogue": "sec_door_enter" },
+          { "if": "", "dialogue": "sec_door_closed" }
+        ] },
+      { "id": "chief", "label": "비서실장 자리", "rect": [0.815, 0.66, 0.165, 0.19],
+        "reactions": [
+          { "if": "has:newroom", "dialogue": "sec_chief_after" },
+          { "if": "", "dialogue": "sec_chief" }
+        ] }
+    ] },
+
+  { "id": "corr", "name": "17층 복도", "background": "bg_corr_cart",
+    "unlock": "", "lockedLabel": "",
+    "enterOnce": "",
+    "hotspots": [
+      { "id": "door", "label": "1712호", "rect": [0.065, 0.0, 0.155, 0.92],
+        "reactions": [
+          { "if": "", "dialogue": "corr_door" }
+        ] },
+      { "id": "cart", "label": "청소 카트", "rect": [0.44, 0.48, 0.135, 0.42],
+        "reactions": [
+          { "if": "", "dialogue": "corr_cart" }
+        ] },
+      { "id": "wall", "label": "복도 끝", "rect": [0.455, 0.275, 0.19, 0.20],
+        "reactions": [
+          { "if": "", "dialogue": "corr_wall" }
+        ] },
+      { "id": "nanny", "label": "청소 여사님", "rect": [0.80, 0.27, 0.085, 0.73], "figure": "nanny_normal",
+        "reactions": [
+          { "if": "has:offer", "dialogue": "corr_nanny_after" },
+          { "if": "", "dialogue": "corr_nanny" }
+        ] }
+    ] },
+
+  { "id": "guard", "name": "지하 1층 경비실", "background": "bg_guard",
+    "unlock": "", "lockedLabel": "",
+    "enterOnce": "",
+    "hotspots": [
+      { "id": "chief", "label": "경비실장", "rect": [0.08, 0.30, 0.165, 0.70], "figure": "guard_normal",
+        "reactions": [
+          { "if": "has:move_night", "dialogue": "guard_chief_after" },
+          { "if": "", "dialogue": "guard_chief" }
+        ] },
+      { "id": "log", "label": "근무 지시표", "rect": [0.29, 0.62, 0.13, 0.20],
+        "reactions": [
+          { "if": "has:move_night", "dialogue": "guard_log_after" },
+          { "if": "", "dialogue": "guard_log" }
+        ] },
+      { "id": "cctv", "label": "CCTV 화면", "rect": [0.25, 0.165, 0.47, 0.39],
+        "reactions": [
+          { "if": "", "dialogue": "guard_cctv" }
+        ] },
+      { "id": "lost", "label": "분실물 선반", "rect": [0.81, 0.46, 0.175, 0.51],
+        "reactions": [
+          { "if": "", "dialogue": "guard_lost" }
+        ] }
+    ] },
+
+  { "id": "chair", "name": "회장실", "background": "bg_chairman",
+    "unlock": "has:newroom & has:move_night & has:silence", "lockedLabel": "회장님이 부르시면",
+    "enterOnce": "chair_enter",
+    "hotspots": [
+      { "id": "factory", "label": "벽의 사진", "rect": [0.08, 0.10, 0.20, 0.34],
+        "reactions": [
+          { "if": "", "dialogue": "chair_factory" }
+        ] },
+      { "id": "chairman", "label": "회장", "rect": [0.44, 0.14, 0.12, 0.86], "figure": "chairman_normal",
+        "reactions": [
+          { "if": "has:offer & has:report & !flag:asked_fire", "dialogue": "chair_fire" },
+          { "if": "has:offer", "dialogue": "chair_after" },
+          { "if": "", "dialogue": "chair_ask" }
+        ] },
+      { "id": "frame", "label": "책상 위의 액자", "rect": [0.64, 0.48, 0.12, 0.20],
+        "reactions": [
+          { "if": "", "dialogue": "chair_frame" }
+        ] }
+    ] },
+
+  { "id": "night", "name": "17층 복도, 밤", "background": "bg_corr_night",
+    "unlock": "has:offer", "lockedLabel": "회장님을 만난 뒤에",
+    "enterOnce": "night_enter",
+    "hotspots": [
+      { "id": "door", "label": "1712호", "rect": [0.11, 0.03, 0.165, 0.95],
+        "reactions": [
+          { "if": "", "dialogue": "night_door" }
+        ] },
+      { "id": "camera", "label": "천장 카메라", "rect": [0.345, 0.04, 0.075, 0.12],
+        "reactions": [
+          { "if": "", "dialogue": "night_camera" }
+        ] },
+      { "id": "wall", "label": "복도 끝", "rect": [0.46, 0.34, 0.30, 0.46],
+        "reactions": [
+          { "if": "", "dialogue": "night_wall" }
+        ] }
+    ] },
+
+  { "id": "room", "name": "1713호", "background": "bg_room",
+    "unlock": "flag:entered_night", "lockedLabel": "17층으로 올라가야",
+    "enterOnce": "room_enter",
+    "hotspots": [
+      { "id": "desk", "label": "책상", "rect": [0.01, 0.61, 0.25, 0.34],
+        "reactions": [
+          { "if": "", "dialogue": "room_desk" }
+        ] },
+      { "id": "photos", "label": "벽의 사진", "rect": [0.215, 0.19, 0.205, 0.41],
+        "reactions": [
+          { "if": "", "dialogue": "room_photos" }
+        ] },
+      { "id": "haewon", "label": "해원", "rect": [0.44, 0.20, 0.11, 0.80], "figure": "haewon_normal",
+        "reactions": [
+          { "if": "flag:seen_ending", "dialogue": "final_again" },
+          { "if": "", "dialogue": "final_first" }
+        ] },
+      { "id": "piano", "label": "피아노", "rect": [0.61, 0.43, 0.19, 0.50],
+        "reactions": [
+          { "if": "", "dialogue": "room_piano" }
+        ] },
+      { "id": "door", "label": "문", "rect": [0.825, 0.08, 0.13, 0.89],
+        "reactions": [
+          { "if": "", "dialogue": "room_door" }
+        ] }
+    ] }
+]

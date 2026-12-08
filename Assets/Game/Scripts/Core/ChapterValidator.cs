@@ -28,7 +28,7 @@ namespace Game.Core
         public static bool IsNeededToFinish(ChapterData d, string evidenceId)
         {
             var run = new Run(d, new List<string>());
-            return !run.Simulate(false, evidenceId).ended;
+            return !run.Simulate(false, evidenceId, true).ended;
         }
 
         public static List<string> Validate(ChapterData d)
@@ -165,6 +165,15 @@ namespace Game.Core
                 foreach (string id in c.requires)
                     if (!d.carriedEvidence.Exists(e => e.id == id))
                         Add($"chapter.json requires: \"{id}\"는 앞 장의 증거가 아니다.");
+                foreach (string id in c.mayHave)
+                {
+                    if (!d.carriedEvidence.Exists(e => e.id == id))
+                        Add($"chapter.json mayHave: \"{id}\"는 앞 장의 증거가 아니다.");
+                    if (c.requires.Contains(id))
+                        Add($"chapter.json mayHave: \"{id}\"는 requires에도 있다. 한쪽에만 적는다.");
+                }
+                foreach (string flag in c.mayHaveFlags)
+                    if (flag == "") Add("chapter.json mayHaveFlags: 빈 플래그가 있다.");
             }
 
             public void CheckLocations()
@@ -223,7 +232,29 @@ namespace Game.Core
                         if (string.IsNullOrWhiteSpace(line.text)) Add($"{w}: 본문이 빈 줄이 있다.");
 
                     CheckActions(dlg.then, w);
+                    CheckChoices(dlg, w);
                 }
+            }
+
+            // Answers at the end of a dialogue. There is always at least one to press, and nothing
+            // in "then" may take the screen away before they are offered.
+            void CheckChoices(DialogueDef dlg, string w)
+            {
+                if (dlg.choices.Count == 0) return;
+                if (dlg.choices.Select(c => c.label).Distinct().Count() < 2)
+                    Add($"{w}: 고르기에는 서로 다른 답이 두 개 이상 있어야 한다.");
+                if (!dlg.choices.Any(c => string.IsNullOrWhiteSpace(c.condition)))
+                    Add($"{w}: 고르기에는 조건이 없는 답이 하나는 있어야 한다. 그렇지 않으면 고를 것이 없을 수 있다.");
+                foreach (var c in dlg.choices)
+                {
+                    if (c.label == "") Add($"{w}: 글이 없는 답이 있다.");
+                    CheckCondition(c.condition, $"{w} 고르기 \"{c.label}\"");
+                    NeedDialogue(c.dialogue, $"{w} 고르기 \"{c.label}\"");
+                }
+                foreach (var a in dlg.then)
+                    if (a.type == ActionDef.GoTo || a.type == ActionDef.StartPuzzle ||
+                        a.type == ActionDef.StartConfront || a.type == ActionDef.EndChapter)
+                        Add($"{w}: 고르기가 있는 대화의 then에는 {a.type}을 쓸 수 없다. 고르기가 나오지 않는다.");
             }
 
             void CheckActions(List<ActionDef> actions, string w)
@@ -430,6 +461,7 @@ namespace Game.Core
                 }
                 foreach (var loc in d.locations) known.Add(GameState.EnteredFlag(loc.id));
                 foreach (var t in d.chapter.triggers) known.Add(GameState.FiredFlag(t.id));
+                foreach (string flag in d.chapter.mayHaveFlags) known.Add(flag);
                 foreach (string flag in usedFlags)
                     if (!known.Contains(flag)) Add($"조건식에 쓰인 플래그 \"{flag}\"를 설정하는 곳이 없다.");
             }
@@ -438,7 +470,7 @@ namespace Game.Core
 
             public void CheckReachability()
             {
-                var all = Simulate(false);
+                var all = Simulate(false, null, true);
                 foreach (var loc in d.locations)
                     if (!all.locations.Contains(loc.id)) Add($"장소 {loc.id}: 갈 수 없는 장소다. 잠금 조건을 채울 방법이 없다.");
                 foreach (var e in d.evidence)
@@ -452,7 +484,9 @@ namespace Game.Core
                 foreach (var dlg in d.dialogues)
                     if (!all.dialogues.Contains(dlg.id)) Add($"대화 {dlg.id}: 어디에서도 재생되지 않는다.");
                 if (!all.ended) Add("이 장을 끝낼 방법이 없다. endChapter에 닿는 길이 없다.");
-                else if (!Simulate(true).ended)
+                else if (!Simulate(false, null, false).ended)
+                    Add("앞 장에서 얻었을 수도 있는 것(mayHave, mayHaveFlags) 없이는 이 장을 끝낼 수 없다.");
+                else if (!Simulate(true, null, false).ended)
                     Add("선택 사항인 추궁(optional)을 하지 않으면 이 장을 끝낼 수 없다.");
             }
 
@@ -474,12 +508,18 @@ namespace Game.Core
             // Collects everything a player could ever reach. A negated term (!has:, !flag:) counts as
             // possible, because there is some earlier moment when the player does not have it yet.
             // banned: a piece of evidence to pretend can never be had, to see whether the chapter needs it.
-            public Reached Simulate(bool skipOptionalConfronts, string banned = null)
+            // withMaybe: also count what the player may or may not bring from earlier chapters.
+            public Reached Simulate(bool skipOptionalConfronts, string banned = null, bool withMaybe = false)
             {
                 bannedEvidence = banned;
                 var r = new Reached();
                 // What the chapter is promised from earlier chapters is in hand from the start.
                 foreach (string id in d.chapter.requires) r.evidence.Add(id);
+                if (withMaybe)
+                {
+                    foreach (string id in d.chapter.mayHave) r.evidence.Add(id);
+                    foreach (string flag in d.chapter.mayHaveFlags) r.flags.Add(flag);
+                }
                 Play(r, d.chapter.intro, skipOptionalConfronts);
                 r.locations.Add(d.chapter.startLocation);
 
@@ -502,6 +542,13 @@ namespace Game.Core
                         if (!Possible(r, t.condition)) continue;
                         r.flags.Add(GameState.FiredFlag(t.id));
                         Play(r, t.dialogue, skipOptionalConfronts);
+                    }
+                    // An answer may open later than the dialogue that offers it was first heard.
+                    foreach (var dlg in d.dialogues)
+                    {
+                        if (dlg.choices.Count == 0 || !r.dialogues.Contains(dlg.id)) continue;
+                        foreach (var choice in dlg.choices)
+                            if (Possible(r, choice.condition)) Play(r, choice.dialogue, skipOptionalConfronts);
                     }
                     foreach (var c in d.confronts)
                     {

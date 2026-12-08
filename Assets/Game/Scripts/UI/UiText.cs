@@ -39,6 +39,9 @@ namespace Game.UI
         /// <summary>Written in red pen beside a statement the evidence contradicts.</summary>
         public const string ContradictionNote = "앞뒤가 맞지 않는다";
 
+        /// <summary>Shown in the dialogue box while the player picks an answer at the end of a dialogue.</summary>
+        public const string ChoicePrompt = "어느 쪽으로 할지 고른다.";
+
         public const string ChatTitle = "사내 익명 게시판";
         public const string ChatPrompt = "화면을 누르면 다음 메시지가 나온다.";
         public const string ChatChoose = "보낼 말을 고른다.";

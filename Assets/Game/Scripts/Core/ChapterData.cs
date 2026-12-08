@@ -135,6 +135,8 @@ namespace Game.Core
                 next = Str(o, "next", w),
             };
             foreach (object n in Arr(Get(o, "requires"), w + " requires")) def.requires.Add(AsString(n, w + " requires"));
+            foreach (object n in Arr(Get(o, "mayHave"), w + " mayHave")) def.mayHave.Add(AsString(n, w + " mayHave"));
+            foreach (object n in Arr(Get(o, "mayHaveFlags"), w + " mayHaveFlags")) def.mayHaveFlags.Add(AsString(n, w + " mayHaveFlags"));
             foreach (object n in Arr(Get(o, "triggers"), w + " triggers"))
             {
                 var t = Obj(n, w + " triggers");
@@ -228,6 +230,16 @@ namespace Game.Core
                 });
             }
             def.then.AddRange(ParseActions(o, w));
+            foreach (object n in Arr(Get(o, "choices"), w + " choices"))
+            {
+                var c = Obj(n, w + " choices");
+                def.choices.Add(new ChoiceDef
+                {
+                    label = Str(c, "label", w),
+                    condition = Str(c, "if", w),
+                    dialogue = Str(c, "dialogue", w),
+                });
+            }
             return def;
         }
 

@@ -22,6 +22,8 @@ namespace Game.Core
         Chat,
         Title,
         Ending,
+        /// <summary>Waiting for the player to pick one of the answers a dialogue ends with.</summary>
+        Choice,
     }
 
     /// <summary>
@@ -262,6 +264,8 @@ namespace Game.Core
             ending.Hide();
             CurrentEndingCard = null;
             afterEndingCard = null;
+            offeredChoices.Clear();
+            afterChoice = null;
         }
 
         // The status bar names the place only while the scene shows that place. A dialogue that
@@ -292,7 +296,52 @@ namespace Game.Core
             Mode = GameMode.Dialogue;
             explore.Hide();
             choices.Clear();
-            dialogue.Play(def, () => RunActions(def.then, 0, finished));
+            if (def.choices.Count == 0) dialogue.Play(def, () => RunActions(def.then, 0, finished));
+            else dialogue.Play(def, () => RunActions(def.then, 0, () => OfferChoices(def, finished)));
+        }
+
+        /// <summary>The answers on offer at the end of a dialogue, or an empty list.</summary>
+        public IReadOnlyList<ChoiceDef> DialogueChoices => offeredChoices;
+        readonly List<ChoiceDef> offeredChoices = new List<ChoiceDef>();
+        Action afterChoice;
+
+        // The dialogue's last question stays open until one answer is picked. Nothing is lost by
+        // closing the game here: the save is from before the dialogue.
+        void OfferChoices(DialogueDef def, Action finished)
+        {
+            offeredChoices.Clear();
+            offeredChoices.AddRange(ExploreRules.ChoicesFor(def, State));
+            if (offeredChoices.Count == 0)
+            {
+                finished?.Invoke();
+                return;
+            }
+            Mode = GameMode.Choice;
+            afterChoice = finished;
+            dialogue.View.ShowPrompt(UiText.ChoicePrompt);
+            choices.Show(offeredChoices.Select((c, index) => new Choice(c.label, () => ChooseAnswer(index))));
+        }
+
+        /// <summary>Picks one of the offered answers and plays its dialogue.</summary>
+        public void ChooseAnswer(int index)
+        {
+            if (Mode != GameMode.Choice || notebook.IsOpen) return;
+            if (index < 0 || index >= offeredChoices.Count) return;
+            var choice = offeredChoices[index];
+            var finished = afterChoice;
+            offeredChoices.Clear();
+            afterChoice = null;
+            choices.Clear();
+            PlayDialogue(choice.dialogue, finished);
+        }
+
+        /// <summary>Picks the offered answer with this label. False when it is not on offer.</summary>
+        public bool ChooseAnswer(string label)
+        {
+            int index = offeredChoices.FindIndex(c => c.label == label);
+            if (Mode != GameMode.Choice || index < 0) return false;
+            ChooseAnswer(index);
+            return true;
         }
 
         void RunActions(List<ActionDef> actions, int from, Action finished)

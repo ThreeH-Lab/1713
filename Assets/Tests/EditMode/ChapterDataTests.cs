@@ -132,6 +132,73 @@ namespace Game.Tests
         }
 
         [Test]
+        public void Chapter5HasExpectedContent()
+        {
+            var data = ChapterLoader.LoadFolder(Path.Combine(DataRoot, "ch5"));
+            Assert.That(data.chapter.next, Is.EqualTo(""), "5장이 마지막 장이다.");
+            Assert.That(data.evidence.Select(e => e.id), Is.EqualTo(new[] { "newroom", "move_night", "silence", "offer" }));
+            Assert.That(data.locations.Select(l => l.id), Is.EqualTo(new[] { "sec", "corr", "guard", "chair", "night", "room" }));
+            Assert.That(data.puzzles.Select(p => p.number), Is.EqualTo(new[] { 12, 13, 14 }));
+            Assert.That(data.puzzles.Select(p => p.type),
+                Is.EqualTo(new[] { PuzzleDef.PickOne, PuzzleDef.OrderCards, PuzzleDef.MatchPairs }));
+
+            // What the chapter leans on must be in hand; what it only looks at may be missing.
+            Assert.That(data.chapter.requires, Is.EqualTo(new[] { "drafts", "haewon", "sister" }));
+            Assert.That(data.chapter.mayHave, Is.EqualTo(new[] { "report" }));
+            Assert.That(data.chapter.mayHaveFlags, Is.EqualTo(new[] { "chat4_done", "chat5_done", "stayed" }));
+
+            // The chairman has to be questioned: the offer comes out of it.
+            var confront = data.FindConfront("c_chairman");
+            Assert.That(confront.optional, Is.False);
+            Assert.That(confront.stages.Select(s => s.statements.Single(st => st.contradiction != "").contradiction),
+                Is.EqualTo(new[] { "haewon", "drafts", "sister", "newroom" }));
+
+            // Four endings, all cards. Each one is followed by the record that it was seen.
+            Assert.That(data.chapter.endings.Select(e => e.id), Is.EqualTo(new[] { "expose", "silence", "inherit", "truth" }));
+            foreach (string id in new[] { "expose", "silence", "inherit", "truth" })
+            {
+                var scene = data.FindDialogue("end_" + id);
+                Assert.That(scene.then.Select(a => a.type),
+                    Is.EqualTo(new[] { ActionDef.ShowEnding, ActionDef.SetFlag, ActionDef.SetFlag }), id);
+                Assert.That(scene.then[0].id, Is.EqualTo(id));
+                Assert.That(scene.then[2].id, Is.EqualTo("seen_ending"));
+            }
+
+            // The true ending asks for the report and for everything she said to have been heard.
+            var first = data.FindDialogue("final_first");
+            Assert.That(first.choices.First(c => c.dialogue == "end_truth").condition,
+                Is.EqualTo("has:report & flag:chat4_done & flag:chat5_done & flag:stayed"));
+            Assert.That(first.choices.Any(c => c.dialogue == "closing"), Is.False, "결말을 하나 보기 전에는 마칠 수 없다.");
+            Assert.That(data.FindDialogue("final_again").choices.Last().dialogue, Is.EqualTo("closing"));
+        }
+
+        [Test]
+        public void AnswerThatLeadsNowhereIsCaught()
+        {
+            var files = ChapterLoader.ReadFolder(Path.Combine(DataRoot, "ch5"));
+            files.dialogues = Replace(files.dialogues, "\"dialogue\": \"end_silence\" }", "\"dialogue\": \"nowhere\" }");
+            AssertHasError(files, "없는 대화 id \"nowhere\"");
+        }
+
+        [Test]
+        public void ChoiceWithNoAnswerAlwaysOnOfferIsCaught()
+        {
+            var files = ChapterLoader.ReadFolder(Path.Combine(DataRoot, "ch5"));
+            files.dialogues = Replace(files.dialogues, "{ \"label\": \"세상에 알린다\", \"dialogue\"", "{ \"label\": \"세상에 알린다\", \"if\": \"has:offer\", \"dialogue\"");
+            files.dialogues = Replace(files.dialogues, "{ \"label\": \"제안을 받는다\", \"dialogue\"", "{ \"label\": \"제안을 받는다\", \"if\": \"has:offer\", \"dialogue\"");
+            files.dialogues = Replace(files.dialogues, "{ \"label\": \"내가 남는다\", \"dialogue\"", "{ \"label\": \"내가 남는다\", \"if\": \"has:offer\", \"dialogue\"");
+            AssertHasError(files, "조건이 없는 답이 하나는 있어야 한다");
+        }
+
+        [Test]
+        public void MayHaveMustNameEarlierEvidence()
+        {
+            var files = ChapterLoader.ReadFolder(Path.Combine(DataRoot, "ch5"));
+            files.chapter = Replace(files.chapter, "\"mayHave\": [ \"report\" ]", "\"mayHave\": [ \"offer\" ]");
+            AssertHasError(files, "mayHave: \"offer\"는 앞 장의 증거가 아니다");
+        }
+
+        [Test]
         public void Chapter4HasExpectedContent()
         {
             var data = ChapterLoader.LoadFolder(Path.Combine(DataRoot, "ch4"));

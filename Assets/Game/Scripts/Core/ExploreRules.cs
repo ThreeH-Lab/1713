@@ -44,6 +44,22 @@ namespace Game.Core
             return options;
         }
 
+        /// <summary>
+        /// The answers offered at the end of a dialogue right now. Answers that share a label
+        /// are one button: the first of them whose condition holds is the one offered.
+        /// </summary>
+        public static List<ChoiceDef> ChoicesFor(DialogueDef dialogue, GameState state)
+        {
+            var offered = new List<ChoiceDef>();
+            foreach (var choice in dialogue.choices)
+            {
+                if (!Condition.Evaluate(choice.condition, state)) continue;
+                if (offered.Exists(c => c.label == choice.label)) continue;
+                offered.Add(choice);
+            }
+            return offered;
+        }
+
         /// <summary>First trigger that has not fired yet and whose condition holds, or null.</summary>
         public static TriggerDef PendingTrigger(ChapterData data, GameState state)
         {

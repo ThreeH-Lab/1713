@@ -1,0 +1,41 @@
+[
+  { "id": "c_chairman", "target": "회장", "portrait": "chairman", "optional": false,
+    "stages": [
+      { "statements": [
+          { "text": "17층 끝은 설비실이네. 도면에 없는 건 보안 때문이고.",
+            "press": "c_chairman_press11" },
+          { "text": "그 벽 뒤에 누가 산다는 건 오래된 괴담일세.",
+            "press": "c_chairman_press12", "contradiction": "haewon" },
+          { "text": "자네가 본 건 잊는 게 좋네. 자네를 위해서 하는 말이야.",
+            "press": "c_chairman_press13" }
+        ],
+        "wrongEvidence": "c_chairman_wrong",
+        "win": "c_chairman_win1" },
+      { "statements": [
+          { "text": "그 아이를 숨긴 건 지키려던 걸세. 세상이 그 아이를 가만두지 않았을 테니.",
+            "press": "c_chairman_press21" },
+          { "text": "이 회사는 내가 일으켰네. 지시서 한 장 한 장을 내 손으로 써서.",
+            "press": "c_chairman_press22", "contradiction": "drafts" },
+          { "text": "그 아이는 그 방에서 부족한 것 없이 지냈네.",
+            "press": "c_chairman_press23" }
+        ],
+        "wrongEvidence": "c_chairman_wrong",
+        "win": "c_chairman_win2" },
+      { "statements": [
+          { "text": "무덤 일은 착오였네. 그날은 모두가 경황이 없었어.",
+            "press": "c_chairman_press31", "contradiction": "sister" },
+          { "text": "자네 가족에게는 할 도리를 다했네. 장학금이 그래서 나간 걸세.",
+            "press": "c_chairman_press32" }
+        ],
+        "wrongEvidence": "c_chairman_wrong",
+        "win": "c_chairman_win3" },
+      { "statements": [
+          { "text": "그 아이는 스스로 남은 걸세. 스무 살에 열쇠를 줬네.",
+            "press": "c_chairman_press41" },
+          { "text": "이제 다 끝나네. 이 건물은 모레 헐리고, 그 방도 같이 없어지지.",
+            "press": "c_chairman_press42", "contradiction": "newroom" }
+        ],
+        "wrongEvidence": "c_chairman_wrong",
+        "win": "c_chairman_win4" }
+    ] }
+]

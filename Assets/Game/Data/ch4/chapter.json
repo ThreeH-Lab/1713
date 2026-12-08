@@ -4,6 +4,7 @@
   "title": "1713호",
   "intro": "intro",
   "startLocation": "sec",
+  "next": "ch5",
   "requires": [ "former_talk", "driver", "files" ],
   "triggers": [
     { "id": "night_falls", "if": "has:thursday", "dialogue": "night_falls" },

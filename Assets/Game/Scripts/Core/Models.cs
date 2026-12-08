@@ -18,6 +18,13 @@ namespace Game.Core
         /// must be something the earlier chapter cannot be finished without.
         /// </summary>
         public List<string> requires = new List<string>();
+        /// <summary>
+        /// Evidence of earlier chapters the player may or may not hold. The chapter may look at it
+        /// in a condition, but must be finishable without it.
+        /// </summary>
+        public List<string> mayHave = new List<string>();
+        /// <summary>Flags of earlier chapters the player may or may not have. Same rule as mayHave.</summary>
+        public List<string> mayHaveFlags = new List<string>();
         public List<TriggerDef> triggers = new List<TriggerDef>();
         public EndingDef ending = new EndingDef();
         /// <summary>Endings that can be shown in the middle of the chapter without closing it.</summary>
@@ -97,6 +104,22 @@ namespace Game.Core
         public string id = "";
         public List<LineDef> lines = new List<LineDef>();
         public List<ActionDef> then = new List<ActionDef>();
+        /// <summary>
+        /// Answers the player picks from once the lines and "then" are done. Empty for an
+        /// ordinary dialogue. Each answer plays a dialogue of its own.
+        /// </summary>
+        public List<ChoiceDef> choices = new List<ChoiceDef>();
+    }
+
+    /// <summary>One answer at the end of a dialogue.</summary>
+    public sealed class ChoiceDef
+    {
+        /// <summary>What the button says.</summary>
+        public string label = "";
+        /// <summary>The answer is offered only while this holds. Empty means always.</summary>
+        public string condition = "";
+        /// <summary>The dialogue played when this answer is picked.</summary>
+        public string dialogue = "";
     }
 
     public sealed class LineDef
