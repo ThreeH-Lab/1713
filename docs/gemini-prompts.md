@@ -927,9 +927,15 @@ The new things must not cover or touch the monitor, the filing cabinet drawers, 
 
 ### 인물 (2장)
 
+두 요청 모두 **그림을 첨부해야 한다.** 프롬프트의 "the attached character image"가 그 그림이다. 영어 프롬프트에 파일 이름을 적어도 Gemini는 그 파일을 모른다. 글만 넣으면 사람을 새로 지어내서 다른 얼굴이 나온다.
+
+- 첨부할 그림은 초록 배경이 남아 있는 원본이다. `Assets/Game/Art/Final/`의 PNG는 배경을 투명하게 뺀 그림이라 프롬프트의 "same flat green background"와 맞지 않는다.
+- 새 대화에서 뽑는다. 다른 그림을 뽑던 대화에 이어서 하면 그쪽 그림이 섞인다.
+- 첨부했는데도 사람이 달라지면 프롬프트 맨 앞에 `This is an edit, not a new drawing. Do not redraw the character.`를 더한다.
+
 #### `chairman_troubled` 회장, 웃음이 사라진 얼굴
 
-게임에 넣은 `chairman_normal`을 첨부하고 요청한다. 회장은 석 달 동안 한 번도 웃음을 거두지 않은 사람이다. 이 그림은 추궁에서 사실이 하나씩 드러날 때와, 진엔딩에서 방 밖의 딸을 볼 때 쓴다.
+`C:\Users\Hojun\Downloads\1713-assets\chairman_normal.webp`(원본)를 첨부하고 요청한다. 회장은 석 달 동안 한 번도 웃음을 거두지 않은 사람이다. 이 그림은 추궁에서 사실이 하나씩 드러날 때와, 진엔딩에서 방 밖의 딸을 볼 때 쓴다.
 
 ```
 Edit the attached character image. Keep everything exactly the same: the same person, the same hair, the same suit, the same pose, the same framing, the same size and position in the frame, the same flat green background.
@@ -939,7 +945,7 @@ Change only the face: the warm, fatherly smile is completely gone. His mouth is 
 
 #### `haewon_soft` 해원, 옅게 웃는 얼굴
 
-게임에 넣은 `haewon_normal`을 첨부하고 요청한다. 진엔딩의 마지막 장면, 묘지에서 한 번 쓴다. 28년 만에 밖에 선 사람이다.
+`C:\Users\Hojun\Downloads\1713-assets\haewon_normal.webp`(원본)를 첨부하고 요청한다. 진엔딩의 마지막 장면, 묘지에서 한 번 쓴다. 28년 만에 밖에 선 사람이다.
 
 ```
 Edit the attached character image. Keep everything exactly the same: the same person, the same hair, the same clothes, the same pose, the same framing, the same size and position in the frame, the same flat green background.
