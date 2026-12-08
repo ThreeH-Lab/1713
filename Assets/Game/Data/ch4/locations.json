@@ -64,7 +64,7 @@
         "reactions": [
           { "if": "", "dialogue": "lobby_elevator" }
         ] },
-      { "id": "gate", "label": "정문", "rect": [0.50, 0.35, 0.26, 0.30],
+      { "id": "gate", "label": "정문", "rect": [0.50, 0.35, 0.245, 0.30],
         "reactions": [
           { "if": "flag:seen_dropout", "dialogue": "lobby_gate_seen" },
           { "if": "", "dialogue": "lobby_gate" }
@@ -98,7 +98,7 @@
     "unlock": "has:door", "lockedLabel": "문을 찾아야",
     "enterOnce": "room_enter",
     "hotspots": [
-      { "id": "desk", "label": "책상", "rect": [0.01, 0.48, 0.24, 0.47],
+      { "id": "desk", "label": "책상", "rect": [0.01, 0.61, 0.25, 0.34],
         "reactions": [
           { "if": "has:drafts", "dialogue": "room_desk_after" },
           { "if": "", "dialogue": "room_desk" }
