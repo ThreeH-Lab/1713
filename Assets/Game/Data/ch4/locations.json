@@ -60,16 +60,16 @@
     "unlock": "has:thursday", "lockedLabel": "밤이 되면",
     "enterOnce": "lobby_enter",
     "hotspots": [
-      { "id": "elevator", "label": "엘리베이터", "rect": [0.10, 0.10, 0.25, 0.80],
+      { "id": "elevator", "label": "엘리베이터", "rect": [0.085, 0.13, 0.225, 0.68],
         "reactions": [
           { "if": "", "dialogue": "lobby_elevator" }
         ] },
-      { "id": "gate", "label": "정문", "rect": [0.45, 0.20, 0.25, 0.55],
+      { "id": "gate", "label": "정문", "rect": [0.50, 0.35, 0.26, 0.30],
         "reactions": [
           { "if": "flag:seen_dropout", "dialogue": "lobby_gate_seen" },
           { "if": "", "dialogue": "lobby_gate" }
         ] },
-      { "id": "desk", "label": "안내 데스크", "rect": [0.75, 0.50, 0.22, 0.40],
+      { "id": "desk", "label": "안내 데스크", "rect": [0.75, 0.50, 0.24, 0.45],
         "reactions": [
           { "if": "", "dialogue": "lobby_desk" }
         ] }
@@ -79,15 +79,15 @@
     "unlock": "flag:went_up", "lockedLabel": "엘리베이터로",
     "enterOnce": "night_enter",
     "hotspots": [
-      { "id": "door", "label": "1712호", "rect": [0.065, 0.0, 0.155, 0.92],
+      { "id": "door", "label": "1712호", "rect": [0.11, 0.03, 0.165, 0.95],
         "reactions": [
           { "if": "", "dialogue": "night_door" }
         ] },
-      { "id": "camera", "label": "천장 카메라", "rect": [0.28, 0.0, 0.10, 0.14],
+      { "id": "camera", "label": "천장 카메라", "rect": [0.345, 0.04, 0.075, 0.12],
         "reactions": [
           { "if": "", "dialogue": "night_camera" }
         ] },
-      { "id": "wall", "label": "복도 끝", "rect": [0.455, 0.275, 0.19, 0.40],
+      { "id": "wall", "label": "복도 끝", "rect": [0.46, 0.34, 0.30, 0.46],
         "reactions": [
           { "if": "has:door", "dialogue": "night_wall_open" },
           { "if": "", "dialogue": "night_wall" }
@@ -98,17 +98,17 @@
     "unlock": "has:door", "lockedLabel": "문을 찾아야",
     "enterOnce": "room_enter",
     "hotspots": [
-      { "id": "desk", "label": "책상", "rect": [0.05, 0.50, 0.22, 0.40],
+      { "id": "desk", "label": "책상", "rect": [0.01, 0.48, 0.24, 0.47],
         "reactions": [
           { "if": "has:drafts", "dialogue": "room_desk_after" },
           { "if": "", "dialogue": "room_desk" }
         ] },
-      { "id": "photos", "label": "벽의 사진", "rect": [0.28, 0.08, 0.14, 0.40],
+      { "id": "photos", "label": "벽의 사진", "rect": [0.215, 0.19, 0.205, 0.41],
         "reactions": [
           { "if": "has:sister", "dialogue": "room_photos_after" },
           { "if": "", "dialogue": "room_photos" }
         ] },
-      { "id": "haewon", "label": "해원", "rect": [0.44, 0.20, 0.10, 0.80], "figure": "haewon_normal",
+      { "id": "haewon", "label": "해원", "rect": [0.44, 0.20, 0.11, 0.80], "figure": "haewon_normal",
         "reactions": [
           { "if": "flag:confessed", "dialogue": "room_haewon_after" },
           { "if": "has:sister", "dialogue": "room_haewon_confess" },
@@ -116,13 +116,13 @@
           { "if": "has:drafts", "dialogue": "room_haewon_truth" },
           { "if": "", "dialogue": "room_haewon_first" }
         ] },
-      { "id": "piano", "label": "피아노", "rect": [0.62, 0.35, 0.20, 0.55],
+      { "id": "piano", "label": "피아노", "rect": [0.61, 0.43, 0.19, 0.50],
         "reactions": [
           { "if": "flag:stayed", "dialogue": "room_piano_after" },
           { "if": "flag:confessed", "dialogue": "room_piano_stay" },
           { "if": "", "dialogue": "room_piano" }
         ] },
-      { "id": "door", "label": "문", "rect": [0.86, 0.10, 0.12, 0.80],
+      { "id": "door", "label": "문", "rect": [0.825, 0.08, 0.13, 0.89],
         "reactions": [
           { "if": "", "dialogue": "room_door" }
         ] }
@@ -132,16 +132,16 @@
     "unlock": "flag:confessed", "lockedLabel": "아직 갈 이유가 없다",
     "enterOnce": "advisor_enter",
     "hotspots": [
-      { "id": "award", "label": "표창장", "rect": [0.15, 0.10, 0.14, 0.30],
+      { "id": "award", "label": "표창장", "rect": [0.072, 0.10, 0.115, 0.28],
         "reactions": [
           { "if": "", "dialogue": "advisor_award" }
         ] },
-      { "id": "advisor", "label": "고문", "rect": [0.45, 0.22, 0.10, 0.78], "figure": "advisor_normal",
+      { "id": "advisor", "label": "고문", "rect": [0.38, 0.14, 0.12, 0.86], "figure": "advisor_normal",
         "reactions": [
           { "if": "has:report", "dialogue": "advisor_after" },
           { "if": "", "dialogue": "advisor_ask" }
         ] },
-      { "id": "safe", "label": "금고", "rect": [0.80, 0.55, 0.15, 0.40],
+      { "id": "safe", "label": "금고", "rect": [0.81, 0.59, 0.15, 0.40],
         "reactions": [
           { "if": "has:report", "dialogue": "advisor_safe_open" },
           { "if": "", "dialogue": "advisor_safe" }
