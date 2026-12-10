@@ -23,11 +23,11 @@ namespace Game.Tests
         {
             PressToEnd();
             root.EndChapter();
-            root.LeaveEnding();
+            LeaveClosing();
             PressToEnd();
             Assert.That(root.Data.chapter.id, Is.EqualTo("ch2"));
             root.EndChapter();
-            root.LeaveEnding();
+            LeaveClosing();
             PressToEnd();
             Assert.That(root.Data.chapter.id, Is.EqualTo("ch3"));
             Assert.That(root.Mode, Is.EqualTo(GameMode.Explore));

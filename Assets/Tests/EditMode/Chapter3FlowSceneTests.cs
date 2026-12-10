@@ -71,7 +71,7 @@ namespace Game.Tests
             root.PressHotspot("wall");
             PressToEnd();
             Assert.That(root.Mode, Is.EqualTo(GameMode.Ending));
-            root.LeaveEnding();
+            LeaveClosing();
             PressToEnd();
 
             Assert.That(root.Data.chapter.id, Is.EqualTo("ch2"));
@@ -83,7 +83,7 @@ namespace Game.Tests
             root.PressHotspot("wall");
             PressToEnd();
             Assert.That(root.Mode, Is.EqualTo(GameMode.Ending));
-            root.LeaveEnding();
+            LeaveClosing();
             PressToEnd();
 
             Assert.That(root.Data.chapter.id, Is.EqualTo("ch3"));
@@ -192,7 +192,7 @@ namespace Game.Tests
             foreach (string id in new[] { "plan", "loop", "driver", "father", "files" })
                 Assert.That(root.Ending.List, Does.Contain(root.Data.FindEvidence(id).name));
 
-            root.LeaveEnding();
+            LeaveClosing();
             Assert.That(root.Data.chapter.id, Is.EqualTo("ch4"), "3장이 끝나면 4장으로 넘어간다.");
             Assert.That(root.Mode, Is.EqualTo(GameMode.Dialogue));
         }

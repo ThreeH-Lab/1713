@@ -142,6 +142,13 @@ namespace Game.Tests
                 root.Puzzle.Board<PickOneBoard>().Pick(puzzle.options.FindIndex(o => o.correct));
         }
 
+        /// <summary>The closing screen's button, pressed until the screen is left: past the card about the next chapter too.</summary>
+        protected void LeaveClosing()
+        {
+            root.LeaveEnding();
+            if (root.ShowingPreview) root.LeaveEnding();
+        }
+
         protected string[] HotspotIds() => root.Explore.Buttons.Select(b => b.Id).ToArray();
 
         protected string FirstLineOf(string dialogueId) => root.Data.FindDialogue(dialogueId).lines[0].text;

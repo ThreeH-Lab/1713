@@ -171,7 +171,7 @@ namespace Game.Tests
             Assert.That(root.Ending.ButtonLabel, Is.EqualTo("로비로 돌아간다"));
             Assert.That(root.Ending.Count, Is.EqualTo(""));
 
-            root.LeaveEnding();
+            LeaveClosing();
             Assert.That(root.Mode, Is.EqualTo(GameMode.Explore));
             Assert.That(root.Data.chapter.id, Is.EqualTo("ch4"));
             Assert.That(root.State.location, Is.EqualTo("lobby"));

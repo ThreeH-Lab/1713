@@ -10,6 +10,7 @@
     { "id": "all_clues", "if": "has:flight & has:loop & has:parcel", "dialogue": "all_clues" }
   ],
   "ending": {
+    "preview": "입사 두 달째. 자리는 비서실로 옮겨졌다.\n회장님은 매일 아침 안부를 물으신다.\n본사 앞에 28년째 서 있는 노인을, 나는 처음으로 똑바로 본다.\n\n다음 장 「들킨다」",
     "title": "비서실로",
     "body": "회장님이 내 이름을 기억하신다. 벽 너머의 그 사람도 내 이름을 안다."
   }

@@ -21,6 +21,11 @@ namespace Game.UI
         [SerializeField] float sfxVolume = 0.9f;
 
         AudioSource current;
+        float duckUntil;
+
+        /// <summary>Pulls the music down for a moment, so what happens on screen is heard alone.</summary>
+        public void Duck(float seconds) => duckUntil = Time.unscaledTime + seconds;
+        public bool Ducked => Time.unscaledTime < duckUntil;
         bool muted;
         bool loaded;
 
@@ -90,6 +95,7 @@ namespace Game.UI
         void Fade(AudioSource source, float step)
         {
             float target = source == current && source.clip != null ? musicVolume : 0;
+            if (Ducked) { target *= 0.12f; step *= 6f; }
             source.volume = Mathf.MoveTowards(source.volume, target, step);
             if (source != current && source.volume <= 0 && source.isPlaying) source.Stop();
         }

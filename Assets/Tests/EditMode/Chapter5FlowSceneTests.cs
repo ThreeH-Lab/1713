@@ -128,7 +128,7 @@ namespace Game.Tests
 
         void ComeBackFromTheCard(string seenFlag)
         {
-            root.LeaveEnding();
+            LeaveClosing();
             PressToEnd();
             Assert.That(root.Mode, Is.EqualTo(GameMode.Explore));
             Assert.That(root.State.location, Is.EqualTo("room"), "결말을 본 뒤에는 그 밤의 방으로 돌아온다.");
@@ -175,7 +175,7 @@ namespace Game.Tests
             Assert.That(root.Ending.Count, Is.EqualTo("수첩에 남은 증거 24/30"));
             Assert.That(root.Ending.ButtonLabel, Is.EqualTo(UiText.BackToTitle), "5장이 마지막 장이다.");
 
-            root.LeaveEnding();
+            LeaveClosing();
             Assert.That(root.Mode, Is.EqualTo(GameMode.Title));
         }
 

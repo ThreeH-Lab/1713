@@ -63,7 +63,7 @@ namespace Game.Tests
 
             root.Play(Leaving(), root.ShowExplore);
             PressToEnd();
-            root.LeaveEnding();
+            LeaveClosing();
 
             Assert.That(root.Mode, Is.EqualTo(GameMode.Explore));
             Assert.That(root.CurrentEndingCard, Is.Null);
@@ -80,12 +80,12 @@ namespace Game.Tests
         {
             root.Play(Leaving(), root.ShowExplore);
             PressToEnd();
-            root.LeaveEnding();
+            LeaveClosing();
 
             root.EndChapter();
             Assert.That(root.CurrentEndingCard, Is.Null);
             Assert.That(root.Ending.Title, Is.EqualTo(root.Data.chapter.ending.title));
-            root.LeaveEnding();
+            LeaveClosing();
             PressToEnd();
             Assert.That(root.Data.chapter.id, Is.EqualTo("ch2"));
         }

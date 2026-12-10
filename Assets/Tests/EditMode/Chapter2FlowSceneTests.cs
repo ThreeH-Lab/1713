@@ -58,7 +58,7 @@ namespace Game.Tests
         void EnterChapter2(int chat1Answer = 0)
         {
             PlayChapter1();
-            root.LeaveEnding();
+            LeaveClosing();
             Assert.That(root.Data.chapter.id, Is.EqualTo("ch2"));
             for (int guard = 0; guard < 200 && root.Dialogue.IsPlaying; guard++) PressThroughLine();
             Assert.That(root.Mode, Is.EqualTo(GameMode.Chat));
@@ -132,7 +132,7 @@ namespace Game.Tests
             foreach (string id in new[] { "note", "flight", "sheet" })
                 Assert.That(root.Ending.List, Does.Contain(root.Data.FindEvidence(id).name));
 
-            root.LeaveEnding();
+            LeaveClosing();
             Assert.That(root.Data.chapter.id, Is.EqualTo("ch3"), "2장이 끝나면 3장으로 넘어간다.");
         }
 

@@ -70,7 +70,7 @@ namespace Game.Tests
         protected void LeaveTheClosingScreen(string nextChapter)
         {
             Assert.That(root.Mode, Is.EqualTo(GameMode.Ending));
-            root.LeaveEnding();
+            LeaveClosing();
             PressToEnd();
             Assert.That(root.Data.chapter.id, Is.EqualTo(nextChapter));
             Assert.That(root.Mode, Is.EqualTo(GameMode.Explore));

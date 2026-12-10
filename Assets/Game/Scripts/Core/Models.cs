@@ -62,6 +62,23 @@ namespace Game.Core
         public string body = "";
         /// <summary>Music on the closing screen. "" keeps what was playing.</summary>
         public string music = "";
+        /// <summary>A few lines about what comes next, shown on a card of its own before the next chapter. "" shows no card.</summary>
+        public string preview = "";
+    }
+
+    /// <summary>
+    /// Two pieces of evidence that mean something together. Joining them in the notebook plays
+    /// a short scene and leaves a note there. Nothing in the story waits for it.
+    /// </summary>
+    public sealed class LinkDef
+    {
+        public string id = "";
+        public string a = "";
+        public string b = "";
+        /// <summary>What the player worked out, in one or two sentences. Kept in the notebook.</summary>
+        public string note = "";
+        /// <summary>The lines played when the two are joined.</summary>
+        public DialogueDef scene = new DialogueDef();
     }
 
     public sealed class EvidenceDef

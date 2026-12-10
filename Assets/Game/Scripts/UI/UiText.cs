@@ -39,6 +39,16 @@ namespace Game.UI
         public const string StopAsking = "그만 묻는다";
         /// <summary>Button on an evidence card while questioning someone.</summary>
         public const string Present = "제시";
+        public const string Link = "잇기";
+        public const string LinkHint = "서로 이어지는 증거 두 개를 골라 잇는다.";
+        /// <summary>{0} is the first evidence picked.</summary>
+        public const string LinkPickSecond = "「{0}」와 이을 것을 고른다.";
+        public const string LinkNothing = "이어지지 않는다. 다른 것을 골라 본다.";
+        public const string LinkAlready = "이미 알아낸 것이다.";
+        public const string Insight = "알아낸 것";
+        /// <summary>{0} is what was worked out.</summary>
+        public const string InsightAdded = "알아냈다: {0}";
+        public const string PreviewTitle = "예고";
         /// <summary>Written in red pen beside a statement the evidence contradicts.</summary>
         public const string ContradictionNote = "앞뒤가 맞지 않는다";
 

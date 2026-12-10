@@ -26,7 +26,7 @@ namespace Game.Tests
         void GoOnToChapter2()
         {
             CloseChapter1();
-            root.LeaveEnding();
+            LeaveClosing();
         }
 
         [Test]
@@ -93,7 +93,7 @@ namespace Game.Tests
             while (root.HasNextChapter)
             {
                 root.EndChapter();
-                root.LeaveEnding();
+                LeaveClosing();
                 PressToEnd();
             }
             root.EndChapter();
@@ -101,7 +101,7 @@ namespace Game.Tests
             Assert.That(root.Ending.Count, Is.EqualTo(string.Format(UiText.EndingEvidence, 2, root.Data.EvidenceTotal)));
             Assert.That(root.Data.EvidenceTotal, Is.GreaterThanOrEqualTo(6), "앞 장의 증거도 세어야 한다.");
 
-            root.LeaveEnding();
+            LeaveClosing();
             Assert.That(root.Mode, Is.EqualTo(GameMode.Title));
         }
     }

@@ -42,6 +42,7 @@ namespace Game.Core
             v.CheckPuzzles();
             v.CheckConfronts();
             v.CheckChats();
+            v.CheckLinks();
             v.CheckFlags();
             // Reachability only means something when the references are sound.
             if (errors.Count == 0) v.CheckReachability();
@@ -50,6 +51,27 @@ namespace Game.Core
 
         sealed class Run
         {
+            // Pairs of evidence: both from this chapter, joined once, with something to say.
+            public void CheckLinks()
+            {
+                var seen = new HashSet<string>();
+                var pairs = new HashSet<string>();
+                foreach (var l in d.links)
+                {
+                    string w = $"links.json {l.id}";
+                    if (l.id == "") errors.Add("links.json: id가 없는 항목이 있다.");
+                    if (!seen.Add(l.id)) errors.Add($"{w}: id가 겹친다.");
+                    foreach (string e in new[] { l.a, l.b })
+                        if (d.evidence.Find(x => x.id == e) == null) errors.Add($"{w}: 이 장에 없는 증거 id \"{e}\".");
+                    if (l.a == l.b) errors.Add($"{w}: 같은 증거끼리는 이을 수 없다.");
+                    string key = string.CompareOrdinal(l.a, l.b) < 0 ? l.a + "+" + l.b : l.b + "+" + l.a;
+                    if (!pairs.Add(key)) errors.Add($"{w}: 같은 짝이 두 번 나온다.");
+                    if (l.note == "") errors.Add($"{w}: note가 비어 있다.");
+                    if (l.scene.lines.Count == 0) errors.Add($"{w}: lines가 비어 있다.");
+                    if (l.scene.then.Count > 0 || l.scene.choices.Count > 0) errors.Add($"{w}: then과 choices는 쓸 수 없다.");
+                }
+            }
+
             readonly ChapterData d;
             readonly List<string> errors;
             readonly HashSet<string> evidenceIds, locationIds, dialogueIds, puzzleIds, confrontIds, chatIds;

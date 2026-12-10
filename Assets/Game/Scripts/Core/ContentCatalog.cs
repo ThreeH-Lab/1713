@@ -22,6 +22,7 @@ namespace Game.Core
             public TextAsset puzzles;
             public TextAsset confronts;
             public TextAsset chats;
+            public TextAsset links;
         }
 
         public List<Chapter> chapters = new List<Chapter>();
@@ -47,19 +48,25 @@ namespace Game.Core
                 puzzles = c.puzzles != null ? c.puzzles.text : "[]",
                 confronts = c.confronts != null ? c.confronts.text : "[]",
                 chats = c.chats != null ? c.chats.text : "{}",
+                links = c.links != null ? c.links.text : "[]",
             });
 
             // The notebook is carried over, so the chapter also knows the evidence of the chapters before it.
+            var earlierLinks = new List<KeyValuePair<int, List<LinkDef>>>();
             var earlier = new List<KeyValuePair<int, List<EvidenceDef>>>();
             foreach (var other in chapters)
             {
                 if (other == c || other.chapter == null || other.evidence == null) continue;
                 int number = ChapterLoader.ParseChapterFile(other.chapter.text).number;
+                if (number < data.chapter.number && other.links != null)
+                    earlierLinks.Add(new KeyValuePair<int, List<LinkDef>>(number, ChapterLoader.ParseLinksFile(other.links.text)));
                 if (number < data.chapter.number)
                     earlier.Add(new KeyValuePair<int, List<EvidenceDef>>(number, ChapterLoader.ParseEvidenceFile(other.evidence.text)));
             }
             earlier.Sort((a, b) => a.Key.CompareTo(b.Key));
             foreach (var pair in earlier) data.carriedEvidence.AddRange(pair.Value);
+            earlierLinks.Sort((a, b) => a.Key.CompareTo(b.Key));
+            foreach (var pair in earlierLinks) data.carriedLinks.AddRange(pair.Value);
             return data;
         }
 

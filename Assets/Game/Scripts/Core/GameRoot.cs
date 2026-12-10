@@ -47,6 +47,7 @@ namespace Game.Core
         [SerializeField] TMP_Text chapterLabel;
         [SerializeField] TMP_Text locationLabel;
         [SerializeField] AudioPlayer sound;
+        [SerializeField] ImpactEffect impact;
 
         public ChapterData Data { get; private set; }
         public GameState State { get; private set; }
@@ -58,6 +59,9 @@ namespace Game.Core
         }
         GameMode mode;
         public AudioPlayer Sound => sound;
+        public ImpactEffect Impact => impact;
+        /// <summary>True while the card about the next chapter is up.</summary>
+        public bool ShowingPreview { get; private set; }
         DialogueDef playing;
 
         // The music follows the screen: see SoundRules. Null means "leave it as it is".
@@ -124,6 +128,7 @@ namespace Game.Core
         /// <summary>Shows the title screen over everything. Nothing underneath can be pressed.</summary>
         public void ShowTitle()
         {
+            ShowingPreview = false;
             Mode = GameMode.Title;
             ending.Hide();
             title.Show(CanContinue);
@@ -224,6 +229,14 @@ namespace Game.Core
                 if (Mode == GameMode.Ending) ShowExplore();
                 return;
             }
+            if (HasNextChapter && !ShowingPreview && Data.chapter.ending.preview != "")
+            {
+                // One more card before the next chapter: a glimpse of what is coming.
+                ShowingPreview = true;
+                ending.Show(UiText.PreviewTitle, Data.chapter.ending.preview, "", new string[0], UiText.NextChapter);
+                return;
+            }
+            ShowingPreview = false;
             if (HasNextChapter) StartChapter(Data.chapter.next, State);
             else ShowTitle();
         }
@@ -240,6 +253,7 @@ namespace Game.Core
         {
             CurrentEndingCard = null;
             afterEndingCard = null;
+            ShowingPreview = false;
             Mode = GameMode.Ending;
             explore.Hide();
             choices.Clear();
@@ -514,7 +528,57 @@ namespace Game.Core
         public void OpenNotebook()
         {
             bool canPresent = Mode == GameMode.Confront && !mark.IsPlaying;
-            notebook.Open(Data, State, canPresent ? PresentEvidence : (Action<string>)null);
+            // Joining evidence is for the quiet moments: only while looking around.
+            bool canLink = Mode == GameMode.Explore && LinkRules.CanLink(Data, State);
+            linkFirst = null;
+            notebook.Open(Data, State, canPresent ? PresentEvidence : (Action<string>)null,
+                canLink ? PickForLink : (Action<string>)null, LinkRules.Insights(Data, State));
+            if (canLink) notebook.SetHint(UiText.LinkHint);
+        }
+
+        string linkFirst;
+
+        /// <summary>
+        /// "잇기" on a notebook card. The first press picks a card, the second joins it with another.
+        /// A pair that means something plays its scene and leaves a note; any other pair costs nothing.
+        /// </summary>
+        public void PickForLink(string evidenceId)
+        {
+            if (Mode != GameMode.Explore || !notebook.IsOpen || !notebook.Linking || !State.HasEvidence(evidenceId)) return;
+            if (linkFirst == null)
+            {
+                linkFirst = evidenceId;
+                notebook.SetPicked(evidenceId);
+                var first = Data.FindEvidence(evidenceId);
+                notebook.SetHint(string.Format(UiText.LinkPickSecond, first != null ? first.name : evidenceId));
+                return;
+            }
+            string a = linkFirst;
+            linkFirst = null;
+            notebook.SetPicked(null);
+            if (a == evidenceId)
+            {
+                notebook.SetHint(UiText.LinkHint);
+                return;
+            }
+
+            var link = LinkRules.Find(Data, a, evidenceId);
+            if (link == null)
+            {
+                PlaySfx(SoundRules.SfxWrong);
+                notebook.SetHint(UiText.LinkNothing);
+                return;
+            }
+            if (!State.SetFlag(LinkRules.Flag(link.id)))
+            {
+                notebook.SetHint(UiText.LinkAlready);
+                return;
+            }
+            PlaySfx(SoundRules.SfxSolved);
+            notebook.Close();
+            if (impact != null) impact.Play(0.5f);
+            toast.Show(string.Format(UiText.InsightAdded, link.note));
+            Play(link.scene, ShowExplore);
         }
 
         public void CloseNotebook() => notebook.Close();
@@ -668,6 +732,11 @@ namespace Game.Core
 
             choices.Clear();
             PlaySfx(SoundRules.SfxContradiction);
+            // The moment lands: the music drops away, the screen jolts, and the face changes.
+            if (sound != null) sound.Duck(1.6f);
+            if (impact != null) impact.Play(1f);
+            string caught = CurrentConfront.portrait + "_troubled";
+            if (CurrentConfront.portrait != "" && catalog.FindSprite(caught) != null) dialogue.Portrait.Show(caught);
             mark.Play(dialogue.View.BodyText, () =>
             {
                 if (stage.win != "") PlayDialogue(stage.win, AfterStageWon);

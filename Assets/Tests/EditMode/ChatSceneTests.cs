@@ -20,7 +20,7 @@ namespace Game.Tests
         {
             PressToEnd();
             root.EndChapter();
-            root.LeaveEnding();
+            LeaveClosing();
             Assert.That(root.Data.chapter.id, Is.EqualTo("ch2"));
             for (int guard = 0; guard < 500 && root.Dialogue.IsPlaying; guard++) PressThroughLine();
             Assert.That(root.Mode, Is.EqualTo(GameMode.Chat), "2장 도입 대화가 끝나면 채팅이 열려야 한다.");

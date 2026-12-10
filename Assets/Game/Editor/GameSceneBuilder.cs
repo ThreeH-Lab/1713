@@ -466,6 +466,15 @@ namespace Game.EditorTools
             Stretch(closeLabel.rectTransform);
             closeLabel.text = UiText.NotebookClose;
 
+            var bookHint = MakeText("Hint", bookPaper, regular, 28, Accent, TextAlignmentOptions.MidlineRight);
+            bookHint.rectTransform.anchorMin = new Vector2(0, 1);
+            bookHint.rectTransform.anchorMax = new Vector2(1, 1);
+            bookHint.rectTransform.pivot = new Vector2(0.5f, 1);
+            bookHint.rectTransform.offsetMin = new Vector2(260, -84);
+            bookHint.rectTransform.offsetMax = new Vector2(-210, -12);
+            bookHint.textWrappingMode = TextWrappingModes.NoWrap;
+            bookHint.overflowMode = TextOverflowModes.Ellipsis;
+
             var emptyNote = MakeText("EmptyNote", bookPaper, regular, 36, Muted, TextAlignmentOptions.Center);
             Stretch(emptyNote.rectTransform, 40, 96, 40, 30);
             emptyNote.text = UiText.NotebookEmpty;
@@ -572,6 +581,15 @@ namespace Game.EditorTools
             Set(notebook, "template", cardTemplate);
             Set(notebook, "emptyNote", emptyNote.gameObject);
             Set(notebook, "countLabel", countLabel);
+            Set(notebook, "hint", bookHint);
+
+            // A white sheet over everything that flashes once, and the scene area that jolts with it.
+            var flashRect = MakePanel("Flash", canvas, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero, new Color(1, 1, 1, 0));
+            flashRect.GetComponent<Image>().raycastTarget = false;
+            flashRect.gameObject.SetActive(false);
+            var impactEffect = game.AddComponent<ImpactEffect>();
+            Set(impactEffect, "flash", flashRect.GetComponent<Image>());
+            Set(impactEffect, "shaken", stage);
 
             var toast = game.AddComponent<Toast>();
             Set(toast, "box", toastBox.gameObject);
@@ -613,6 +631,7 @@ namespace Game.EditorTools
             UnityEventTools.AddPersistentListener(chatPressButton.onClick, root.AdvanceChat);
             Set(root, "title", titleScreen);
             Set(root, "sound", audioPlayer);
+            Set(root, "impact", impactEffect);
             UnityEventTools.AddPersistentListener(soundButton.onClick, root.ToggleSound);
             Set(root, "ending", endingScreen);
             UnityEventTools.AddPersistentListener(newGameButton.onClick, root.NewGame);
