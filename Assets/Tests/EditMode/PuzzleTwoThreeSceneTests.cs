@@ -48,7 +48,7 @@ namespace Game.Tests
             Assert.That(table.Cells.Skip(24), Is.EqualTo(new[] { "1706", "340", "1712", "330" }));
             Assert.That(table.Footer, Is.EqualTo("17층 전체 사용량: 4,780 kWh · 그중 복도와 엘리베이터 홀: 200 kWh"));
 
-            Assert.That(PickOne.TextOptionLabels, Is.EqualTo(new[] { "차이 없음", "180 kWh", "380 kWh", "580 kWh" }));
+            Assert.That(PickOne.TextOptionLabels, Is.EqualTo(new[] { "남지 않는다", "180 kWh", "380 kWh", "580 kWh" }));
             Assert.That(PickOne.References, Is.Empty);
             Assert.That(PickOne.OptionPapers, Is.Empty);
         }
@@ -63,7 +63,8 @@ namespace Game.Tests
             foreach (int wrong in new[] { 0, 1, 3 })
             {
                 PickOne.Pick(wrong);
-                Assert.That(root.Dialogue.View.Body, Is.EqualTo(def.wrong));
+                // Each wrong answer says what went wrong with that sum.
+                Assert.That(root.Dialogue.View.Body, Is.EqualTo(def.options[wrong].wrong));
                 Assert.That(root.Mode, Is.EqualTo(GameMode.Puzzle));
             }
             Assert.That(root.State.evidence, Is.Empty);
