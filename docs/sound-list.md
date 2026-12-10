@@ -64,6 +64,110 @@
 
 바꾸고 싶으면 각 장의 `chapter.json`, `locations.json`, `confronts.json`, `dialogues.json`에서 `music` 값을 고친다.
 
+## 생성 도구용 프롬프트
+
+음악 생성 도구(글로 설명하면 곡을 만들어 주는 것)에 붙여 넣는 영어 프롬프트다. 그림 프롬프트(`gemini-prompts.md`)와 같은 방식으로 쓴다.
+
+### 쓰는 순서
+
+1. **`bgm_office`를 먼저 뽑는다.** 가장 오래 듣는 곡이라 이 곡이 게임의 소리를 정한다. 마음에 드는 것이 나올 때까지 여러 번 뽑는다.
+2. 그다음 `bgm_room`을 뽑는다. `bgm_truth`는 이 곡의 선율을 다시 쓰므로 `bgm_room`이 정해진 뒤에 만든다.
+3. 나머지를 뽑는다. 곡마다 "공통 문단"을 프롬프트 맨 끝에 붙인다.
+4. 받은 파일의 이름을 표의 이름으로 바꿔 `Assets/Game/Audio/`에 넣고, 같은 이름의 임시 `.wav`를 지운다.
+
+### 주의할 점
+
+- **가사 없는 연주곡**으로 뽑는다. 도구에 "Instrumental" 설정이 있으면 켠다.
+- **이어 붙여도 어색하지 않아야 한다.** 게임이 곡을 되풀이해서 튼다. 끝이 크게 고조되거나 뚝 끊기는 것은 버린다. 도구에 "loop" 설정이 있으면 켠다. 없으면 편집 프로그램에서 끝과 처음을 겹쳐 잇는다.
+- 길이는 1분에서 2분이면 충분하다. 길게 나오면 잘라 쓴다.
+- 특정 작품이나 작곡가의 이름을 프롬프트에 넣지 않는다. 분위기만 말로 적는다.
+- **이용 조건을 확인한다.** 무료 요금제로 만든 곡은 상업적으로 쓸 수 없는 도구가 많다. 게임을 팔거나 공개할 생각이면, 상업 이용이 되는 요금제로 만들었는지 확인하고 이 문서 끝의 표에 적는다.
+- 효과음은 음악 도구보다 효과음 전용 도구나 CC0 음원 사이트가 낫다. 아래 프롬프트는 효과음 생성 도구용이다.
+
+### 공통 문단
+
+모든 음악 프롬프트의 끝에 붙인다.
+
+```
+Instrumental only, no vocals, no choir, no spoken words. Small chamber ensemble, not a full orchestra. Clean, dry, close recording with a little room reverb. Restrained and understated: background music for a quiet mystery adventure game set in a Korean corporate headquarters. Steady tempo from start to finish, no big intro, no dramatic ending, no fade-out, so the track can loop seamlessly. 60 to 120 seconds.
+```
+
+### 음악 (10곡)
+
+#### `bgm_title` 제목 화면
+
+```
+A slow, lonely mystery theme. A celesta or music box plays a short questioning melody in A minor that never resolves, with a raised seventh that makes it sound slightly wrong. Sustained low strings underneath. A soft clock ticking keeps the pulse. About 70 BPM. Empty office building at night, a hallway with one light on. Curious, cold, a little sad.
+```
+
+#### `bgm_office` 사무실, 비서실, 우편실, 경비실
+
+```
+A light, sneaky investigation theme for a daytime office. Pizzicato strings play a tidy repeating pattern, an upright bass walks underneath, and a vibraphone carries a neat, slightly chromatic melody in D minor. Soft brushed drums and a quiet clock tick. About 104 BPM. Orderly, polite, businesslike on the surface, with the feeling that something small is out of place. Playful curiosity, not danger. Detective mystery with a corporate, nine-to-five feel.
+```
+
+#### `bgm_corridor` 17층 복도 (낮)
+
+```
+Sparse, uneasy ambient mystery cue. A low sustained pad, very quiet tremolo strings high above, and a single vibraphone note every few seconds, each one a little unexpected. A clock ticks clearly in the silence. About 60 BPM, almost no rhythm. A long, bright, empty office corridor where you are told not to stop walking. Still, watchful, air-conditioned quiet.
+```
+
+#### `bgm_night` 목요일 밤의 로비와 17층 복도
+
+```
+Tense, quiet night infiltration cue. Low pizzicato cellos repeat a dark ostinato in D minor, a soft heartbeat-like drum pulses underneath, and thin high strings hold a trembling dissonant note. A few celesta notes appear and vanish. About 66 BPM. Holding your breath in a dark office building after everyone has left. The tension tightens but never breaks; no loud hits, no jump scares.
+```
+
+#### `bgm_room` 1713호
+
+```
+Solo piano waltz in D minor, 3/4 time, about 84 BPM. Gentle, intimate, a little old-fashioned. Played carefully by someone who has practiced alone in one room for many years: not virtuosic, not clumsy, just private. Warm and lonely at once. Very soft sustained strings may enter in the second half, barely audible. A windowless room with a lamp and an upright piano.
+```
+
+#### `bgm_chairman` 회장실, 고문의 사무실
+
+```
+Slow, heavy, dignified theme for a powerful old man who believes he is a good father. Low strings in C minor move in long chords, a soft timpani marks the first beat of each bar, and a French horn plays a calm, unhurried melody. About 56 BPM. Wood-panelled executive office, quiet authority, patience. Grave and weighty but never villainous or threatening.
+```
+
+#### `bgm_confront` 추궁
+
+```
+Driving interrogation theme in A minor, about 138 BPM. Short staccato strings repeat a tight pattern, the bass plays steady eighth notes, crisp light drums keep it moving, and a vibraphone plays a chromatic melody that keeps closing in. Piano stabs on the accents. Focused, pressing, clever: catching someone in a contradiction one statement at a time. Tense and insistent, not triumphant, not heroic.
+```
+
+#### `bgm_grave` 묘지, 본사 정문 앞
+
+```
+Quiet outdoor theme. A fingerpicked nylon-string guitar plays slow broken chords in E minor, with a soft pad far behind and an occasional single vibraphone note. About 70 BPM, lots of empty space. A hillside cemetery in late autumn, cold clear air. An old father who has stood in the same place for twenty-eight years. Tender and worn, not sentimental.
+```
+
+#### `bgm_ending` 폭로, 침묵, 계승 결말과 탈락 결말
+
+```
+A slow, unresolved ending theme. An electric piano plays suspended chords that never settle into major or minor, soft strings hold underneath, and a vibraphone plays a sparse, drifting melody. About 64 BPM. The feeling after a decision that cannot be undone, when it is not yet clear whether it was right. Neither happy nor tragic. Reflective, open, still.
+```
+
+#### `bgm_truth` 진엔딩과 마지막 마무리 화면
+
+`bgm_room`을 확정한 뒤에 만든다. 도구에 곡을 올려 변주를 만드는 기능이 있으면 `bgm_room`을 올리고 이 프롬프트를 쓴다. 없으면 이대로 뽑는다.
+
+```
+The same gentle piano waltz as a lonely solo piano piece, now in D major and no longer alone. 3/4 time, about 84 BPM. The piano carries the melody, warm strings join from the start, a celesta doubles the tune an octave higher, and a soft horn holds the long notes. Pizzicato bass and brushed percussion keep a light waltz pulse. Someone stepping outside after twenty-eight years: quiet daylight, relief, a small smile. It brightens gently; it does not swell into a grand finale.
+```
+
+### 효과음 (5개)
+
+효과음 생성 도구용이다. 모두 1초 안팎, 잔향이 짧고, 앞뒤에 빈 소리가 없어야 한다.
+
+| 이름 | 프롬프트 |
+|---|---|
+| `sfx_evidence` | `A quick pencil stroke on notebook paper followed by a tiny soft bell ting. Dry, close, 0.5 seconds. UI sound for writing a clue into a notebook.` |
+| `sfx_solved` | `Three soft vibraphone notes rising quickly, gentle and satisfying, short tail. 1 second. UI sound for solving a puzzle. Not a fanfare.` |
+| `sfx_wrong` | `One low plucked double bass note, slightly flat, soft. 0.5 seconds. UI sound for a wrong answer: a quiet "no", not a buzzer, not punishing.` |
+| `sfx_contradiction` | `A single hard rubber stamp hitting a wooden desk, with a short sharp string stab on top. Dry, punchy, 0.6 seconds. The moment a lie is caught.` |
+| `sfx_move` | `A soft two-tone office elevator arrival chime, clean and polite. 1 second.` |
+
 ## 넣은 소리와 출처
 
 **지금 들어 있는 15개는 모두 임시 소리다**(2026-12-10). 기능이 동작하는지 보려고 코드로 합성했다. 위의 방향에 맞춰 작은 편성(피치카토, 현, 비브라폰, 첼레스타, 전자 피아노, 베이스, 가벼운 드럼, 초침)으로 편곡했지만, 악기 소리는 모두 수식으로 만든 것이라 진짜 연주나 음원과는 거리가 있다. 같은 이름의 파일로 바꿔 넣으면 그대로 교체된다. 확장자가 달라도(예: `.ogg`) 이름만 같으면 되지만, 그때는 임시 `.wav`를 지운다. 같은 이름이 둘 있으면 어느 쪽이 나올지 알 수 없다.
