@@ -1,5 +1,5 @@
 [
-  { "id": "c_nanny", "target": "청소 여사님", "portrait": "nanny", "optional": true,
+  { "id": "c_nanny", "target": "청소 여사님", "portrait": "nanny", "music": "bgm_confront", "optional": true,
     "stages": [
       { "statements": [
           { "text": "그 상자는 17층 비품이에요. 청소하는 사람이 쓰는 거.",

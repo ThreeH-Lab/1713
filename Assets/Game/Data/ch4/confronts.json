@@ -1,5 +1,5 @@
 [
-  { "id": "c_advisor", "target": "고문", "portrait": "advisor", "optional": true,
+  { "id": "c_advisor", "target": "고문", "portrait": "advisor", "music": "bgm_confront", "optional": true,
     "stages": [
       { "statements": [
           { "text": "1998년이라. 오래된 일이군. 나는 그 화재와 별 인연이 없네.",

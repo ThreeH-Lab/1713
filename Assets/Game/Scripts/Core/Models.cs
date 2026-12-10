@@ -13,6 +13,8 @@ namespace Game.Core
         public string startLocation = "";
         /// <summary>Id of the chapter that follows, or "" when this is the last one made so far.</summary>
         public string next = "";
+        /// <summary>Music played in this chapter wherever nothing else names one. "" is silence.</summary>
+        public string music = "";
         /// <summary>
         /// Evidence of earlier chapters that this chapter counts on the player holding. Each one
         /// must be something the earlier chapter cannot be finished without.
@@ -42,6 +44,8 @@ namespace Game.Core
         public string body = "";
         /// <summary>What the button that closes the card says.</summary>
         public string button = "";
+        /// <summary>Music while the card is up. "" keeps what was playing.</summary>
+        public string music = "";
     }
 
     /// <summary>Dialogue played once, the first time its condition holds on the explore screen.</summary>
@@ -56,6 +60,8 @@ namespace Game.Core
     {
         public string title = "";
         public string body = "";
+        /// <summary>Music on the closing screen. "" keeps what was playing.</summary>
+        public string music = "";
     }
 
     public sealed class EvidenceDef
@@ -74,6 +80,8 @@ namespace Game.Core
         public string unlock = "";
         public string lockedLabel = "";
         public string enterOnce = "";
+        /// <summary>Music of this place. "" uses the chapter's.</summary>
+        public string music = "";
         public List<HotspotDef> hotspots = new List<HotspotDef>();
     }
 
@@ -102,6 +110,8 @@ namespace Game.Core
     public sealed class DialogueDef
     {
         public string id = "";
+        /// <summary>Music while this dialogue plays. "" leaves the music as it is.</summary>
+        public string music = "";
         public List<LineDef> lines = new List<LineDef>();
         public List<ActionDef> then = new List<ActionDef>();
         /// <summary>
@@ -282,6 +292,8 @@ namespace Game.Core
         public string id = "";
         public string target = "";
         public string portrait = "";
+        /// <summary>Music while questioning. "" leaves the place's music on.</summary>
+        public string music = "";
         public bool optional;
         public List<StageDef> stages = new List<StageDef>();
     }

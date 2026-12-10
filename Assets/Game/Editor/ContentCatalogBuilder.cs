@@ -17,11 +17,12 @@ namespace Game.EditorTools
         const string DataRoot = "Assets/Game/Data";
         const string FinalArt = "Assets/Game/Art/Final";
         const string PlaceholderArt = "Assets/Game/Art/Placeholder";
+        const string AudioRoot = "Assets/Game/Audio";
 
         static void OnPostprocessAllAssets(string[] imported, string[] deleted, string[] moved, string[] movedFrom)
         {
             bool relevant = imported.Concat(deleted).Concat(moved).Concat(movedFrom).Any(p =>
-                p != CatalogPath && (p.StartsWith(DataRoot + "/") || p.StartsWith("Assets/Game/Art/")));
+                p != CatalogPath && (p.StartsWith(DataRoot + "/") || p.StartsWith("Assets/Game/Art/") || p.StartsWith(AudioRoot + "/")));
             if (relevant) EditorApplication.delayCall += () => Rebuild();
         }
 
@@ -52,9 +53,11 @@ namespace Game.EditorTools
             }
             var finalArt = Sprites(FinalArt);
             var placeholderArt = Sprites(PlaceholderArt);
+            var audio = Clips(AudioRoot);
 
-            if (!Same(catalog, chapters, finalArt, placeholderArt))
+            if (!Same(catalog, chapters, finalArt, placeholderArt) || !catalog.audio.SequenceEqual(audio))
             {
+                catalog.audio = audio;
                 catalog.chapters = chapters;
                 catalog.finalArt = finalArt;
                 catalog.placeholderArt = placeholderArt;
@@ -66,6 +69,18 @@ namespace Game.EditorTools
 
         static TextAsset Load(string folder, string name) =>
             AssetDatabase.LoadAssetAtPath<TextAsset>($"{folder}/{name}.json");
+
+        static List<AudioClip> Clips(string folder)
+        {
+            if (!AssetDatabase.IsValidFolder(folder)) return new List<AudioClip>();
+            return AssetDatabase.FindAssets("t:AudioClip", new[] { folder })
+                .Select(AssetDatabase.GUIDToAssetPath)
+                .Distinct()
+                .OrderBy(p => p)
+                .Select(AssetDatabase.LoadAssetAtPath<AudioClip>)
+                .Where(c => c != null)
+                .ToList();
+        }
 
         static List<Sprite> Sprites(string folder)
         {

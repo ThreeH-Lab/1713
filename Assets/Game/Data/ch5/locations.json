@@ -26,7 +26,7 @@
         ] }
     ] },
 
-  { "id": "corr", "name": "17층 복도", "background": "bg_corr_cart",
+  { "id": "corr", "name": "17층 복도", "background": "bg_corr_cart", "music": "bgm_corridor",
     "unlock": "", "lockedLabel": "",
     "enterOnce": "",
     "hotspots": [
@@ -73,7 +73,7 @@
         ] }
     ] },
 
-  { "id": "chair", "name": "회장실", "background": "bg_chairman",
+  { "id": "chair", "name": "회장실", "background": "bg_chairman", "music": "bgm_chairman",
     "unlock": "has:newroom & has:move_night & has:silence", "lockedLabel": "회장님이 부르시면",
     "enterOnce": "chair_enter",
     "hotspots": [
@@ -93,7 +93,7 @@
         ] }
     ] },
 
-  { "id": "night", "name": "17층 복도, 밤", "background": "bg_corr_night",
+  { "id": "night", "name": "17층 복도, 밤", "background": "bg_corr_night", "music": "bgm_night",
     "unlock": "has:offer", "lockedLabel": "회장님을 만난 뒤에",
     "enterOnce": "night_enter",
     "hotspots": [
@@ -111,7 +111,7 @@
         ] }
     ] },
 
-  { "id": "room", "name": "1713호", "background": "bg_room",
+  { "id": "room", "name": "1713호", "background": "bg_room", "music": "bgm_room",
     "unlock": "flag:entered_night", "lockedLabel": "17층으로 올라가야",
     "enterOnce": "room_enter",
     "hotspots": [

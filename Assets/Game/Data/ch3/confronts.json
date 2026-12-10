@@ -1,5 +1,5 @@
 [
-  { "id": "c_guard", "target": "경비실장", "portrait": "guard", "optional": false,
+  { "id": "c_guard", "target": "경비실장", "portrait": "guard", "music": "bgm_confront", "optional": false,
     "stages": [
       { "statements": [
           { "text": "17층 화면은 엘리베이터 앞만 비추게 되어 있네. 처음부터 그랬어.",

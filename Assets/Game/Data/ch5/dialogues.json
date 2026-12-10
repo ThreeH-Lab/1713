@@ -417,6 +417,7 @@
   },
 
   "end_expose": {
+    "music": "bgm_ending",
     "lines": [
       { "who": "한서진", "text": "제안은 받지 않아요. 전부 내놓을 거예요. 아버지의 자료, 지시서의 초안, 그리고 이 방." },
       { "who": "해원", "text": "…그러면 회사가 버티지 못해요. 서류로 죽은 사람이 15년 동안 결재를 했으니까요.", "portrait": "haewon" },
@@ -438,6 +439,7 @@
   },
 
   "end_silence": {
+    "music": "bgm_ending",
     "lines": [
       { "who": "한서진", "text": "…제안을 받을게요." },
       { "who": "해원", "text": "…", "portrait": "haewon", "face": "down" },
@@ -456,6 +458,7 @@
   },
 
   "end_inherit": {
+    "music": "bgm_ending",
     "lines": [
       { "who": "한서진", "text": "당신이 나가요. 내가 남을게요." },
       { "who": "해원", "text": "…무슨 말이에요.", "portrait": "haewon" },
@@ -477,6 +480,7 @@
   },
 
   "end_truth": {
+    "music": "bgm_truth",
     "lines": [
       { "who": "한서진", "text": "정하기 전에 보여 줄 게 있어요." },
       { "who": "", "text": "가방에서 보고서를 꺼낸다. 28년 동안 고문의 금고에 있던 종이다." },

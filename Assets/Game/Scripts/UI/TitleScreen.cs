@@ -12,6 +12,7 @@ namespace Game.UI
         [SerializeField] GameObject panel;
         [SerializeField] Button newGameButton;
         [SerializeField] Button continueButton;
+        [SerializeField] TMPro.TMP_Text soundLabel;
         [SerializeField] Color enabledColor = new Color(0.890f, 0.722f, 0.400f);
         [SerializeField] Color disabledColor = new Color(0.290f, 0.337f, 0.427f);
 
@@ -26,6 +27,13 @@ namespace Game.UI
             continueButton.GetComponent<Image>().color = canContinue ? enabledColor : disabledColor;
             newGameButton.GetComponent<Image>().color = enabledColor;
         }
+
+        /// <summary>The sound button says which way the sound is now.</summary>
+        public void ShowSound(bool on)
+        {
+            if (soundLabel != null) soundLabel.text = on ? UiText.SoundOn : UiText.SoundOff;
+        }
+        public string SoundLabel => soundLabel != null ? soundLabel.text : "";
 
         public void Hide() => panel.SetActive(false);
     }

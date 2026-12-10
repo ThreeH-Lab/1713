@@ -1,5 +1,5 @@
 [
-  { "id": "c_senior", "target": "사수", "portrait": "senior", "optional": true,
+  { "id": "c_senior", "target": "사수", "portrait": "senior", "music": "bgm_confront", "optional": true,
     "stages": [
       { "statements": [
           { "text": "지시서가 하루 만에 뒤집히는 건 회장님 변덕이에요. 다들 익숙해요.",

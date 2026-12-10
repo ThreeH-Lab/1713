@@ -31,7 +31,7 @@
         ] }
     ] },
 
-  { "id": "corr", "name": "17층 복도", "background": "bg_corr_cart",
+  { "id": "corr", "name": "17층 복도", "background": "bg_corr_cart", "music": "bgm_corridor",
     "unlock": "", "lockedLabel": "",
     "enterOnce": "",
     "hotspots": [
@@ -56,7 +56,7 @@
         ] }
     ] },
 
-  { "id": "lobby", "name": "1층 로비, 목요일 밤", "background": "bg_lobby",
+  { "id": "lobby", "name": "1층 로비, 목요일 밤", "background": "bg_lobby", "music": "bgm_night",
     "unlock": "has:thursday", "lockedLabel": "밤이 되면",
     "enterOnce": "lobby_enter",
     "hotspots": [
@@ -75,7 +75,7 @@
         ] }
     ] },
 
-  { "id": "night", "name": "17층 복도, 밤", "background": "bg_corr_night",
+  { "id": "night", "name": "17층 복도, 밤", "background": "bg_corr_night", "music": "bgm_night",
     "unlock": "flag:went_up", "lockedLabel": "엘리베이터로",
     "enterOnce": "night_enter",
     "hotspots": [
@@ -94,7 +94,7 @@
         ] }
     ] },
 
-  { "id": "room", "name": "1713호", "background": "bg_room",
+  { "id": "room", "name": "1713호", "background": "bg_room", "music": "bgm_room",
     "unlock": "has:door", "lockedLabel": "문을 찾아야",
     "enterOnce": "room_enter",
     "hotspots": [
@@ -128,7 +128,7 @@
         ] }
     ] },
 
-  { "id": "advisor", "name": "고문의 사무실", "background": "bg_advisor",
+  { "id": "advisor", "name": "고문의 사무실", "background": "bg_advisor", "music": "bgm_chairman",
     "unlock": "flag:confessed", "lockedLabel": "아직 갈 이유가 없다",
     "enterOnce": "advisor_enter",
     "hotspots": [

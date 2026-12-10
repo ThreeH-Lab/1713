@@ -133,6 +133,7 @@ namespace Game.Core
                 intro = Str(o, "intro", w),
                 startLocation = Str(o, "startLocation", w),
                 next = Str(o, "next", w),
+                music = Str(o, "music", w),
             };
             foreach (object n in Arr(Get(o, "requires"), w + " requires")) def.requires.Add(AsString(n, w + " requires"));
             foreach (object n in Arr(Get(o, "mayHave"), w + " mayHave")) def.mayHave.Add(AsString(n, w + " mayHave"));
@@ -150,7 +151,7 @@ namespace Game.Core
             if (Get(o, "ending") != null)
             {
                 var e = Obj(Get(o, "ending"), w + " ending");
-                def.ending = new EndingDef { title = Str(e, "title", w), body = Str(e, "body", w) };
+                def.ending = new EndingDef { title = Str(e, "title", w), body = Str(e, "body", w), music = Str(e, "music", w) };
             }
             foreach (object n in Arr(Get(o, "endings"), w + " endings"))
             {
@@ -159,6 +160,7 @@ namespace Game.Core
                 {
                     id = Str(e, "id", w), title = Str(e, "title", w),
                     body = Str(e, "body", w), button = Str(e, "button", w),
+                    music = Str(e, "music", w),
                 });
             }
             return def;
@@ -187,6 +189,7 @@ namespace Game.Core
                 unlock = Str(o, "unlock", w),
                 lockedLabel = Str(o, "lockedLabel", w),
                 enterOnce = Str(o, "enterOnce", w),
+                music = Str(o, "music", w),
             };
             foreach (object n in Arr(Get(o, "hotspots"), w + " hotspots"))
             {
@@ -216,7 +219,7 @@ namespace Game.Core
         static DialogueDef ParseDialogue(string id, Dictionary<string, object> o)
         {
             string w = "dialogues.json " + id;
-            var def = new DialogueDef { id = id };
+            var def = new DialogueDef { id = id, music = Str(o, "music", w) };
             foreach (object n in Arr(Get(o, "lines"), w + " lines"))
             {
                 var l = Obj(n, w + " lines");
@@ -360,6 +363,7 @@ namespace Game.Core
                 id = Str(o, "id", w),
                 target = Str(o, "target", w),
                 portrait = Str(o, "portrait", w),
+                music = Str(o, "music", w),
                 optional = Bool(o, "optional", w),
             };
             foreach (object n in Arr(Get(o, "stages"), w + " stages"))

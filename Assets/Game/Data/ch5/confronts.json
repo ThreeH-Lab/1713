@@ -1,5 +1,5 @@
 [
-  { "id": "c_chairman", "target": "회장", "portrait": "chairman", "optional": false,
+  { "id": "c_chairman", "target": "회장", "portrait": "chairman", "music": "bgm_confront", "optional": false,
     "stages": [
       { "statements": [
           { "text": "17층 끝은 설비실이네. 도면에 없는 건 보안 때문이고.",

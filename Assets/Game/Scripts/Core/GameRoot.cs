@@ -46,10 +46,40 @@ namespace Game.Core
         [SerializeField] ChatView chat;
         [SerializeField] TMP_Text chapterLabel;
         [SerializeField] TMP_Text locationLabel;
+        [SerializeField] AudioPlayer sound;
 
         public ChapterData Data { get; private set; }
         public GameState State { get; private set; }
-        public GameMode Mode { get; private set; }
+        /// <summary>Which screen the game is on. Changing it also settles which music plays.</summary>
+        public GameMode Mode
+        {
+            get => mode;
+            private set { mode = value; RefreshMusic(); }
+        }
+        GameMode mode;
+        public AudioPlayer Sound => sound;
+        DialogueDef playing;
+
+        // The music follows the screen: see SoundRules. Null means "leave it as it is".
+        void RefreshMusic()
+        {
+            if (sound == null) return;
+            string music = SoundRules.MusicFor(mode, Data, State, playing, CurrentConfront, CurrentEndingCard);
+            if (music != null) sound.PlayMusic(music);
+        }
+
+        void PlaySfx(string name)
+        {
+            if (sound != null) sound.PlaySfx(name);
+        }
+
+        /// <summary>The sound button on the title screen: everything off, or back on.</summary>
+        public void ToggleSound()
+        {
+            if (sound == null) return;
+            sound.Muted = !sound.Muted;
+            title.ShowSound(!sound.Muted);
+        }
         public DialoguePlayer Dialogue => dialogue;
         public ExploreView Explore => explore;
         public ChoiceBar Choices => choices;
@@ -97,6 +127,7 @@ namespace Game.Core
             Mode = GameMode.Title;
             ending.Hide();
             title.Show(CanContinue);
+            title.ShowSound(sound == null || !sound.Muted);
         }
 
         /// <summary>"처음부터" on the title screen.</summary>
@@ -165,9 +196,9 @@ namespace Game.Core
                 if (finished != null) finished(); else ShowExplore();
                 return;
             }
-            Mode = GameMode.Ending;
             CurrentEndingCard = def;
             afterEndingCard = finished;
+            Mode = GameMode.Ending;
             explore.Hide();
             choices.Clear();
             notebook.Close();
@@ -207,9 +238,9 @@ namespace Game.Core
         /// <summary>Closes the chapter: its title and body, and the evidence left in the notebook.</summary>
         public void EndChapter()
         {
-            Mode = GameMode.Ending;
             CurrentEndingCard = null;
             afterEndingCard = null;
+            Mode = GameMode.Ending;
             explore.Hide();
             choices.Clear();
             puzzle.Hide();
@@ -293,6 +324,7 @@ namespace Game.Core
         /// <summary>Plays the lines, then runs the dialogue's actions, then calls finished.</summary>
         public void Play(DialogueDef def, Action finished = null)
         {
+            playing = def;
             Mode = GameMode.Dialogue;
             explore.Hide();
             choices.Clear();
@@ -471,6 +503,7 @@ namespace Game.Core
         public void GiveEvidence(string id)
         {
             if (!State.AddEvidence(id)) return;
+            PlaySfx(SoundRules.SfxEvidence);
             AutoSave();
             notebook.SetCount(State.evidence.Count);
             var evidence = Data.FindEvidence(id);
@@ -531,11 +564,13 @@ namespace Game.Core
             var def = CurrentPuzzle;
             if (!answer.Correct)
             {
+                PlaySfx(SoundRules.SfxWrong);
                 string wrong = PuzzleRules.WrongMessage(def, answer.Wrong);
                 dialogue.View.ShowPrompt(wrong != "" ? wrong : UiText.PuzzleWrong);
                 return;
             }
 
+            PlaySfx(SoundRules.SfxSolved);
             CurrentPuzzle = null;
             puzzle.Hide();
             if (def.solved != "") PlayDialogue(def.solved, ShowExplore);
@@ -625,12 +660,14 @@ namespace Game.Core
 
             if (CurrentStatement.contradiction != evidenceId)
             {
+                PlaySfx(SoundRules.SfxWrong);
                 if (stage.wrongEvidence != "") PlayDialogue(stage.wrongEvidence, ShowStatement);
                 else ShowStatement();
                 return;
             }
 
             choices.Clear();
+            PlaySfx(SoundRules.SfxContradiction);
             mark.Play(dialogue.View.BodyText, () =>
             {
                 if (stage.win != "") PlayDialogue(stage.win, AfterStageWon);
@@ -737,6 +774,7 @@ namespace Game.Core
             if (Mode != GameMode.Move) return false;
             var option = ExploreRules.MoveOptions(Data, State).Find(o => o.Location.id == locationId);
             if (option == null || !option.Unlocked) return false;
+            PlaySfx(SoundRules.SfxMove);
             EnterLocation(locationId);
             return true;
         }

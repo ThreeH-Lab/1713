@@ -90,7 +90,7 @@
         ] }
     ] },
 
-  { "id": "corr", "name": "17층 복도", "background": "bg_corr_cart",
+  { "id": "corr", "name": "17층 복도", "background": "bg_corr_cart", "music": "bgm_corridor",
     "unlock": "has:flight & has:loop & has:parcel", "lockedLabel": "단서 부족",
     "enterOnce": "corr_enter",
     "hotspots": [

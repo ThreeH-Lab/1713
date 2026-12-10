@@ -88,6 +88,7 @@ namespace Game.EditorTools
 
             var camGo = new GameObject("Main Camera") { tag = "MainCamera" };
             var cam = camGo.AddComponent<Camera>();
+            camGo.AddComponent<AudioListener>();
             cam.orthographic = true;
             cam.orthographicSize = 5.4f;
             cam.clearFlags = CameraClearFlags.SolidColor;
@@ -505,6 +506,7 @@ namespace Game.EditorTools
             var titleButtons = MakeButtonColumn("Buttons", titlePanel, new Vector2(0, -210));
             var newGameButton = MakeBigButton("NewGame", titleButtons, UiText.NewGame);
             var continueButton = MakeBigButton("Continue", titleButtons, UiText.ContinueGame);
+            var soundButton = MakeBigButton("Sound", titleButtons, UiText.SoundOn);
             titlePanel.gameObject.SetActive(false);
 
             var endingPanel = MakePanel("EndingScreen", canvas, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero, SceneBack, true);
@@ -579,6 +581,15 @@ namespace Game.EditorTools
             Set(titleScreen, "panel", titlePanel.gameObject);
             Set(titleScreen, "newGameButton", newGameButton);
             Set(titleScreen, "continueButton", continueButton);
+            Set(titleScreen, "soundLabel", soundButton.GetComponentInChildren<TMP_Text>(true));
+
+            // Two music sources so one track can fade out while the next fades in, and one for effects.
+            var audioGo = new GameObject("Audio");
+            var audioPlayer = audioGo.AddComponent<AudioPlayer>();
+            Set(audioPlayer, "catalog", catalog);
+            Set(audioPlayer, "musicA", MakeAudioSource("MusicA", audioGo.transform, true));
+            Set(audioPlayer, "musicB", MakeAudioSource("MusicB", audioGo.transform, true));
+            Set(audioPlayer, "sfx", MakeAudioSource("Sfx", audioGo.transform, false));
 
             var endingScreen = game.AddComponent<EndingScreen>();
             Set(endingScreen, "panel", endingPanel.gameObject);
@@ -601,6 +612,8 @@ namespace Game.EditorTools
             Set(root, "chat", chatView);
             UnityEventTools.AddPersistentListener(chatPressButton.onClick, root.AdvanceChat);
             Set(root, "title", titleScreen);
+            Set(root, "sound", audioPlayer);
+            UnityEventTools.AddPersistentListener(soundButton.onClick, root.ToggleSound);
             Set(root, "ending", endingScreen);
             UnityEventTools.AddPersistentListener(newGameButton.onClick, root.NewGame);
             UnityEventTools.AddPersistentListener(continueButton.onClick, root.ContinueGame);
@@ -626,6 +639,17 @@ namespace Game.EditorTools
             EditorBuildSettings.scenes = new[] { new EditorBuildSettingsScene(ScenePath, true) };
             AssetDatabase.SaveAssets();
             Debug.Log("[Setup] Game scene built.");
+        }
+
+        static AudioSource MakeAudioSource(string name, Transform parent, bool loop)
+        {
+            var go = new GameObject(name);
+            go.transform.SetParent(parent, false);
+            var source = go.AddComponent<AudioSource>();
+            source.playOnAwake = false;
+            source.loop = loop;
+            source.spatialBlend = 0;
+            return source;
         }
 
         static HotspotButton MakeHotspotTemplate(Transform parent, ContentCatalog catalog)

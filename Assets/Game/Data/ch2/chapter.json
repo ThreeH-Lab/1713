@@ -3,6 +3,7 @@
   "number": 2,
   "title": "균열",
   "intro": "intro",
+  "music": "bgm_office",
   "startLocation": "desk",
   "next": "ch3",
   "triggers": [

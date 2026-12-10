@@ -81,7 +81,7 @@
         ] }
     ] },
 
-  { "id": "corr", "name": "17층 복도", "background": "bg_corr_cart",
+  { "id": "corr", "name": "17층 복도", "background": "bg_corr_cart", "music": "bgm_corridor",
     "unlock": "", "lockedLabel": "",
     "enterOnce": "",
     "hotspots": [
@@ -105,7 +105,7 @@
         ] }
     ] },
 
-  { "id": "street", "name": "본사 정문 앞", "background": "bg_street",
+  { "id": "street", "name": "본사 정문 앞", "background": "bg_street", "music": "bgm_grave",
     "unlock": "has:former_talk & has:driver & has:caretaker", "lockedLabel": "나갈 일이 없다",
     "enterOnce": "street_enter",
     "hotspots": [
@@ -123,7 +123,7 @@
         ] }
     ] },
 
-  { "id": "grave", "name": "묘지", "background": "bg_grave",
+  { "id": "grave", "name": "묘지", "background": "bg_grave", "music": "bgm_grave",
     "unlock": "flag:chairman_knows & has:transfer", "lockedLabel": "일요일에",
     "enterOnce": "grave_enter",
     "hotspots": [
