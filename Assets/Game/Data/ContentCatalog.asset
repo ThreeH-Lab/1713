@@ -21,6 +21,7 @@ MonoBehaviour:
     puzzles: {fileID: 4900000, guid: 3a7b80974b4d06144a9e920d1ee0287a, type: 3}
     confronts: {fileID: 4900000, guid: c3234a472574ca64abc275ecad596e7b, type: 3}
     chats: {fileID: 0}
+    links: {fileID: 4900000, guid: 0b61f82abd241a84bb63717571f4f466, type: 3}
   - id: ch2
     chapter: {fileID: 4900000, guid: 44c495b3c5e979e4589c56dee461c778, type: 3}
     evidence: {fileID: 4900000, guid: a79418d6c7224ff45a28e8bd362ebdcd, type: 3}
@@ -29,6 +30,7 @@ MonoBehaviour:
     puzzles: {fileID: 4900000, guid: 410a42a85aa858a468f56b10e276d18e, type: 3}
     confronts: {fileID: 4900000, guid: f8839cbebc2793e42bd8fd6d487df56d, type: 3}
     chats: {fileID: 4900000, guid: 52d61c4d09b263a4cbf1bb3b14e71725, type: 3}
+    links: {fileID: 4900000, guid: a676e2e07d39a62469f523d4a013c4f7, type: 3}
   - id: ch3
     chapter: {fileID: 4900000, guid: 192c6a1fa5809d74eb9a0b3579697989, type: 3}
     evidence: {fileID: 4900000, guid: 72eadf00eefc10d4a9ef232f39b9efb3, type: 3}
@@ -37,6 +39,7 @@ MonoBehaviour:
     puzzles: {fileID: 4900000, guid: 53af6e9640a897c448b2d035bde91f46, type: 3}
     confronts: {fileID: 4900000, guid: 2a5d401a9bdb23c48b95981ba89693db, type: 3}
     chats: {fileID: 4900000, guid: 397ea15d27bcbbe478e0564aa3d3db38, type: 3}
+    links: {fileID: 4900000, guid: 9d19832226967a54fae427a94bc0a200, type: 3}
   - id: ch4
     chapter: {fileID: 4900000, guid: 4d37c420cbb776946b42a94bf16209c0, type: 3}
     evidence: {fileID: 4900000, guid: e46ae0eb4e4329a4c8ed989b5d135204, type: 3}
@@ -45,6 +48,7 @@ MonoBehaviour:
     puzzles: {fileID: 4900000, guid: f42e4c5dc4ba2c2439ad48d4b4619d16, type: 3}
     confronts: {fileID: 4900000, guid: 17430b2397a5e0d4f958bebb0176b78e, type: 3}
     chats: {fileID: 4900000, guid: 934a2a547504d1f42af2afcec7de0a6b, type: 3}
+    links: {fileID: 4900000, guid: ca162f6e91715b94aaac1dc7ca0ee492, type: 3}
   - id: ch5
     chapter: {fileID: 4900000, guid: 7ac18bc46fc53a44caef520fc77c8fa8, type: 3}
     evidence: {fileID: 4900000, guid: 1ebe699244ef2ee46a6f983c7e190191, type: 3}
@@ -53,6 +57,7 @@ MonoBehaviour:
     puzzles: {fileID: 4900000, guid: e24fa52b5055a944aa4b8076c6932a04, type: 3}
     confronts: {fileID: 4900000, guid: 94e0f998bca027b4d84c3bd4b6c71d05, type: 3}
     chats: {fileID: 4900000, guid: 282ec636884c2954b8d726f3af73ee12, type: 3}
+    links: {fileID: 4900000, guid: 5fcff03e2e22c7f43baf84a0bc43d714, type: 3}
   finalArt:
   - {fileID: 21300000, guid: d6043f312f1d5014389a744b6b2d655c, type: 3}
   - {fileID: 21300000, guid: a924434342cb59f46ad845677a8abf82, type: 3}
