@@ -46,7 +46,7 @@ namespace Game.Tests
             Assert.That(table.Cells.Take(4), Is.EqualTo(new[] { "호실", "kWh", "호실", "kWh" }));
             Assert.That(table.Cells.Skip(4).Take(4), Is.EqualTo(new[] { "1701", "320", "1707", "380" }));
             Assert.That(table.Cells.Skip(24), Is.EqualTo(new[] { "1706", "340", "1712", "330" }));
-            Assert.That(table.Footer, Is.EqualTo("17층 전체 사용량: 4,780 kWh · 그중 복도와 엘리베이터 홀: 200 kWh"));
+            Assert.That(table.Footer, Is.EqualTo("17층 전체: 4,780 kWh · 그중 복도와 홀: 200 kWh"));
 
             Assert.That(PickOne.TextOptionLabels, Is.EqualTo(new[] { "남지 않는다", "180 kWh", "380 kWh", "580 kWh" }));
             Assert.That(PickOne.References, Is.Empty);
