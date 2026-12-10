@@ -23,6 +23,14 @@ namespace Game.EditorTools
 
         public static BuildReport BuildWindows()
         {
+            // The last build may still be running. Stop before anything of it is removed.
+            if (File.Exists(WindowsExe))
+            {
+                try { using (File.Open(WindowsExe, FileMode.Open, FileAccess.ReadWrite, FileShare.None)) { } }
+                catch (IOException) { throw new System.InvalidOperationException("[빌드] 1713.exe가 켜져 있다. 게임 창을 닫고 다시 빌드한다."); }
+                catch (System.UnauthorizedAccessException) { throw new System.InvalidOperationException("[빌드] 1713.exe가 켜져 있다. 게임 창을 닫고 다시 빌드한다."); }
+            }
+
             GameSceneBuilder.Build();
 
             // A window testers can move and resize. The game keeps its 16:9 picture inside it.
