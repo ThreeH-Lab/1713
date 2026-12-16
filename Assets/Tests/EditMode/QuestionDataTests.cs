@@ -168,6 +168,16 @@ namespace Game.Tests
             AssertError(With(q), "questions.json x: 핵심 물음인데 선택 사항을 건너뛰면 답할 수 없다.");
         }
 
+        [Test]
+        public void ACoreQuestionTheChapterCanEndWithoutIsCaught()
+        {
+            // Asked, answerable, but nothing waits for the answer: the corridor still opens on the evidence.
+            var q = Good("x");
+            q.core = true;
+            q.answer = new List<string> { "note", "power", "plan" };
+            AssertError(With(q), "questions.json x: 핵심 물음인데 답하지 않아도 장을 끝낼 수 있다.");
+        }
+
         static ChapterData CorridorWaitsFor(bool core)
         {
             var q = Good("x");

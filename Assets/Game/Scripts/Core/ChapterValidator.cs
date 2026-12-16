@@ -110,6 +110,8 @@ namespace Game.Core
             readonly HashSet<string> evidenceIds, locationIds, dialogueIds, puzzleIds, confrontIds, chatIds;
             readonly HashSet<string> usedFlags = new HashSet<string>();
             string bannedEvidence;
+            // A question to pretend is never answered, to see whether the chapter waits for it.
+            string bannedQuestion;
 
             public Run(ChapterData data, List<string> errorList)
             {
@@ -556,6 +558,16 @@ namespace Game.Core
                 foreach (var q in d.questions)
                     if (q.core && all.flags.Contains(QuestionRules.AskedFlag(q.id)) && !must.flags.Contains(QuestionRules.AnsweredFlag(q.id)))
                         Add($"questions.json {q.id}: 핵심 물음인데 선택 사항을 건너뛰면 답할 수 없다.");
+                // A core question left open would be carried on, and its scene may do things that only
+                // work in this chapter. So the chapter has to wait for its answer.
+                foreach (var q in d.questions)
+                {
+                    if (!q.core || !all.ended) continue;
+                    bannedQuestion = q.id;
+                    bool endsWithout = Simulate(false, null, true).ended;
+                    bannedQuestion = null;
+                    if (endsWithout) Add($"questions.json {q.id}: 핵심 물음인데 답하지 않아도 장을 끝낼 수 있다.");
+                }
                 if (!all.ended) Add("이 장을 끝낼 방법이 없다. endChapter에 닿는 길이 없다.");
                 else if (!Simulate(false, null, false).ended)
                     Add("앞 장에서 얻었을 수도 있는 것(mayHave, mayHaveFlags) 없이는 이 장을 끝낼 수 없다.");
@@ -636,7 +648,7 @@ namespace Game.Core
                         // Trying a wrong piece of evidence can set something off too.
                         foreach (var reaction in q.reactions)
                             if (r.evidence.Contains(reaction.evidence)) Act(r, reaction.scene.then, skipOptional);
-                        if (!q.answer.All(r.evidence.Contains)) continue;
+                        if (q.id == bannedQuestion || !q.answer.All(r.evidence.Contains)) continue;
                         r.flags.Add(QuestionRules.AnsweredFlag(q.id));
                         Act(r, q.scene.then, skipOptional);
                     }

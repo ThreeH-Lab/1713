@@ -113,7 +113,8 @@ namespace Game.Tests
             Assert.That(root.Dialogue.View.Body, Is.EqualTo("힌트: 글의 내용 말고 서명의 끝을 본다."));
             Assert.That(root.Mode, Is.EqualTo(GameMode.Puzzle));
             Assert.That(root.State.evidence, Is.Empty);
-            Assert.That(root.State.flags, Is.EqualTo(new[] { GameState.EnteredFlag("desk") }));
+            // Only what the intro and the desk leave behind: looking at hints sets nothing.
+            Assert.That(root.State.flags, Is.EquivalentTo(new[] { QuestionRules.AskedFlag("corridor"), GameState.EnteredFlag("desk") }));
 
             // Pressing again still shows a hint, and the puzzle can still be solved.
             Assert.That(root.Choices.Press(UiText.Hint), Is.True);

@@ -541,19 +541,20 @@ namespace Game.EditorTools
             questionScrollRect.gameObject.SetActive(false);
 
             // Answering page: the question and its slots sit above the evidence list.
-            const float answerHeight = 204f;
+            const float answerHeight = 168f;
             var answerHeader = MakePanel("AnswerHeader", bookPaper, new Vector2(0, 1), new Vector2(1, 1),
                 new Vector2(30, -(96 + answerHeight)), new Vector2(-30, -96), Edge);
             var answerQuestion = MakeText("Question", answerHeader, bold, 36, Paper, TextAlignmentOptions.TopLeft);
-            Stretch(answerQuestion.rectTransform, 28, 16, 560, 140);
+            Stretch(answerQuestion.rectTransform, 28, 16, 560, 104);
             answerQuestion.textWrappingMode = TextWrappingModes.NoWrap;
             answerQuestion.overflowMode = TextOverflowModes.Ellipsis;
             var answerSlots = MakeText("Slots", answerHeader, regular, 30, Paper, TextAlignmentOptions.TopLeft);
-            Stretch(answerSlots.rectTransform, 28, 72, 28, 88);
+            Stretch(answerSlots.rectTransform, 28, 70, 28, 56);
             answerSlots.textWrappingMode = TextWrappingModes.NoWrap;
             var answerMessage = MakeText("Message", answerHeader, regular, 28, Accent, TextAlignmentOptions.TopLeft);
-            Stretch(answerMessage.rectTransform, 28, 124, 28, 10);
-            answerMessage.textWrappingMode = TextWrappingModes.Normal;
+            Stretch(answerMessage.rectTransform, 28, 118, 28, 8);
+            answerMessage.textWrappingMode = TextWrappingModes.NoWrap;
+            answerMessage.overflowMode = TextOverflowModes.Ellipsis;
             var answerButton = MakeHeaderButton("Answer", answerHeader, -24, UiText.Answer, Accent, Night);
             var answerButtonGroup = answerButton.gameObject.AddComponent<CanvasGroup>();
             var questionHintButton = MakeHeaderButton("Hint", answerHeader, -190, UiText.Hint, Surface, Paper);
@@ -590,6 +591,10 @@ namespace Game.EditorTools
             Stretch(endingList.rectTransform, 200, 530, 200, 220);
             endingList.lineSpacing = 6;
             endingList.textWrappingMode = TextWrappingModes.Normal;
+            // Twelve names and four open questions still have to end above the button.
+            endingList.enableAutoSizing = true;
+            endingList.fontSizeMax = 34;
+            endingList.fontSizeMin = 20;
             var endingButtons = MakeButtonColumn("Buttons", endingPanel, Vector2.zero);
             var endingRowRect = (RectTransform)endingButtons;
             endingRowRect.anchorMin = endingRowRect.anchorMax = new Vector2(0.5f, 0);
@@ -829,7 +834,8 @@ namespace Game.EditorTools
         static QuestionCard MakeQuestionTemplate(Transform parent)
         {
             var rt = MakePanel("QuestionTemplate", parent, Vector2.zero, Vector2.zero, Vector2.zero, Vector2.zero, Edge, true);
-            rt.gameObject.AddComponent<LayoutElement>().preferredHeight = 200;
+            var row = rt.gameObject.AddComponent<LayoutElement>();
+            row.preferredHeight = 200;
             var button = rt.gameObject.AddComponent<Button>();
             button.transition = Selectable.Transition.None;
             var group = rt.gameObject.AddComponent<CanvasGroup>();
@@ -842,14 +848,14 @@ namespace Game.EditorTools
             mark.text = "?";
 
             var question = MakeText("Question", rt, bold, 34, Paper, TextAlignmentOptions.TopLeft);
-            Stretch(question.rectTransform, 92, 16, 24, 138);
+            PinTop(question.rectTransform, 92, 16, 24, 46);
             question.textWrappingMode = TextWrappingModes.NoWrap;
             question.overflowMode = TextOverflowModes.Ellipsis;
             var slots = MakeText("Slots", rt, regular, 28, Muted, TextAlignmentOptions.TopLeft);
-            Stretch(slots.rectTransform, 92, 68, 24, 92);
+            PinTop(slots.rectTransform, 92, 68, 24, 40);
             slots.textWrappingMode = TextWrappingModes.NoWrap;
             var note = MakeText("Note", rt, regular, 26, RedPen, TextAlignmentOptions.TopLeft);
-            Stretch(note.rectTransform, 92, 114, 24, 10);
+            PinTop(note.rectTransform, 92, 114, 24, 76);
             note.textWrappingMode = TextWrappingModes.Normal;
 
             var card = rt.gameObject.AddComponent<QuestionCard>();
@@ -859,6 +865,7 @@ namespace Game.EditorTools
             Set(card, "noteText", note);
             Set(card, "button", button);
             Set(card, "group", group);
+            Set(card, "row", row);
             rt.gameObject.SetActive(false);
             return card;
         }
@@ -1368,6 +1375,16 @@ namespace Game.EditorTools
                 image.type = Image.Type.Sliced;
             }
             return rt;
+        }
+
+        // Full width, hanging from the top edge at a fixed height: stays put when the parent grows or shrinks.
+        static void PinTop(RectTransform rt, float left, float top, float right, float height)
+        {
+            rt.anchorMin = new Vector2(0, 1);
+            rt.anchorMax = new Vector2(1, 1);
+            rt.pivot = new Vector2(0.5f, 1);
+            rt.offsetMin = new Vector2(left, -(top + height));
+            rt.offsetMax = new Vector2(-right, -top);
         }
 
         static void Stretch(RectTransform rt, float left = 0, float top = 0, float right = 0, float bottom = 0)

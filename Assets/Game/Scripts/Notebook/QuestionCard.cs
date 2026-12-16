@@ -20,6 +20,10 @@ namespace Game.Notebook
         [SerializeField] TMP_Text noteText;
         [SerializeField] Button button;
         [SerializeField] CanvasGroup group;
+        [SerializeField] LayoutElement row;
+        /// <summary>An open question needs no room for an answer; an answered one does.</summary>
+        [SerializeField] float openHeight = 128f;
+        [SerializeField] float answeredHeight = 200f;
         /// <summary>How faint a question left over from an earlier chapter is drawn.</summary>
         [SerializeField] float pastAlpha = 0.6f;
 
@@ -49,6 +53,7 @@ namespace Game.Notebook
             slotsText.text = SlotLine(slots);
             noteText.text = answered ? question.note : "";
             group.alpha = past && !answered ? pastAlpha : 1f;
+            row.preferredHeight = answered ? answeredHeight : openHeight;
 
             button.onClick.RemoveAllListeners();
             button.onClick.AddListener(Press);

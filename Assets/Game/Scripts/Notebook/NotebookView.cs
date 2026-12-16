@@ -58,7 +58,7 @@ namespace Game.Notebook
         /// <summary>How far below the top of the page the evidence list starts.</summary>
         [SerializeField] float listTop = 96f;
         /// <summary>The same while a question sits above the list.</summary>
-        [SerializeField] float listTopAnswering = 316f;
+        [SerializeField] float listTopAnswering = 280f;
         [SerializeField] float disabledAlpha = 0.4f;
 
         readonly List<EvidenceCard> cards = new List<EvidenceCard>();
