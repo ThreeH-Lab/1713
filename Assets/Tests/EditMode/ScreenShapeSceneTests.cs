@@ -62,5 +62,82 @@ namespace Game.Tests
             Assert.That(dot.anchoredPosition.y + dot.sizeDelta.y * (1 - dot.pivot.y), Is.LessThanOrEqualTo(0f));
             Assert.That(button.rect.width, Is.GreaterThan(dot.sizeDelta.x));
         }
+
+        // Every button that can be seen has to lie wholly inside the frame. A button in a
+        // scrolling list is left out: it is meant to slide out of view.
+        void AssertButtonsInsideFrame(string screen)
+        {
+            var frame = Frame();
+            LayoutRebuilder.ForceRebuildLayoutImmediate(frame);
+            UnityEngine.Canvas.ForceUpdateCanvases();
+            var edge = new Vector3[4];
+            frame.GetWorldCorners(edge);
+            float slack = (edge[2].y - edge[0].y) * 0.001f;
+            int seen = 0;
+            foreach (var button in frame.GetComponentsInChildren<Button>(false))
+            {
+                if (button.GetComponentInParent<ScrollRect>() != null) continue;
+                var at = new Vector3[4];
+                ((RectTransform)button.transform).GetWorldCorners(at);
+                string name = screen + ": " + button.name;
+                Assert.That(at[0].x, Is.GreaterThanOrEqualTo(edge[0].x - slack), name + " 왼쪽으로 나갔다.");
+                Assert.That(at[0].y, Is.GreaterThanOrEqualTo(edge[0].y - slack), name + " 아래로 나갔다.");
+                Assert.That(at[2].x, Is.LessThanOrEqualTo(edge[2].x + slack), name + " 오른쪽으로 나갔다.");
+                Assert.That(at[2].y, Is.LessThanOrEqualTo(edge[2].y + slack), name + " 위로 나갔다.");
+                seen++;
+            }
+            Assert.That(seen, Is.GreaterThan(0), screen + ": 버튼이 하나도 보이지 않는다.");
+        }
+
+        [Test]
+        public void TitleButtonsFitOnTheScreen()
+        {
+            root.ShowTitle();
+            AssertButtonsInsideFrame("제목 화면");
+        }
+
+        [Test]
+        public void ButtonsFitOnEveryScreenOfChapterOne()
+        {
+            PressToEnd();
+            AssertButtonsInsideFrame("조사");
+
+            root.OpenNotebook();
+            AssertButtonsInsideFrame("수첩");
+            root.ShowNotebookQuestions();
+            root.OpenQuestion("corridor");
+            AssertButtonsInsideFrame("물음에 답하기");
+            root.CloseNotebook();
+
+            root.OpenMoveMenu();
+            AssertButtonsInsideFrame("이동");
+            root.MoveTo("desk");
+
+            root.PressHotspot("tray");
+            PressToEnd();
+            Assert.That(root.Mode, Is.EqualTo(GameMode.Puzzle));
+            AssertButtonsInsideFrame("퍼즐 01");
+            SolveOpenPuzzle();
+
+            root.OpenMoveMenu();
+            root.MoveTo("common");
+            foreach (string hotspot in new[] { "board", "copier" })
+            {
+                root.PressHotspot(hotspot);
+                PressToEnd();
+                Assert.That(root.Mode, Is.EqualTo(GameMode.Puzzle));
+                AssertButtonsInsideFrame("퍼즐 " + hotspot);
+                SolveOpenPuzzle();
+            }
+
+            root.PressHotspot("senior");
+            PressToEnd();
+            Assert.That(root.Mode, Is.EqualTo(GameMode.Confront));
+            AssertButtonsInsideFrame("추궁");
+            root.LeaveConfront();
+
+            root.EndChapter();
+            AssertButtonsInsideFrame("장 마무리");
+        }
     }
 }

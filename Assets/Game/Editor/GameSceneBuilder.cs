@@ -577,12 +577,13 @@ namespace Game.EditorTools
             // ---- title and closing screens: over the whole canvas, status bar included ----
             var titlePanel = MakePanel("TitleScreen", canvas, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero, SceneBack, true);
             var titleText = MakeText("Title", titlePanel, bold, 180, Paper, TextAlignmentOptions.Center);
-            Stretch(titleText.rectTransform, 0, 240, 0, 520);
+            Stretch(titleText.rectTransform, 0, 150, 0, 610);
             titleText.text = UiText.GameTitle;
             var titleRule = MakePanel("Rule", titlePanel, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.zero, Accent);
             titleRule.sizeDelta = new Vector2(520, 6);
-            titleRule.anchoredPosition = new Vector2(0, -10);
-            var titleButtons = MakeButtonColumn("Buttons", titlePanel, new Vector2(0, -210));
+            titleRule.anchoredPosition = new Vector2(0, 80);
+            // Three buttons of 96 with 24 between them: 336 high. Starting 40 below the middle leaves 164 under the last one.
+            var titleButtons = MakeButtonColumn("Buttons", titlePanel, new Vector2(0, -40));
             var newGameButton = MakeBigButton("NewGame", titleButtons, UiText.NewGame);
             var continueButton = MakeBigButton("Continue", titleButtons, UiText.ContinueGame);
             var soundButton = MakeBigButton("Sound", titleButtons, UiText.SoundOn);
@@ -1271,7 +1272,7 @@ namespace Game.EditorTools
         /// Verification only. Opens the game scene, plays the steps in SETUP_SCRIPT and writes the
         /// screen to SETUP_SCREENSHOT. Nothing is saved. Steps, separated by ';':
         /// line (one line on), end (to the end of the dialogue), press:hotspotId, move, go:locationId,
-        /// notebook, questions (the notebook's questions page), question:id (open one to answer),
+        /// title (the title screen), notebook, questions (the notebook's questions page), question:id (open one to answer),
         /// place:evidenceId, answer, endchapter, pick:optionIndex (answer a pick_one puzzle), region:regionIndex (answer a
         /// spot_region puzzle), hint, solve (right answer to the open puzzle), next (next statement),
         /// present:evidenceId, mark (show the finished contradiction mark).
@@ -1300,6 +1301,7 @@ namespace Game.EditorTools
                 else if (step.StartsWith("press:")) root.PressHotspot(step.Substring(6));
                 else if (step == "move") root.OpenMoveMenu();
                 else if (step == "notebook") root.OpenNotebook();
+                else if (step == "title") root.ShowTitle();
                 else if (step == "questions") root.ShowNotebookQuestions();
                 else if (step.StartsWith("question:")) root.OpenQuestion(step.Substring(9));
                 else if (step.StartsWith("place:")) root.PlaceEvidence(step.Substring(6));
