@@ -50,6 +50,7 @@ namespace Game.EditorTools
                     confronts = Load(folder, "confronts"),
                     chats = Load(folder, "chats"),
                     links = Load(folder, "links"),
+                    questions = Load(folder, "questions"),
                 });
             }
             var finalArt = Sprites(FinalArt);
@@ -103,7 +104,7 @@ namespace Game.EditorTools
                 var a = c.chapters[i];
                 var b = chapters[i];
                 if (a.id != b.id || a.chapter != b.chapter || a.evidence != b.evidence || a.locations != b.locations ||
-                    a.dialogues != b.dialogues || a.puzzles != b.puzzles || a.confronts != b.confronts || a.chats != b.chats || a.links != b.links) return false;
+                    a.dialogues != b.dialogues || a.puzzles != b.puzzles || a.confronts != b.confronts || a.chats != b.chats || a.links != b.links || a.questions != b.questions) return false;
             }
             return c.finalArt.SequenceEqual(finalArt) && c.placeholderArt.SequenceEqual(placeholderArt);
         }

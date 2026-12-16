@@ -15,6 +15,7 @@ namespace Game.Core
         public string confronts;
         public string chats;
         public string links;
+        public string questions;
     }
 
     public sealed class DataException : Exception
@@ -50,6 +51,23 @@ namespace Game.Core
             }
         }
 
+        /// <summary>The questions this chapter leaves in the notebook.</summary>
+        public List<QuestionDef> questions = new List<QuestionDef>();
+        /// <summary>The questions of the chapters before this one, oldest first. Filled by ContentCatalog.</summary>
+        public List<QuestionDef> carriedQuestions = new List<QuestionDef>();
+        public IEnumerable<QuestionDef> AllQuestions
+        {
+            get
+            {
+                foreach (var q in carriedQuestions) yield return q;
+                foreach (var q in questions) yield return q;
+            }
+        }
+
+        /// <summary>A question of this chapter or an earlier one.</summary>
+        public QuestionDef FindQuestion(string id) =>
+            questions.Find(q => q.id == id) ?? carriedQuestions.Find(q => q.id == id);
+
         /// <summary>Evidence of this chapter or an earlier one.</summary>
         public EvidenceDef FindEvidence(string id) =>
             evidence.Find(e => e.id == id) ?? carriedEvidence.Find(e => e.id == id);
@@ -78,6 +96,7 @@ namespace Game.Core
                 confronts = Read(folder, "confronts.json", false),
                 chats = ReadObject(folder, "chats.json"),
                 links = Read(folder, "links.json", false),
+                questions = Read(folder, "questions.json", false),
             };
         }
 
@@ -127,7 +146,41 @@ namespace Game.Core
             foreach (var pair in Obj(Root(files.chats ?? "{}", "chats.json"), "chats.json"))
                 data.chats.Add(ParseChat(pair.Key, Obj(pair.Value, $"chats.json {pair.Key}")));
             data.links = ParseLinksFile(files.links ?? "[]");
+            data.questions = ParseQuestionsFile(files.questions ?? "[]");
             return data;
+        }
+
+        /// <summary>Reads a questions.json on its own. Used to carry the questions of earlier chapters.</summary>
+        public static List<QuestionDef> ParseQuestionsFile(string text)
+        {
+            const string file = "questions.json";
+            var list = new List<QuestionDef>();
+            foreach (object n in Arr(Root(text, file), file))
+            {
+                var o = Obj(n, file);
+                string id = Str(o, "id", file);
+                string w = file + " " + id;
+                var def = new QuestionDef
+                {
+                    id = id, text = Str(o, "text", w), core = Bool(o, "core", w),
+                    note = Str(o, "note", w), wrong = Str(o, "wrong", w),
+                    scene = ParseDialogue("q_" + id, o),
+                };
+                foreach (object a in Arr(Get(o, "answer"), w + " answer")) def.answer.Add(AsString(a, w + " answer"));
+                foreach (object h in Arr(Get(o, "hints"), w + " hints")) def.hints.Add(AsString(h, w + " hints"));
+                foreach (object rn in Arr(Get(o, "reactions"), w + " reactions"))
+                {
+                    var r = Obj(rn, w + " reactions");
+                    string evidence = Str(r, "evidence", w);
+                    def.reactions.Add(new QuestionReactionDef
+                    {
+                        evidence = evidence, text = Str(r, "text", w),
+                        scene = ParseDialogue("q_" + id + "_" + evidence, r),
+                    });
+                }
+                list.Add(def);
+            }
+            return list;
         }
 
         /// <summary>Reads a links.json on its own. Used to carry the pairs of earlier chapters.</summary>

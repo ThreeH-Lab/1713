@@ -81,6 +81,41 @@ namespace Game.Core
         public DialogueDef scene = new DialogueDef();
     }
 
+    /// <summary>
+    /// A question the story leaves in the notebook (questions.json). The player answers it by
+    /// putting the right pieces of evidence into its slots. A core question has to be answered
+    /// to finish its chapter; any other may stay open and is carried into the next chapter.
+    /// </summary>
+    public sealed class QuestionDef
+    {
+        public string id = "";
+        public string text = "";
+        public bool core;
+        /// <summary>The evidence that answers it, in any order.</summary>
+        public List<string> answer = new List<string>();
+        /// <summary>The answer in a sentence or two. Written into the notebook in red pen.</summary>
+        public string note = "";
+        public List<string> hints = new List<string>();
+        /// <summary>Said about a wrong piece of evidence that has no reaction of its own.</summary>
+        public string wrong = "";
+        public List<QuestionReactionDef> reactions = new List<QuestionReactionDef>();
+        /// <summary>
+        /// The lines played when it is answered, and what follows them. Kept in the question itself,
+        /// not in dialogues.json, so it can still be played in a later chapter.
+        /// </summary>
+        public DialogueDef scene = new DialogueDef();
+    }
+
+    /// <summary>What one wrong piece of evidence gets: a line in the notebook, or a short scene.</summary>
+    public sealed class QuestionReactionDef
+    {
+        public string evidence = "";
+        public string text = "";
+        public DialogueDef scene = new DialogueDef();
+
+        public bool IsScene => scene.lines.Count > 0;
+    }
+
     public sealed class EvidenceDef
     {
         public string id = "";
@@ -177,6 +212,7 @@ namespace Game.Core
         public const string EndChapter = "endChapter";
         public const string StartChat = "startChat";
         public const string ShowEnding = "showEnding";
+        public const string AskQuestion = "askQuestion";
 
         public string type = "";
         public string id = "";

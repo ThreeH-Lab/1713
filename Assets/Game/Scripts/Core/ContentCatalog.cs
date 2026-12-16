@@ -23,6 +23,7 @@ namespace Game.Core
             public TextAsset confronts;
             public TextAsset chats;
             public TextAsset links;
+            public TextAsset questions;
         }
 
         public List<Chapter> chapters = new List<Chapter>();
@@ -49,10 +50,12 @@ namespace Game.Core
                 confronts = c.confronts != null ? c.confronts.text : "[]",
                 chats = c.chats != null ? c.chats.text : "{}",
                 links = c.links != null ? c.links.text : "[]",
+                questions = c.questions != null ? c.questions.text : "[]",
             });
 
             // The notebook is carried over, so the chapter also knows the evidence of the chapters before it.
             var earlierLinks = new List<KeyValuePair<int, List<LinkDef>>>();
+            var earlierQuestions = new List<KeyValuePair<int, List<QuestionDef>>>();
             var earlier = new List<KeyValuePair<int, List<EvidenceDef>>>();
             foreach (var other in chapters)
             {
@@ -60,6 +63,8 @@ namespace Game.Core
                 int number = ChapterLoader.ParseChapterFile(other.chapter.text).number;
                 if (number < data.chapter.number && other.links != null)
                     earlierLinks.Add(new KeyValuePair<int, List<LinkDef>>(number, ChapterLoader.ParseLinksFile(other.links.text)));
+                if (number < data.chapter.number && other.questions != null)
+                    earlierQuestions.Add(new KeyValuePair<int, List<QuestionDef>>(number, ChapterLoader.ParseQuestionsFile(other.questions.text)));
                 if (number < data.chapter.number)
                     earlier.Add(new KeyValuePair<int, List<EvidenceDef>>(number, ChapterLoader.ParseEvidenceFile(other.evidence.text)));
             }
@@ -67,6 +72,8 @@ namespace Game.Core
             foreach (var pair in earlier) data.carriedEvidence.AddRange(pair.Value);
             earlierLinks.Sort((a, b) => a.Key.CompareTo(b.Key));
             foreach (var pair in earlierLinks) data.carriedLinks.AddRange(pair.Value);
+            earlierQuestions.Sort((a, b) => a.Key.CompareTo(b.Key));
+            foreach (var pair in earlierQuestions) data.carriedQuestions.AddRange(pair.Value);
             return data;
         }
 
