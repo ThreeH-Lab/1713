@@ -13,7 +13,7 @@ namespace Game.Core
         static readonly HashSet<string> ActionTypes = new HashSet<string>
         {
             ActionDef.GiveEvidence, ActionDef.SetFlag, ActionDef.StartPuzzle, ActionDef.StartConfront,
-            ActionDef.GoTo, ActionDef.PlayDialogue, ActionDef.EndChapter, ActionDef.StartChat, ActionDef.ShowEnding,
+            ActionDef.GoTo, ActionDef.PlayDialogue, ActionDef.EndChapter, ActionDef.StartChat, ActionDef.ShowEnding, ActionDef.AskQuestion,
         };
 
         /// <summary>Longest fill_blanks sentence, not counting its blanks. It has to fit on one row.</summary>
@@ -43,6 +43,7 @@ namespace Game.Core
             v.CheckConfronts();
             v.CheckChats();
             v.CheckLinks();
+            v.CheckQuestions();
             v.CheckFlags();
             // Reachability only means something when the references are sound.
             if (errors.Count == 0) v.CheckReachability();
@@ -70,6 +71,60 @@ namespace Game.Core
                     if (l.scene.lines.Count == 0) errors.Add($"{w}: lines가 비어 있다.");
                     if (l.scene.then.Count > 0 || l.scene.choices.Count > 0) errors.Add($"{w}: then과 choices는 쓸 수 없다.");
                 }
+            }
+
+            // Questions of this chapter: something to ask, two or three pieces of evidence to answer
+            // with, a hint, and a scene of their own. See game-spec 4.7.
+            public void CheckQuestions()
+            {
+                var seen = new HashSet<string>(d.carriedQuestions.Select(q => q.id));
+                foreach (var q in d.questions)
+                {
+                    string w = $"questions.json {q.id}";
+                    if (q.id == "") Add("questions.json: id가 없는 항목이 있다.");
+                    if (!seen.Add(q.id)) Add($"{w}: id가 겹친다.");
+                    if (q.text == "") Add($"{w}: text가 비어 있다.");
+                    if (q.note == "") Add($"{w}: note가 비어 있다.");
+                    if (q.hints.Count == 0) Add($"{w}: 힌트가 없다.");
+                    if (q.hints.Any(string.IsNullOrWhiteSpace)) Add($"{w}: 내용이 빈 힌트가 있다.");
+                    if (q.answer.Count < 2 || q.answer.Count > 3) Add($"{w}: 답의 증거는 2개나 3개여야 한다.");
+                    if (q.answer.Distinct().Count() != q.answer.Count) Add($"{w}: 답에 같은 증거가 두 번 나온다.");
+                    // A side question may be answered in a later chapter with evidence this one does not know yet.
+                    if (q.core)
+                        foreach (string e in q.answer) NeedEvidence(e, w);
+                    CheckQuestionScene(q, q.scene, w);
+                    if (q.scene.lines.Count == 0) Add($"{w}: lines가 비어 있다.");
+
+                    var reacted = new HashSet<string>();
+                    foreach (var reaction in q.reactions)
+                    {
+                        if (q.core) NeedEvidence(reaction.evidence, w);
+                        if (reaction.evidence == "") Add($"{w}: 증거가 없는 반응이 있다.");
+                        if (!reacted.Add(reaction.evidence)) Add($"{w}: 증거 \"{reaction.evidence}\"의 반응이 두 번 나온다.");
+                        if (q.answer.Contains(reaction.evidence))
+                            Add($"{w}: 답에 들어가는 증거 \"{reaction.evidence}\"에는 반응을 달 수 없다.");
+                        if (!reaction.IsScene && reaction.text == "") Add($"{w}: 증거 \"{reaction.evidence}\"의 반응에 글이 없다.");
+                        CheckQuestionScene(q, reaction.scene, w);
+                    }
+                }
+            }
+
+            // A side question can be answered chapters later, where this chapter's places and
+            // dialogues are gone. So its scenes may only do what works anywhere.
+            void CheckQuestionScene(QuestionDef q, DialogueDef scene, string w)
+            {
+                foreach (var line in scene.lines)
+                    if (string.IsNullOrWhiteSpace(line.text)) Add($"{w}: 본문이 빈 줄이 있다.");
+                if (scene.choices.Count > 0) Add($"{w}: choices는 쓸 수 없다.");
+                if (!q.core && scene.then.Any(a => a.type != ActionDef.AskQuestion && a.type != ActionDef.SetFlag))
+                    Add($"{w}: 덤 물음의 then에는 askQuestion과 setFlag만 쓸 수 있다.");
+                else CheckActions(scene.then, w);
+            }
+
+            IEnumerable<DialogueDef> QuestionScenes(QuestionDef q)
+            {
+                yield return q.scene;
+                foreach (var reaction in q.reactions) yield return reaction.scene;
             }
 
             readonly ChapterData d;
@@ -303,6 +358,9 @@ namespace Game.Core
                             break;
                         case ActionDef.PlayDialogue: NeedDialogue(a.id, $"{w} playDialogue"); break;
                         case ActionDef.EndChapter: break;
+                        case ActionDef.AskQuestion:
+                            if (d.FindQuestion(a.id) == null) Add($"{w} askQuestion: 없는 물음 id \"{a.id}\".");
+                            break;
                         case ActionDef.ShowEnding:
                             if (!d.chapter.endings.Exists(e => e.id == a.id)) Add($"{w} showEnding: 없는 결말 id \"{a.id}\".");
                             break;
@@ -484,6 +542,15 @@ namespace Game.Core
                 foreach (var loc in d.locations) known.Add(GameState.EnteredFlag(loc.id));
                 foreach (var t in d.chapter.triggers) known.Add(GameState.FiredFlag(t.id));
                 foreach (string flag in d.chapter.mayHaveFlags) known.Add(flag);
+                foreach (var q in d.AllQuestions)
+                {
+                    known.Add(QuestionRules.AskedFlag(q.id));
+                    known.Add(QuestionRules.AnsweredFlag(q.id));
+                }
+                foreach (var q in d.questions)
+                    foreach (var scene in QuestionScenes(q))
+                        foreach (var a in scene.then)
+                            if (a.type == ActionDef.SetFlag) known.Add(a.id);
                 foreach (string flag in usedFlags)
                     if (!known.Contains(flag)) Add($"조건식에 쓰인 플래그 \"{flag}\"를 설정하는 곳이 없다.");
             }
@@ -505,11 +572,17 @@ namespace Game.Core
                     if (!all.chats.Contains(chat.id)) Add($"채팅 {chat.id}: 시작할 방법이 없다.");
                 foreach (var dlg in d.dialogues)
                     if (!all.dialogues.Contains(dlg.id)) Add($"대화 {dlg.id}: 어디에서도 재생되지 않는다.");
+                foreach (var q in d.questions)
+                    if (!all.flags.Contains(QuestionRules.AskedFlag(q.id))) Add($"questions.json {q.id}: 띄우는 곳이 없다.");
+                var must = Simulate(true, null, false);
+                foreach (var q in d.questions)
+                    if (q.core && all.flags.Contains(QuestionRules.AskedFlag(q.id)) && !must.flags.Contains(QuestionRules.AnsweredFlag(q.id)))
+                        Add($"questions.json {q.id}: 핵심 물음인데 선택 사항을 건너뛰면 답할 수 없다.");
                 if (!all.ended) Add("이 장을 끝낼 방법이 없다. endChapter에 닿는 길이 없다.");
                 else if (!Simulate(false, null, false).ended)
                     Add("앞 장에서 얻었을 수도 있는 것(mayHave, mayHaveFlags) 없이는 이 장을 끝낼 수 없다.");
                 else if (!Simulate(true, null, false).ended)
-                    Add("선택 사항인 추궁(optional)을 하지 않으면 이 장을 끝낼 수 없다.");
+                    Add("선택 사항(추궁, 덤 물음)을 하지 않으면 이 장을 끝낼 수 없다.");
             }
 
             public sealed class Reached
@@ -531,7 +604,8 @@ namespace Game.Core
             // possible, because there is some earlier moment when the player does not have it yet.
             // banned: a piece of evidence to pretend can never be had, to see whether the chapter needs it.
             // withMaybe: also count what the player may or may not bring from earlier chapters.
-            public Reached Simulate(bool skipOptionalConfronts, string banned = null, bool withMaybe = false)
+            // skipOptional: leave out what a player may skip: optional confrontations and side questions.
+            public Reached Simulate(bool skipOptional, string banned = null, bool withMaybe = false)
             {
                 bannedEvidence = banned;
                 var r = new Reached();
@@ -541,8 +615,14 @@ namespace Game.Core
                 {
                     foreach (string id in d.chapter.mayHave) r.evidence.Add(id);
                     foreach (string flag in d.chapter.mayHaveFlags) r.flags.Add(flag);
+                    // A question of an earlier chapter may or may not have been answered there.
+                    foreach (var q in d.carriedQuestions)
+                    {
+                        r.flags.Add(QuestionRules.AskedFlag(q.id));
+                        r.flags.Add(QuestionRules.AnsweredFlag(q.id));
+                    }
                 }
-                Play(r, d.chapter.intro, skipOptionalConfronts);
+                Play(r, d.chapter.intro, skipOptional);
                 r.locations.Add(d.chapter.startLocation);
 
                 int before;
@@ -554,35 +634,45 @@ namespace Game.Core
                         if (!r.locations.Contains(loc.id) && Possible(r, loc.unlock)) r.locations.Add(loc.id);
                         if (!r.locations.Contains(loc.id)) continue;
                         r.flags.Add(GameState.EnteredFlag(loc.id));
-                        Play(r, loc.enterOnce, skipOptionalConfronts);
+                        Play(r, loc.enterOnce, skipOptional);
                         foreach (var h in loc.hotspots)
                             foreach (var reaction in h.reactions)
-                                if (Possible(r, reaction.condition)) Play(r, reaction.dialogue, skipOptionalConfronts);
+                                if (Possible(r, reaction.condition)) Play(r, reaction.dialogue, skipOptional);
                     }
                     foreach (var t in d.chapter.triggers)
                     {
                         if (!Possible(r, t.condition)) continue;
                         r.flags.Add(GameState.FiredFlag(t.id));
-                        Play(r, t.dialogue, skipOptionalConfronts);
+                        Play(r, t.dialogue, skipOptional);
                     }
                     // An answer may open later than the dialogue that offers it was first heard.
                     foreach (var dlg in d.dialogues)
                     {
                         if (dlg.choices.Count == 0 || !r.dialogues.Contains(dlg.id)) continue;
                         foreach (var choice in dlg.choices)
-                            if (Possible(r, choice.condition)) Play(r, choice.dialogue, skipOptionalConfronts);
+                            if (Possible(r, choice.condition)) Play(r, choice.dialogue, skipOptional);
+                    }
+                    foreach (var q in d.questions)
+                    {
+                        if (!r.flags.Contains(QuestionRules.AskedFlag(q.id)) || (skipOptional && !q.core)) continue;
+                        // Trying a wrong piece of evidence can set something off too.
+                        foreach (var reaction in q.reactions)
+                            if (r.evidence.Contains(reaction.evidence)) Act(r, reaction.scene.then, skipOptional);
+                        if (!q.answer.All(r.evidence.Contains)) continue;
+                        r.flags.Add(QuestionRules.AnsweredFlag(q.id));
+                        Act(r, q.scene.then, skipOptional);
                     }
                     foreach (var c in d.confronts)
                     {
                         if (!r.confronts.Contains(c.id)) continue;
                         foreach (var stage in c.stages)
                         {
-                            foreach (var st in stage.statements) Play(r, st.press, skipOptionalConfronts);
-                            Play(r, stage.wrongEvidence, skipOptionalConfronts);
+                            foreach (var st in stage.statements) Play(r, st.press, skipOptional);
+                            Play(r, stage.wrongEvidence, skipOptional);
                             // Later stages open only after this one is won.
                             if (!stage.statements.Any(st => st.contradiction != "" && r.evidence.Contains(st.contradiction)))
                                 break;
-                            Play(r, stage.win, skipOptionalConfronts);
+                            Play(r, stage.win, skipOptional);
                         }
                     }
                 } while (r.Size != before);
@@ -599,15 +689,15 @@ namespace Game.Core
                 return true;
             }
 
-            void Play(Reached r, string dialogueId, bool skipOptionalConfronts)
+            void Play(Reached r, string dialogueId, bool skipOptional)
             {
                 if (string.IsNullOrEmpty(dialogueId) || !r.dialogues.Add(dialogueId)) return;
                 var dlg = d.FindDialogue(dialogueId);
                 if (dlg == null) return;
-                Act(r, dlg.then, skipOptionalConfronts);
+                Act(r, dlg.then, skipOptional);
             }
 
-            void Act(Reached r, List<ActionDef> actions, bool skipOptionalConfronts)
+            void Act(Reached r, List<ActionDef> actions, bool skipOptional)
             {
                 foreach (var a in actions)
                 {
@@ -618,8 +708,9 @@ namespace Game.Core
                             break;
                         case ActionDef.SetFlag: r.flags.Add(a.id); break;
                         case ActionDef.GoTo: r.locations.Add(a.id); break;
-                        case ActionDef.PlayDialogue: Play(r, a.id, skipOptionalConfronts); break;
+                        case ActionDef.PlayDialogue: Play(r, a.id, skipOptional); break;
                         case ActionDef.EndChapter: r.ended = true; break;
+                        case ActionDef.AskQuestion: r.flags.Add(QuestionRules.AskedFlag(a.id)); break;
                         // An ending card comes back to the game, so what follows it still happens.
                         case ActionDef.ShowEnding: break;
                         case ActionDef.StartChat:
@@ -628,15 +719,15 @@ namespace Game.Core
                             foreach (var step in chat.steps)
                                 foreach (var option in step.options)
                                     if (option.flag != "") r.flags.Add(option.flag);
-                            Act(r, chat.then, skipOptionalConfronts);
+                            Act(r, chat.then, skipOptional);
                             break;
                         case ActionDef.StartPuzzle:
                             r.puzzles.Add(a.id);
-                            Play(r, d.FindPuzzle(a.id)?.solved, skipOptionalConfronts);
+                            Play(r, d.FindPuzzle(a.id)?.solved, skipOptional);
                             break;
                         case ActionDef.StartConfront:
                             var confront = d.FindConfront(a.id);
-                            if (confront != null && !(skipOptionalConfronts && confront.optional))
+                            if (confront != null && !(skipOptional && confront.optional))
                                 r.confronts.Add(a.id);
                             break;
                     }

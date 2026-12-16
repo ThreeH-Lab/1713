@@ -388,7 +388,7 @@ namespace Game.Tests
             // Make the corridor need the evidence that only the optional confront gives.
             f.locations = Replace(f.locations, "\"unlock\": \"has:note & has:power & has:plan\"",
                 "\"unlock\": \"has:note & has:power & has:talk\"");
-            AssertHasError(f, "선택 사항인 추궁");
+            AssertHasError(f, "선택 사항(추궁, 덤 물음)");
         }
 
         [Test]
