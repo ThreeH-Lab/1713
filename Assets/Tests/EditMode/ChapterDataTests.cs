@@ -409,5 +409,20 @@ namespace Game.Tests
             Assert.That(e.Message, Does.Contain("evidence.json"));
             Assert.That(e.Message, Does.Contain("2번째 줄"));
         }
+
+        [Test]
+        public void ChapterOneAsksItsThreeQuestions()
+        {
+            var data = ChapterLoader.LoadFolder(Path.Combine(DataRoot, "ch1"));
+            Assert.That(data.questions.Select(q => q.id), Is.EqualTo(new[] { "corridor", "hand", "former" }));
+
+            var corridor = data.FindQuestion("corridor");
+            Assert.That(corridor.core, Is.True);
+            Assert.That(corridor.answer, Is.EquivalentTo(new[] { "note", "power", "plan" }));
+            Assert.That(data.FindQuestion("hand").answer, Is.EquivalentTo(new[] { "order", "memo" }));
+            Assert.That(data.FindQuestion("hand").core, Is.False);
+            Assert.That(data.FindQuestion("former").answer, Is.EquivalentTo(new[] { "note", "talk" }));
+            Assert.That(ChapterValidator.Validate(data), Is.Empty);
+        }
     }
 }

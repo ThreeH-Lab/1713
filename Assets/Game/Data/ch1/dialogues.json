@@ -6,7 +6,8 @@
       { "who": "사수", "text": "한서진 씨죠? 반가워요. 자리는 창가 쪽이에요.", "background": "bg_office", "portrait": "senior" },
       { "who": "사수", "text": "하나만 기억해요. 17층 복도 끝에서는 걸음을 멈추지 마요. 이유는 묻지 말고." },
       { "who": "사수", "text": "자리 정리부터 해요. 결재함에 오늘 전달할 지시서도 있으니까 확인하고." }
-    ]
+    ],
+    "then": [ { "do": "askQuestion", "id": "corridor" } ]
   },
 
   "desk_memo": {
@@ -26,7 +27,7 @@
       { "who": "", "text": "서랍은 비어 있다. 닫으려는데 바닥 밑에서 종이가 만져진다." },
       { "who": "", "text": "테이프로 붙인 쪽지다. \"목요일, 17층, 벽을 두드려볼 것.\" 전에 이 자리를 쓰던 사람의 글씨 같다." }
     ],
-    "then": [ { "do": "giveEvidence", "id": "note" } ]
+    "then": [ { "do": "giveEvidence", "id": "note" }, { "do": "askQuestion", "id": "former" } ]
   },
   "desk_tray_before": {
     "lines": [
@@ -124,7 +125,7 @@
       { "who": "", "text": "정답. 「나」는 서명 끝이 올라가지 않고 점으로 끝난다. 글자도 더 누워 있다." },
       { "who": "한서진", "text": "이건 회장님이 쓴 게 아니야. 그럼 누가?" }
     ],
-    "then": [ { "do": "giveEvidence", "id": "order" } ]
+    "then": [ { "do": "giveEvidence", "id": "order" }, { "do": "askQuestion", "id": "hand" } ]
   },
   "p02_solved": {
     "lines": [
