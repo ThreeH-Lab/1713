@@ -10,6 +10,11 @@ namespace Game.Core
     [Serializable]
     public sealed class GameState
     {
+        /// <summary>
+        /// Which shape of save this was written as. Stamped by SaveStore when it writes. It has no
+        /// initial value on purpose: a file from before versions existed must read as 0.
+        /// </summary>
+        public int version;
         public string chapter = "";
         public string location = "";
         public List<string> evidence = new List<string>();
@@ -44,6 +49,10 @@ namespace Game.Core
             string key = HotspotKey(locationId, hotspotId);
             if (!seenHotspots.Contains(key)) seenHotspots.Add(key);
         }
+
+        /// <summary>Forgets that a hotspot was looked at, so it shows as new again.</summary>
+        public void Unsee(string locationId, string hotspotId) =>
+            seenHotspots.Remove(HotspotKey(locationId, hotspotId));
 
         /// <summary>
         /// Moves on to another chapter. Evidence and story flags are kept. What belongs to the places of

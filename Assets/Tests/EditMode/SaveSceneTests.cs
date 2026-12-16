@@ -111,5 +111,35 @@ namespace Game.Tests
             Assert.That(root.State.evidence, Is.Empty);
             Assert.That(root.State.location, Is.EqualTo("desk"));
         }
+
+        [Test]
+        public void ASaveWrittenNowIsContinued()
+        {
+            PressToEnd();
+            root.PressHotspot("memo");
+            PressToEnd();
+
+            RestartGame();
+            Assert.That(root.CanContinue, Is.True);
+        }
+
+        [Test]
+        public void SaveFromBeforeQuestionsIsNotContinued()
+        {
+            PressToEnd();
+            root.PressHotspot("memo");
+            PressToEnd();
+
+            // The same file as an older build wrote it: no version in it.
+            var old = UnityEngine.JsonUtility.FromJson<GameState>(File.ReadAllText(TestSavePath));
+            old.version = 0;
+            File.WriteAllText(TestSavePath, UnityEngine.JsonUtility.ToJson(old, true));
+
+            RestartGame();
+            Assert.That(root.CanContinue, Is.False);
+            Assert.That(root.Title.ContinueEnabled, Is.False);
+            root.NewGame();
+            Assert.That(root.Mode, Is.EqualTo(GameMode.Dialogue), "처음부터는 시작할 수 있어야 한다.");
+        }
     }
 }

@@ -11,6 +11,11 @@ namespace Game.Core
     public sealed class SaveStore
     {
         public const string FileName = "save.json";
+        /// <summary>
+        /// Raised when an older save can no longer be played on from. 2: questions in the notebook
+        /// open the way forward, and a save from before them has none.
+        /// </summary>
+        public const int Version = 2;
 
         public static string DefaultPath => Path.Combine(Application.persistentDataPath, FileName);
 
@@ -27,6 +32,7 @@ namespace Game.Core
             {
                 string dir = Path.GetDirectoryName(FilePath);
                 if (!string.IsNullOrEmpty(dir)) Directory.CreateDirectory(dir);
+                state.version = Version;
                 string temp = FilePath + ".tmp";
                 File.WriteAllText(temp, JsonUtility.ToJson(state, true));
                 if (File.Exists(FilePath)) File.Delete(FilePath);
@@ -47,6 +53,7 @@ namespace Game.Core
             {
                 var state = JsonUtility.FromJson<GameState>(File.ReadAllText(FilePath));
                 if (state == null || string.IsNullOrEmpty(state.chapter) || string.IsNullOrEmpty(state.location)) return null;
+                if (state.version != Version) return null;
                 state.evidence ??= new System.Collections.Generic.List<string>();
                 state.flags ??= new System.Collections.Generic.List<string>();
                 state.seenHotspots ??= new System.Collections.Generic.List<string>();
