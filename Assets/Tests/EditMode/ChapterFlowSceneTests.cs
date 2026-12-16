@@ -53,6 +53,9 @@ namespace Game.Tests
 
         void WalkCorridorToTheEnd()
         {
+            // The corridor opens once the three clues are put together in the notebook.
+            AnswerQuestion("corridor");
+            PressToEnd();
             Go("corr");
             Read("corr", "door");
             Assert.That(root.Mode, Is.EqualTo(GameMode.Explore));

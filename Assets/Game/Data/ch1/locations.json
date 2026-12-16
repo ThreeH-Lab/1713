@@ -9,6 +9,7 @@
         ] },
       { "id": "next", "label": "옆자리", "rect": [0.775, 0.14, 0.22, 0.40],
         "reactions": [
+          { "if": "flag:answered_hand", "dialogue": "desk_next_after" },
           { "if": "", "dialogue": "desk_next" }
         ] },
       { "id": "tray", "label": "결재함", "rect": [0.125, 0.11, 0.225, 0.32],
@@ -33,6 +34,7 @@
         ] },
       { "id": "water", "label": "정수기", "rect": [0.148, 0.50, 0.062, 0.48],
         "reactions": [
+          { "if": "flag:answered_corridor", "dialogue": "common_water_after" },
           { "if": "", "dialogue": "common_water" }
         ] },
       { "id": "senior", "label": "사수", "rect": [0.38, 0.28, 0.095, 0.72], "figure": "senior_normal",
@@ -49,7 +51,7 @@
     ] },
 
   { "id": "corr", "name": "17층 복도", "background": "bg_corr", "music": "bgm_corridor",
-    "unlock": "has:note & has:power & has:plan", "lockedLabel": "단서 부족",
+    "unlock": "flag:answered_corridor", "lockedLabel": "답하지 못한 물음이 있다",
     "enterOnce": "corr_enter",
     "hotspots": [
       { "id": "door", "label": "1712호", "rect": [0.105, 0.05, 0.21, 0.88],

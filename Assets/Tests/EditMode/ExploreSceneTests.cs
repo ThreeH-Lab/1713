@@ -92,11 +92,11 @@ namespace Game.Tests
             Assert.That(root.Dialogue.View.Body, Is.EqualTo(UiText.MovePrompt));
 
             var list = root.Choices.Current;
-            Assert.That(list.Select(c => c.Label), Is.EqualTo(new[] { "내 자리", "12층 공용 공간", "17층 복도 (단서 부족)" }));
+            Assert.That(list.Select(c => c.Label), Is.EqualTo(new[] { "내 자리", "12층 공용 공간", "17층 복도 (답하지 못한 물음이 있다)" }));
             Assert.That(list.Select(c => c.Enabled), Is.EqualTo(new[] { true, true, false }));
 
             // A locked place cannot be chosen, by button or otherwise.
-            Assert.That(root.Choices.Press("17층 복도 (단서 부족)"), Is.False);
+            Assert.That(root.Choices.Press("17층 복도 (답하지 못한 물음이 있다)"), Is.False);
             Assert.That(root.MoveTo("corr"), Is.False);
             Assert.That(root.Mode, Is.EqualTo(GameMode.Move));
             Assert.That(root.State.location, Is.EqualTo("desk"));
@@ -138,8 +138,11 @@ namespace Game.Tests
                 Assert.That(root.Explore.Buttons.All(b => b.Seen), Is.True);
             }
 
-            // Everything the two places give, the three puzzles included. That opens the corridor.
+            // Everything the two places give, the three puzzles included. With it the question
+            // about the corridor can be answered, and that opens the corridor.
             Assert.That(root.State.evidence, Is.EquivalentTo(new[] { "memo", "order", "note", "power", "plan" }));
+            AnswerQuestion("corridor");
+            PressToEnd();
             root.OpenMoveMenu();
             Assert.That(root.MoveTo("corr"), Is.True);
         }
@@ -162,6 +165,13 @@ namespace Game.Tests
             root.PressHotspot("next");
             PressThroughLine();
             Assert.That(root.Dialogue.IsPlaying, Is.False, "트리거 대사는 한 번만 나온다.");
+
+            // The clues alone do not open the corridor: the player has to put them together.
+            root.OpenMoveMenu();
+            Assert.That(root.MoveTo("corr"), Is.False);
+            root.MoveTo("desk");
+            AnswerQuestion("corridor");
+            PressToEnd();
 
             root.OpenMoveMenu();
             Assert.That(root.Choices.Current.Select(c => c.Label), Does.Contain("17층 복도"));

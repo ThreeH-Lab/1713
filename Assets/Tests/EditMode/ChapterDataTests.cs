@@ -271,7 +271,7 @@ namespace Game.Tests
             Assert.That(data.confronts.Count, Is.EqualTo(1));
             Assert.That(data.FindDialogue("intro").lines.Count, Is.EqualTo(5));
             Assert.That(data.FindDialogue("intro").lines[2].PortraitImage, Is.EqualTo("senior_normal"));
-            Assert.That(data.FindLocation("corr").unlock, Is.EqualTo("has:note & has:power & has:plan"));
+            Assert.That(data.FindLocation("corr").unlock, Is.EqualTo("flag:answered_corridor"));
         }
 
         // ---- broken data must be caught ----
@@ -348,7 +348,7 @@ namespace Game.Tests
             // "ghost" exists as evidence but nothing ever gives it.
             f.evidence = Replace(f.evidence, "{ \"id\": \"memo\"",
                 "{ \"id\": \"ghost\", \"name\": \"x\", \"desc\": \"x\", \"image\": \"\" }, { \"id\": \"memo\"");
-            f.locations = Replace(f.locations, "\"unlock\": \"has:note & has:power & has:plan\"",
+            f.locations = Replace(f.locations, "\"unlock\": \"flag:answered_corridor\"",
                 "\"unlock\": \"has:note & has:power & has:ghost\"");
             AssertHasError(f, "장소 corr: 갈 수 없는 장소");
             AssertHasError(f, "증거 ghost: 얻을 방법이 없다");
@@ -376,7 +376,7 @@ namespace Game.Tests
         public void CatchesBadConditionSyntax()
         {
             var f = Ch1Files();
-            f.locations = Replace(f.locations, "\"unlock\": \"has:note & has:power & has:plan\"",
+            f.locations = Replace(f.locations, "\"unlock\": \"flag:answered_corridor\"",
                 "\"unlock\": \"note and power\"");
             AssertHasError(f, "읽을 수 없다");
         }
@@ -386,7 +386,7 @@ namespace Game.Tests
         {
             var f = Ch1Files();
             // Make the corridor need the evidence that only the optional confront gives.
-            f.locations = Replace(f.locations, "\"unlock\": \"has:note & has:power & has:plan\"",
+            f.locations = Replace(f.locations, "\"unlock\": \"flag:answered_corridor\"",
                 "\"unlock\": \"has:note & has:power & has:talk\"");
             AssertHasError(f, "선택 사항(추궁, 덤 물음)");
         }
@@ -423,6 +423,16 @@ namespace Game.Tests
             Assert.That(data.FindQuestion("hand").core, Is.False);
             Assert.That(data.FindQuestion("former").answer, Is.EquivalentTo(new[] { "note", "talk" }));
             Assert.That(ChapterValidator.Validate(data), Is.Empty);
+        }
+
+        [Test]
+        public void ChapterOneEvidenceNoLongerStatesTheConclusion()
+        {
+            var data = ChapterLoader.LoadFolder(Path.Combine(DataRoot, "ch1"));
+            Assert.That(data.FindEvidence("power").desc, Does.Not.Contain("방 하나"));
+            Assert.That(data.FindEvidence("plan").desc, Does.Not.Contain("방 하나"));
+            Assert.That(data.FindLocation("corr").unlock, Is.EqualTo("flag:answered_corridor"));
+            Assert.That(data.FindLocation("corr").lockedLabel, Is.EqualTo("답하지 못한 물음이 있다"));
         }
     }
 }

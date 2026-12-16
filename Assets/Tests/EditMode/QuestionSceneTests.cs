@@ -365,6 +365,69 @@ namespace Game.Tests
         }
 
         [Test]
+        public void HavingAllThreeSendsThePlayerToTheNotebook()
+        {
+            PressToEnd();
+            Take("drawer");
+            Go("common");
+            Take("board");
+            root.PressHotspot("copier");
+            PressToEnd();
+            AnswerOpenPuzzle();
+            PressThroughLine();
+            PressThroughLine();
+            Assert.That(root.Dialogue.IsPlaying, Is.True);
+            Assert.That(root.Dialogue.View.Body, Is.EqualTo("쪽지, 전력 명세, 평면도. 수첩에 적어 둔 물음을 다시 본다."));
+        }
+
+        [Test]
+        public void TheCorridorWaitsForTheAnswerNotTheEvidence()
+        {
+            HoldThree();
+            root.OpenMoveMenu();
+            Assert.That(root.Choices.Current.Select(c => c.Label),
+                Is.EqualTo(new[] { "내 자리", "12층 공용 공간", "17층 복도 (답하지 못한 물음이 있다)" }));
+            Assert.That(root.MoveTo("corr"), Is.False);
+            Assert.That(root.MoveTo("common"), Is.True);
+
+            AnswerQuestion("corridor");
+            PressToEnd();
+            root.OpenMoveMenu();
+            Assert.That(root.Choices.Current.Select(c => c.Label), Does.Contain("17층 복도"));
+            Assert.That(root.MoveTo("corr"), Is.True);
+        }
+
+        [Test]
+        public void AnsweringBrightensThePlaceWorthASecondLook()
+        {
+            PressToEnd();
+            Take("memo");
+            Take("tray");
+            Take("next");
+            Assert.That(root.Explore.Buttons.First(b => b.Id == "next").Seen, Is.True);
+
+            AnswerQuestion("hand");
+            PressToEnd();
+            Assert.That(root.Explore.Buttons.First(b => b.Id == "next").Seen, Is.False, "새로 볼 것이 생긴 곳은 다시 밝아진다.");
+            Assert.That(root.Explore.Buttons.First(b => b.Id == "memo").Seen, Is.True);
+
+            root.PressHotspot("next");
+            Assert.That(root.Dialogue.View.Body, Is.EqualTo(FirstLineOf("desk_next_after")));
+        }
+
+        [Test]
+        public void TheWaterCoolerHasMoreToSayOnceTheCorridorIsAnswered()
+        {
+            HoldThree();
+            Take("water");
+            AnswerQuestion("corridor");
+            PressToEnd();
+            Assert.That(root.Explore.Buttons.First(b => b.Id == "water").Seen, Is.False);
+            root.PressHotspot("water");
+            Assert.That(root.Dialogue.View.Body, Is.EqualTo(FirstLineOf("common_water_after")));
+        }
+
+        [Test]
         public void TheClosingScreenListsWhatIsStillOpen()
         {
             PressToEnd();

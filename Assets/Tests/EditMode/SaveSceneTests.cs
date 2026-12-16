@@ -65,6 +65,8 @@ namespace Game.Tests
 
             // The three clues' line played on the way to the explore screen.
             Assert.That(root.State.HasFlag(GameState.FiredFlag("all_clues")), Is.True);
+            AnswerQuestion("corridor");
+            PressToEnd();
             RestartGame();
             root.ContinueGame();
             Assert.That(root.Dialogue.IsPlaying, Is.False, "한 번만 나오는 대사가 이어하기 뒤에 다시 나오면 안 된다.");
@@ -74,10 +76,11 @@ namespace Game.Tests
 
         [TestCase("")]
         [TestCase("{ this is not json")]
-        [TestCase("{\"chapter\":\"ch1\",\"location\":\"nowhere\"}")]
-        [TestCase("{\"chapter\":\"ch9\",\"location\":\"desk\"}")]
-        [TestCase("{\"chapter\":\"ch1\",\"location\":\"desk\",\"evidence\":[\"no_such_thing\"]}")]
-        [TestCase("{\"chapter\":\"ch1\",\"location\":\"corr\",\"evidence\":[\"note\"]}")]
+        [TestCase("{\"version\":2,\"chapter\":\"ch1\",\"location\":\"nowhere\"}")]
+        [TestCase("{\"version\":2,\"chapter\":\"ch9\",\"location\":\"desk\"}")]
+        [TestCase("{\"version\":2,\"chapter\":\"ch1\",\"location\":\"desk\",\"evidence\":[\"no_such_thing\"]}")]
+        [TestCase("{\"version\":2,\"chapter\":\"ch1\",\"location\":\"corr\",\"evidence\":[\"note\"]}")]
+        [TestCase("{\"chapter\":\"ch1\",\"location\":\"desk\"}")]
         public void BrokenSaveStartsFromTheBeginning(string contents)
         {
             File.WriteAllText(TestSavePath, contents);

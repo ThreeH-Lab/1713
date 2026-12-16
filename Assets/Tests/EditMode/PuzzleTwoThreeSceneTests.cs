@@ -191,6 +191,8 @@ namespace Game.Tests
             PressToEnd();
             Assert.That(root.Mode, Is.EqualTo(GameMode.Explore), "서진의 대사는 한 번만 나온다.");
 
+            AnswerQuestion("corridor");
+            PressToEnd();
             root.OpenMoveMenu();
             Assert.That(root.Choices.Current.Select(c => c.Label), Does.Contain("17층 복도"));
             Assert.That(root.MoveTo("corr"), Is.True);
