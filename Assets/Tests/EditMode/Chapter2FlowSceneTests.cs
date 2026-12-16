@@ -47,6 +47,8 @@ namespace Game.Tests
             Read("desk", "drawer");
             Solve("common", "board");
             Solve("common", "copier");
+            AnswerQuestion("corridor");
+            PressToEnd();
             Go("corr");
             root.PressHotspot("wall");
             PressToEnd();
