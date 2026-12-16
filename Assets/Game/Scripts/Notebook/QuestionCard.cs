@@ -19,6 +19,8 @@ namespace Game.Notebook
         [SerializeField] TMP_Text slotsText;
         [SerializeField] TMP_Text noteText;
         [SerializeField] Button button;
+        /// <summary>The button that says the card can be pressed. The whole card takes the press too.</summary>
+        [SerializeField] Button openButton;
         [SerializeField] CanvasGroup group;
         [SerializeField] LayoutElement row;
         /// <summary>An open question needs no room for an answer; an answered one does.</summary>
@@ -37,6 +39,10 @@ namespace Game.Notebook
         public bool Past { get; private set; }
         /// <summary>One entry per piece of evidence: "" for an empty slot, the evidence name once answered.</summary>
         public IReadOnlyList<string> Slots => slots;
+        /// <summary>True when the card shows its button: the question is open and can be answered right now.</summary>
+        public bool CanOpen => openButton.gameObject.activeSelf;
+        public Button OpenButton => openButton;
+        public string OpenLabel => openButton.GetComponentInChildren<TMP_Text>(true).text;
         /// <summary>The answer in red pen, or "" while the question is open.</summary>
         public string Note => noteText.text;
 
@@ -57,6 +63,9 @@ namespace Game.Notebook
 
             button.onClick.RemoveAllListeners();
             button.onClick.AddListener(Press);
+            openButton.gameObject.SetActive(!answered && press != null);
+            openButton.onClick.RemoveAllListeners();
+            openButton.onClick.AddListener(Press);
         }
 
         public void Press()

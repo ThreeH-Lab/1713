@@ -861,17 +861,30 @@ namespace Game.EditorTools
             mark.text = "?";
 
             var question = MakeText("Question", rt, bold, 34, Paper, TextAlignmentOptions.TopLeft);
-            PinTop(question.rectTransform, 92, 16, 24, 46);
+            PinTop(question.rectTransform, 92, 16, 200, 46);
             question.textWrappingMode = TextWrappingModes.NoWrap;
             question.overflowMode = TextOverflowModes.Ellipsis;
             var slots = MakeText("Slots", rt, regular, 28, Muted, TextAlignmentOptions.TopLeft);
-            PinTop(slots.rectTransform, 92, 68, 24, 40);
+            PinTop(slots.rectTransform, 92, 68, 200, 40);
             slots.textWrappingMode = TextWrappingModes.NoWrap;
             var note = MakeText("Note", rt, regular, 26, RedPen, TextAlignmentOptions.TopLeft);
             PinTop(note.rectTransform, 92, 114, 24, 76);
             note.textWrappingMode = TextWrappingModes.Normal;
 
+            // Says the card can be pressed. Hidden where a question can only be read.
+            var openRect = MakePanel("OpenButton", rt, new Vector2(1, 1), new Vector2(1, 1), Vector2.zero, Vector2.zero, Accent, true);
+            openRect.pivot = new Vector2(1, 1);
+            openRect.sizeDelta = new Vector2(150, 60);
+            openRect.anchoredPosition = new Vector2(-24, -34);
+            var openButton = openRect.gameObject.AddComponent<Button>();
+            openButton.transition = Selectable.Transition.None;
+            var openLabel = MakeText("Label", openRect, bold, 30, Night, TextAlignmentOptions.Center);
+            Stretch(openLabel.rectTransform);
+            openLabel.text = UiText.AnswerThis;
+            openRect.gameObject.SetActive(false);
+
             var card = rt.gameObject.AddComponent<QuestionCard>();
+            Set(card, "openButton", openButton);
             Set(card, "markText", mark);
             Set(card, "questionText", question);
             Set(card, "slotsText", slots);

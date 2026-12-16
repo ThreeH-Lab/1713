@@ -76,6 +76,39 @@ namespace Game.Tests
         }
 
         [Test]
+        public void AnOpenQuestionCarriesAButtonThatOpensIt()
+        {
+            PressToEnd();
+            OpenQuestionsPage();
+            var card = Card("corridor");
+            Assert.That(card.CanOpen, Is.True, "답할 수 있는 물음에는 누를 버튼이 보여야 한다.");
+            Assert.That(card.OpenLabel, Is.EqualTo(UiText.AnswerThis));
+
+            // The press as the player makes it: a click on the button, through the event system's handler.
+            UnityEngine.EventSystems.ExecuteEvents.Execute(card.OpenButton.gameObject,
+                new UnityEngine.EventSystems.PointerEventData(null), UnityEngine.EventSystems.ExecuteEvents.pointerClickHandler);
+            Assert.That(root.CurrentQuestion, Is.Not.Null);
+            Assert.That(root.CurrentQuestion.id, Is.EqualTo("corridor"));
+            Assert.That(root.Notebook.Page, Is.EqualTo(NotebookPage.Answering));
+        }
+
+        [Test]
+        public void TheButtonIsGoneWhereAQuestionCannotBeAnswered()
+        {
+            HoldThree();
+            AnswerQuestion("corridor");
+            // The scene is still playing: questions can only be read.
+            OpenQuestionsPage();
+            Assert.That(Card("former").CanOpen, Is.False);
+            root.CloseNotebook();
+            PressToEnd();
+
+            OpenQuestionsPage();
+            Assert.That(Card("former").CanOpen, Is.True);
+            Assert.That(Card("corridor").CanOpen, Is.False, "답한 물음에는 버튼이 없다.");
+        }
+
+        [Test]
         public void EvidenceAndQuestionFromOneDialogueAreBothAnnounced()
         {
             PressToEnd();

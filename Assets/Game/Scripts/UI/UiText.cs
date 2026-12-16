@@ -55,6 +55,8 @@ namespace Game.UI
         public const string Place = "꽂기";
         public const string Unplace = "빼기";
         public const string Answer = "답한다";
+        /// <summary>Button on an open question card: go and answer this one.</summary>
+        public const string AnswerThis = "답하기";
         public const string Back = "돌아간다";
         /// <summary>Heads the questions left open in earlier chapters.</summary>
         public const string PastQuestions = "지난 물음";
