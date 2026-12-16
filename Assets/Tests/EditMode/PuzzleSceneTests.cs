@@ -10,7 +10,11 @@ namespace Game.Tests
 {
     public class PuzzleSceneTests : SceneTestBase
     {
-        PickOneBoard Board => root.Puzzle.Board<PickOneBoard>();
+        PickPartBoard Board => root.Puzzle.Board<PickPartBoard>();
+
+        // The two directives, each split into its body (part 0) and its signature (part 1).
+        void PressBody(int sheet) => Board.PickPart(sheet, 0);
+        void PressSignature(int sheet) => Board.PickPart(sheet, 1);
 
         void OpenPuzzle01()
         {
@@ -32,50 +36,71 @@ namespace Game.Tests
             Assert.That(root.Puzzle.Title, Is.EqualTo("필체 대조"));
             Assert.That(root.Explore.IsVisible, Is.False);
             Assert.That(root.Dialogue.View.Body, Is.EqualTo(def.question));
-            Assert.That(root.Choices.Current.Select(c => c.Label), Is.EqualTo(new[] { UiText.Hint }));
+            Assert.That(root.Choices.Current.Select(c => c.Label), Is.EqualTo(new[] { UiText.Later, UiText.Hint }));
 
-            // One paper to compare against, two to choose from.
+            // One paper to compare against, and two whose parts can be pressed: body and signature each.
             Assert.That(Board.References.Select(p => p.Caption), Is.EqualTo(new[] { "기준 · 환영식 방명록" }));
             Assert.That(Board.References[0].Pressable, Is.False);
-            Assert.That(Board.OptionPapers.Select(p => p.Caption), Is.EqualTo(new[] { "지시서 「가」", "지시서 「나」" }));
-            Assert.That(Board.OptionPapers.All(p => p.Pressable), Is.True);
-            Assert.That(Board.OptionPapers.Select(p => p.PictureName), Is.EqualTo(new[] { "p01_a", "p01_b" }));
-            if (Board.OptionPapers[1].PictureIsFinal)
+            Assert.That(Board.References[0].PictureArea.GetComponentsInChildren<RegionButton>(true), Is.Empty, "방명록은 눌리지 않는다.");
+            Assert.That(Board.Papers.Select(p => p.Caption), Is.EqualTo(new[] { "지시서 「가」", "지시서 「나」" }));
+            Assert.That(Board.Papers.All(p => !p.Pressable), Is.True, "종이 전체가 아니라 그 부분이 눌린다.");
+            Assert.That(Board.Papers.Select(p => p.PictureName), Is.EqualTo(new[] { "p01_a", "p01_b" }));
+            Assert.That(Board.Parts.Count, Is.EqualTo(4));
+            Assert.That(Board.Papers.All(p => p.PictureArea.GetComponentsInChildren<RegionButton>(false).Length == 2), Is.True);
+            if (Board.Papers[1].PictureIsFinal)
             {
                 // A final picture carries its own handwriting, so the game writes nothing over it.
-                Assert.That(Board.OptionPapers[1].Writing, Is.Empty);
+                Assert.That(Board.Papers[1].Writing, Is.Empty);
             }
             else
             {
-                Assert.That(Board.OptionPapers[1].Writing, Is.EqualTo(def.options[1].text));
+                Assert.That(Board.Papers[1].Writing, Is.EqualTo(def.papers[1].text));
                 // Haewon's sheet leans; the chairman's two do not.
-                Assert.That(Board.OptionPapers[1].WritingSlanted, Is.True);
-                Assert.That(Board.OptionPapers[0].WritingSlanted, Is.False);
+                Assert.That(Board.Papers[1].WritingSlanted, Is.True);
+                Assert.That(Board.Papers[0].WritingSlanted, Is.False);
                 Assert.That(Board.References[0].WritingSlanted, Is.False);
             }
-            Assert.That(Board.TextOptionLabels, Is.Empty);
-            Assert.That(Board.Table.IsVisible, Is.False);
+            Assert.That(root.Dialogue.View.Note, Is.EqualTo(""));
         }
 
         [Test]
-        public void WrongAnswerSaysWhyAndCanBeTriedAgain()
+        public void AWrongPartOnlySaysNoAndTheQuestionStaysOnScreen()
         {
             OpenPuzzle01();
             var def = root.CurrentPuzzle;
 
-            Board.OptionPapers[0].Press();
-            Assert.That(root.Dialogue.View.Body, Is.EqualTo(def.options[0].wrong));
-            Assert.That(root.Mode, Is.EqualTo(GameMode.Puzzle));
-            Assert.That(root.Puzzle.IsOpen, Is.True);
+            // The body of either sheet, and the signature of the sheet the chairman did write.
+            foreach (var press in new System.Action[] { () => PressBody(0), () => PressBody(1), () => PressSignature(0) })
+            {
+                press();
+                Assert.That(root.Dialogue.View.Body, Is.EqualTo("여기가 아니다."), "틀렸을 때는 무엇을 틀렸는지 말하지 않는다.");
+                Assert.That(root.Dialogue.View.Note, Is.EqualTo(def.question), "문제는 화면에서 사라지지 않는다.");
+                Assert.That(root.Mode, Is.EqualTo(GameMode.Puzzle));
+                Assert.That(root.Puzzle.IsOpen, Is.True);
+            }
             Assert.That(root.State.evidence, Is.Empty);
-            Assert.That(root.Choices.Current.Select(c => c.Label), Is.EqualTo(new[] { UiText.Hint }));
+            Assert.That(root.Choices.Current.Select(c => c.Label), Is.EqualTo(new[] { UiText.Later, UiText.Hint }));
 
-            // Nothing is lost: wrong again, then right.
-            Board.OptionPapers[0].Press();
-            Assert.That(root.Mode, Is.EqualTo(GameMode.Puzzle));
-            Board.OptionPapers[1].Press();
+            PressSignature(1);
             Assert.That(root.Puzzle.IsOpen, Is.False);
             Assert.That(root.Dialogue.IsPlaying, Is.True);
+        }
+
+        [Test]
+        public void APuzzleCanBeLeftAndOpenedAgain()
+        {
+            OpenPuzzle01();
+            Assert.That(root.Choices.Press(UiText.Later), Is.True);
+            Assert.That(root.Mode, Is.EqualTo(GameMode.Explore));
+            Assert.That(root.Puzzle.IsOpen, Is.False);
+            Assert.That(root.CurrentPuzzle, Is.Null);
+            Assert.That(root.State.evidence, Is.Empty);
+            Assert.That(root.Dialogue.View.Note, Is.EqualTo(""));
+
+            root.PressHotspot("tray");
+            PressToEnd();
+            Assert.That(root.Mode, Is.EqualTo(GameMode.Puzzle));
+            Assert.That(root.CurrentPuzzle.id, Is.EqualTo("p01"));
         }
 
         [Test]
@@ -83,7 +108,7 @@ namespace Game.Tests
         {
             OpenPuzzle01();
 
-            Board.OptionPapers[1].Press();
+            PressSignature(1);
             Assert.That(root.Mode, Is.EqualTo(GameMode.Dialogue));
             Assert.That(root.Puzzle.IsOpen, Is.False);
             Assert.That(root.Dialogue.View.Body, Is.EqualTo(FirstLineOf("p01_solved")));
@@ -110,15 +135,20 @@ namespace Game.Tests
             OpenPuzzle01();
 
             Assert.That(root.Choices.Press(UiText.Hint), Is.True);
-            Assert.That(root.Dialogue.View.Body, Is.EqualTo("힌트: 글의 내용 말고 서명의 끝을 본다."));
+            Assert.That(root.Dialogue.View.Body, Is.EqualTo("힌트: 회장이 쓴 것이 틀림없는 글씨가 한 장 있다."));
+            Assert.That(root.Dialogue.View.Note, Is.EqualTo(root.CurrentPuzzle.question));
             Assert.That(root.Mode, Is.EqualTo(GameMode.Puzzle));
             Assert.That(root.State.evidence, Is.Empty);
             // Only what the intro and the desk leave behind: looking at hints sets nothing.
             Assert.That(root.State.flags, Is.EquivalentTo(new[] { QuestionRules.AskedFlag("corridor"), GameState.EnteredFlag("desk") }));
 
             // Pressing again still shows a hint, and the puzzle can still be solved.
-            Assert.That(root.Choices.Press(UiText.Hint), Is.True);
-            Assert.That(root.Dialogue.View.Body, Does.StartWith("힌트: "));
+            // The hints go from where to look, to what to do, to nearly the answer, and then start over.
+            foreach (string hint in new[] { root.CurrentPuzzle.hints[1], root.CurrentPuzzle.hints[2], root.CurrentPuzzle.hints[0] })
+            {
+                Assert.That(root.Choices.Press(UiText.Hint), Is.True);
+                Assert.That(root.Dialogue.View.Body, Is.EqualTo("힌트: " + hint));
+            }
             SolveOpenPuzzle();
             Assert.That(root.State.HasEvidence("order"), Is.True);
         }
@@ -130,14 +160,15 @@ namespace Game.Tests
             string question = root.Dialogue.View.Body;
 
             root.OpenNotebook();
-            Board.OptionPapers[1].Press();
+            PressSignature(1);
             root.ShowPuzzleHint();
+            root.LeavePuzzle();
             Assert.That(root.Mode, Is.EqualTo(GameMode.Puzzle));
             Assert.That(root.Dialogue.View.Body, Is.EqualTo(question));
 
             root.CloseNotebook();
             Assert.That(root.Puzzle.IsOpen, Is.True);
-            Board.OptionPapers[1].Press();
+            PressSignature(1);
             Assert.That(root.Dialogue.IsPlaying, Is.True);
         }
 
@@ -145,7 +176,7 @@ namespace Game.Tests
         public void ThreePapersHavePicturesAndTheSignaturesDiffer()
         {
             OpenPuzzle01();
-            var papers = Board.References.Concat(Board.OptionPapers).ToList();
+            var papers = Board.References.Concat(Board.Papers).ToList();
             Assert.That(papers.Select(p => p.PictureName), Is.EqualTo(new[] { "p01_ref", "p01_a", "p01_b" }));
             Assert.That(papers.Any(p => p.PictureIsStandIn), Is.False, "손글씨 종이 그림 파일이 없다.");
 

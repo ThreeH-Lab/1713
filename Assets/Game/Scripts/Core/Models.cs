@@ -244,6 +244,8 @@ namespace Game.Core
         public const string OrderCards = "order_cards";
         public const string MatchPairs = "match_pairs";
         public const string FillBlanks = "fill_blanks";
+        public const string EnterNumber = "enter_number";
+        public const string PickPart = "pick_part";
 
         public string id = "";
         public int number;
@@ -273,6 +275,14 @@ namespace Game.Core
         public List<string> words = new List<string>();
         /// <summary>The right word for each blank, by the blank's number (fill_blanks).</summary>
         public List<string> blanks = new List<string>();
+        /// <summary>The number to enter (enter_number).</summary>
+        public int answer;
+        /// <summary>What the number is counted in, shown beside it: "kWh", "m". May be empty (enter_number).</summary>
+        public string unit = "";
+        /// <summary>How many digits can be entered (enter_number).</summary>
+        public int digits;
+        /// <summary>The sheets whose parts can be pressed (pick_part). Reference papers are in "reference".</summary>
+        public List<PaperDef> papers = new List<PaperDef>();
         public List<string> hints = new List<string>();
     }
 
@@ -298,6 +308,8 @@ namespace Game.Core
         public string text = "";
         /// <summary>The placeholder art shows the words leaning a little.</summary>
         public bool slant;
+        /// <summary>Areas of this sheet that can be pressed, as fractions of its picture (pick_part).</summary>
+        public List<RegionDef> parts = new List<RegionDef>();
     }
 
     public sealed class OptionDef

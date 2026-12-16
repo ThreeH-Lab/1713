@@ -17,7 +17,8 @@ namespace Game.UI
         /// <summary>What grows: the button itself, or a part of it (a hotspot's name tag). None means nothing grows.</summary>
         [SerializeField] RectTransform grow;
         [SerializeField] float scale = 1.04f;
-        [SerializeField] float veilAlpha = 0.12f;
+        /// <summary>Pale on a dark button. On paper a pale veil would not show, so a sheet's parts use amber.</summary>
+        [SerializeField] Color veilColor = new Color(1f, 1f, 1f, 0.12f);
 
         const string VeilName = "Hover";
         GameObject sheet;
@@ -63,7 +64,7 @@ namespace Game.UI
             go.GetComponent<LayoutElement>().ignoreLayout = true;
             var image = go.GetComponent<Image>();
             image.raycastTarget = false;
-            image.color = new Color(1f, 1f, 1f, veilAlpha);
+            image.color = veilColor;
             var face = GetComponent<Image>();
             if (face != null)
             {

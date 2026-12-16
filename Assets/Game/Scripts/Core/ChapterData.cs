@@ -346,7 +346,29 @@ namespace Game.Core
                 image = Str(o, "image", w),
                 wrong = Str(o, "wrong", w),
                 solved = Str(o, "solved", w),
+                answer = Int(o, "answer", w),
+                unit = Str(o, "unit", w),
+                digits = Int(o, "digits", w),
             };
+            foreach (object n in Arr(Get(o, "papers"), w + " papers"))
+            {
+                var p = Obj(n, w + " papers");
+                var sheet = new PaperDef
+                {
+                    label = Str(p, "label", w), image = Str(p, "image", w), text = Str(p, "text", w),
+                    slant = Bool(p, "slant", w),
+                };
+                foreach (object pn in Arr(Get(p, "parts"), w + " parts"))
+                {
+                    var part = Obj(pn, w + " parts");
+                    sheet.parts.Add(new RegionDef
+                    {
+                        label = Str(part, "label", w), rect = Floats(part, "rect", w),
+                        correct = Bool(part, "correct", w), wrong = Str(part, "wrong", w),
+                    });
+                }
+                def.papers.Add(sheet);
+            }
             foreach (object n in Arr(Get(o, "reference"), w + " reference"))
             {
                 var p = Obj(n, w + " reference");

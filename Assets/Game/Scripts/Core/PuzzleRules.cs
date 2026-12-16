@@ -36,6 +36,26 @@ namespace Game.Core
             !string.IsNullOrEmpty(own) ? own : puzzle.wrong;
 
         /// <summary>
+        /// enter_number: what the entry reads after one more digit is pressed. No more digits than
+        /// the puzzle allows, and no zero in front of another digit.
+        /// </summary>
+        public static string AddDigit(string entry, int digit, int maxDigits)
+        {
+            if (digit < 0 || digit > 9) return entry;
+            if (entry == "0") return digit.ToString();
+            if (entry.Length >= maxDigits) return entry;
+            return entry + digit;
+        }
+
+        /// <summary>enter_number: the entry without its last digit.</summary>
+        public static string EraseDigit(string entry) =>
+            entry.Length == 0 ? entry : entry.Substring(0, entry.Length - 1);
+
+        /// <summary>enter_number: whether the digits entered are the puzzle's number. Nothing entered is never right.</summary>
+        public static bool IsRightNumber(PuzzleDef puzzle, string entry) =>
+            int.TryParse(entry, out int value) && value == puzzle.answer;
+
+        /// <summary>
         /// order_cards: whether the cards lie in the right order. The arrangement holds, slot by slot,
         /// each card's position in the data, and the data lists the cards in the right order.
         /// </summary>

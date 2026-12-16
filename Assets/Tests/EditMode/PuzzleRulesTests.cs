@@ -36,5 +36,35 @@ namespace Game.Tests
             Assert.That(PuzzleRules.IsInOrder(new[] { 0, 2, 1, 3 }), Is.False);
             Assert.That(PuzzleRules.IsInOrder(new[] { 3, 2, 1, 0 }), Is.False);
         }
+
+        [Test]
+        public void DigitsAreAddedUpToTheLimitAndNeverBehindAZero()
+        {
+            Assert.That(PuzzleRules.AddDigit("", 3, 4), Is.EqualTo("3"));
+            Assert.That(PuzzleRules.AddDigit("38", 0, 4), Is.EqualTo("380"));
+            Assert.That(PuzzleRules.AddDigit("3800", 5, 4), Is.EqualTo("3800"), "자릿수를 넘는 누름은 무시한다.");
+            Assert.That(PuzzleRules.AddDigit("", 0, 4), Is.EqualTo("0"));
+            Assert.That(PuzzleRules.AddDigit("0", 0, 4), Is.EqualTo("0"));
+            Assert.That(PuzzleRules.AddDigit("0", 7, 4), Is.EqualTo("7"), "앞자리 0은 남지 않는다.");
+            Assert.That(PuzzleRules.AddDigit("3", 12, 4), Is.EqualTo("3"));
+        }
+
+        [Test]
+        public void ErasingTakesTheLastDigit()
+        {
+            Assert.That(PuzzleRules.EraseDigit("380"), Is.EqualTo("38"));
+            Assert.That(PuzzleRules.EraseDigit("3"), Is.EqualTo(""));
+            Assert.That(PuzzleRules.EraseDigit(""), Is.EqualTo(""));
+        }
+
+        [Test]
+        public void OnlyTheExactNumberIsRight()
+        {
+            var puzzle = new PuzzleDef { answer = 380, digits = 4 };
+            Assert.That(PuzzleRules.IsRightNumber(puzzle, "380"), Is.True);
+            Assert.That(PuzzleRules.IsRightNumber(puzzle, "580"), Is.False);
+            Assert.That(PuzzleRules.IsRightNumber(puzzle, ""), Is.False);
+            Assert.That(PuzzleRules.IsRightNumber(new PuzzleDef { answer = 0, digits = 1 }, ""), Is.False, "아무것도 넣지 않은 것은 0이 아니다.");
+        }
     }
 }

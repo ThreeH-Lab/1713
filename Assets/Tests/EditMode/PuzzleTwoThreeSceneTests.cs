@@ -6,11 +6,10 @@ using NUnit.Framework;
 
 namespace Game.Tests
 {
-    /// <summary>Puzzle 02 (table), puzzle 03 (spot_region) and what the three puzzles open together.</summary>
+    /// <summary>Puzzles 02 and 03, where a number is worked out and entered, and what the three puzzles open together.</summary>
     public class PuzzleTwoThreeSceneTests : SceneTestBase
     {
-        PickOneBoard PickOne => root.Puzzle.Board<PickOneBoard>();
-        SpotRegionBoard Spot => root.Puzzle.Board<SpotRegionBoard>();
+        EnterNumberBoard Pad => root.Puzzle.Board<EnterNumberBoard>();
 
         void GoToCommon()
         {
@@ -26,8 +25,14 @@ namespace Game.Tests
             Assert.That(root.Mode, Is.EqualTo(GameMode.Puzzle), $"{hotspotId}에서 퍼즐이 열리지 않는다.");
         }
 
+        void Enter(string digits)
+        {
+            while (Pad.Entry != "") Pad.Erase();
+            foreach (char c in digits) Pad.PressDigit(c - '0');
+        }
+
         [Test]
-        public void BoardOpensPuzzle02WithItsTable()
+        public void BoardOpensPuzzle02WithItsTableAndANumberPad()
         {
             GoToCommon();
             OpenPuzzle("board");
@@ -37,9 +42,9 @@ namespace Game.Tests
             Assert.That(root.Puzzle.Number, Is.EqualTo("퍼즐 02"));
             Assert.That(root.Puzzle.Title, Is.EqualTo("남는 전기"));
             Assert.That(root.Dialogue.View.Body, Is.EqualTo(def.question));
-            Assert.That(root.Choices.Current.Select(c => c.Label), Is.EqualTo(new[] { UiText.Hint }));
+            Assert.That(root.Choices.Current.Select(c => c.Label), Is.EqualTo(new[] { UiText.Later, UiText.Hint }));
 
-            var table = PickOne.Table;
+            var table = Pad.Table;
             Assert.That(table.IsVisible, Is.True);
             Assert.That(table.ColumnCount, Is.EqualTo(4));
             Assert.That(table.Cells.Count, Is.EqualTo(4 * 7));
@@ -48,31 +53,67 @@ namespace Game.Tests
             Assert.That(table.Cells.Skip(24), Is.EqualTo(new[] { "1706", "340", "1712", "330" }));
             Assert.That(table.Footer, Is.EqualTo("17층 전체: 4,780 kWh · 그중 복도와 홀: 200 kWh"));
 
-            Assert.That(PickOne.TextOptionLabels, Is.EqualTo(new[] { "남지 않는다", "180 kWh", "380 kWh", "580 kWh" }));
-            Assert.That(PickOne.References, Is.Empty);
-            Assert.That(PickOne.OptionPapers, Is.Empty);
+            Assert.That(Pad.PictureName, Is.Null);
+            Assert.That(Pad.Unit, Is.EqualTo("kWh"));
+            Assert.That(Pad.Entry, Is.EqualTo(""));
+            Assert.That(Pad.CanConfirm, Is.False);
         }
 
         [Test]
-        public void Puzzle02WrongAnswersCostNothingAndTheRightOneGivesPower()
+        public void TheLeadInGivesSeojinAReasonToCheckTheSheet()
+        {
+            GoToCommon();
+            root.PressHotspot("board");
+            PressThroughLine();
+            Assert.That(root.Dialogue.View.Body, Is.EqualTo("왜 17층만이지. 사수가 멈추지 말라던 층이다."));
+        }
+
+        [Test]
+        public void TheNumberPadTakesFourDigitsAndGivesThemBack()
+        {
+            GoToCommon();
+            OpenPuzzle("board");
+
+            // Nothing entered: confirming does nothing at all.
+            Pad.Confirm();
+            Assert.That(root.Dialogue.View.Body, Is.EqualTo(root.CurrentPuzzle.question));
+
+            Enter("47801");
+            Assert.That(Pad.Entry, Is.EqualTo("4780"), "네 자리까지만 들어간다.");
+            Pad.Erase();
+            Pad.Erase();
+            Assert.That(Pad.Entry, Is.EqualTo("47"));
+            Enter("0");
+            Enter("05");
+            Assert.That(Pad.Entry, Is.EqualTo("5"), "앞자리 0은 남지 않는다.");
+            Assert.That(Pad.CanConfirm, Is.True);
+        }
+
+        [Test]
+        public void Puzzle02WrongNumbersOnlyGetANoAndTheRightOneGivesPower()
         {
             GoToCommon();
             OpenPuzzle("board");
             var def = root.CurrentPuzzle;
 
-            foreach (int wrong in new[] { 0, 1, 3 })
+            // 580 is the sum most people stop at; it gets no more of an answer than any other miss.
+            foreach (string wrong in new[] { "580", "0", "4200", "38" })
             {
-                PickOne.Pick(wrong);
-                // Each wrong answer says what went wrong with that sum.
-                Assert.That(root.Dialogue.View.Body, Is.EqualTo(def.options[wrong].wrong));
+                Enter(wrong);
+                Pad.Confirm();
+                Assert.That(root.Dialogue.View.Body, Is.EqualTo("그 숫자가 아니다."));
+                Assert.That(root.Dialogue.View.Note, Is.EqualTo(def.question));
                 Assert.That(root.Mode, Is.EqualTo(GameMode.Puzzle));
+                Assert.That(Pad.Entry, Is.EqualTo(wrong), "틀린 숫자는 고칠 수 있게 남는다.");
             }
             Assert.That(root.State.evidence, Is.Empty);
 
             Assert.That(root.Choices.Press(UiText.Hint), Is.True);
             Assert.That(root.Dialogue.View.Body, Is.EqualTo("힌트: " + def.hints[0]));
+            Assert.That(def.hints[0], Does.Not.Contain("700").And.Not.Contain("200"), "첫 힌트는 방법을 말하지 않는다.");
 
-            PickOne.Pick(2);
+            Enter("380");
+            Pad.Confirm();
             Assert.That(root.Dialogue.View.Body, Is.EqualTo(FirstLineOf("p02_solved")));
             PressToEnd();
             Assert.That(root.State.HasEvidence("power"), Is.True);
@@ -83,22 +124,22 @@ namespace Game.Tests
         }
 
         [Test]
-        public void TableIsGoneWhenAPuzzleWithoutOneOpensNext()
+        public void ThePadStartsEmptyOnTheNextPuzzle()
         {
             GoToCommon();
             OpenPuzzle("board");
+            Enter("58");
             SolveOpenPuzzle();
 
-            root.OpenMoveMenu();
-            root.MoveTo("desk");
-            OpenPuzzle("tray");
-            Assert.That(PickOne.Table.IsVisible, Is.False);
-            Assert.That(PickOne.TextOptionLabels, Is.Empty);
-            Assert.That(PickOne.OptionPapers.Count, Is.EqualTo(2));
+            OpenPuzzle("copier");
+            Assert.That(Pad.Entry, Is.EqualTo(""));
+            Assert.That(Pad.Table.IsVisible, Is.False);
+            Assert.That(Pad.PictureName, Is.EqualTo("p03_plan"));
+            Assert.That(Pad.Unit, Is.EqualTo("m"));
         }
 
         [Test]
-        public void CopierOpensPuzzle03WithItsRegions()
+        public void CopierOpensPuzzle03WithThePlanAndNothingToPressOnIt()
         {
             GoToCommon();
             OpenPuzzle("copier");
@@ -108,32 +149,48 @@ namespace Game.Tests
             Assert.That(root.Puzzle.Number, Is.EqualTo("퍼즐 03"));
             Assert.That(root.Puzzle.Title, Is.EqualTo("도면의 빈자리"));
             Assert.That(root.Dialogue.View.Body, Is.EqualTo(def.question));
-            Assert.That(root.Choices.Current.Select(c => c.Label), Is.EqualTo(new[] { UiText.Hint }));
+            Assert.That(Pad.PictureName, Is.EqualTo("p03_plan"));
+            Assert.That(root.Puzzle.Board<SpotRegionBoard>().Buttons.Any(b => b != null && b.gameObject.activeInHierarchy), Is.False);
 
-            Assert.That(Spot.PictureName, Is.EqualTo("p03_plan"));
-            Assert.That(Spot.PictureIsStandIn, Is.False, "평면도 그림 파일이 없다.");
-            Assert.That(Spot.Buttons.Select(b => b.Label), Is.EqualTo(new[] { "엘리베이터 홀", "계단실", "복도", "벽" }));
+            Enter("123");
+            Assert.That(Pad.Entry, Is.EqualTo("12"), "두 자리까지만 들어간다.");
         }
 
         [Test]
-        public void Puzzle03WrongRegionsCostNothingAndTheWallGivesThePlan()
+        public void TheCopierLeadInKnowsWhetherThePowerSheetWasWorkedOut()
+        {
+            GoToCommon();
+            root.PressHotspot("copier");
+            PressThroughLine();
+            Assert.That(root.Dialogue.View.Body, Does.Contain("한번 따져 보자"));
+            PressToEnd();
+            root.LeavePuzzle();
+
+            OpenPuzzle("board");
+            SolveOpenPuzzle();
+            root.PressHotspot("copier");
+            PressThroughLine();
+            Assert.That(root.Dialogue.View.Body, Is.EqualTo("전기는 방 하나만큼 남는다. 그 방이 들어갈 자리가 이 도면에 있을까."));
+        }
+
+        [Test]
+        public void Puzzle03WrongWidthsCostNothingAndThreeGivesThePlan()
         {
             GoToCommon();
             OpenPuzzle("copier");
             var def = root.CurrentPuzzle;
 
-            foreach (int wrong in new[] { 0, 1, 2 })
+            foreach (string wrong in new[] { "6", "42", "45" })
             {
-                Spot.Buttons[wrong].Press();
+                Enter(wrong);
+                Pad.Confirm();
                 Assert.That(root.Dialogue.View.Body, Is.EqualTo(def.wrong));
                 Assert.That(root.Mode, Is.EqualTo(GameMode.Puzzle));
             }
             Assert.That(root.State.evidence, Is.Empty);
 
-            Assert.That(root.Choices.Press(UiText.Hint), Is.True);
-            Assert.That(root.Dialogue.View.Body, Is.EqualTo("힌트: " + def.hints[0]));
-
-            Spot.Buttons[3].Press();
+            Enter("3");
+            Pad.Confirm();
             Assert.That(root.Puzzle.IsOpen, Is.False);
             Assert.That(root.Dialogue.View.Body, Is.EqualTo(FirstLineOf("p03_solved")));
             PressToEnd();
@@ -145,12 +202,13 @@ namespace Game.Tests
         }
 
         [Test]
-        public void RegionsDoNotReactWhileTheNotebookIsOpen()
+        public void ThePadDoesNotReactWhileTheNotebookIsOpen()
         {
             GoToCommon();
             OpenPuzzle("copier");
+            Enter("3");
             root.OpenNotebook();
-            Spot.Buttons[3].Press();
+            Pad.Confirm();
             Assert.That(root.Mode, Is.EqualTo(GameMode.Puzzle));
             Assert.That(root.Dialogue.IsPlaying, Is.False);
         }

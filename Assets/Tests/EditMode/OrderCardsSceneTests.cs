@@ -37,7 +37,7 @@ namespace Game.Tests
             Assert.That(root.Puzzle.Number, Is.EqualTo("퍼즐 04"));
             Assert.That(root.Puzzle.Title, Is.EqualTo("비행기 안의 지시서"));
             Assert.That(root.Dialogue.View.Body, Is.EqualTo(Def.question));
-            Assert.That(root.Choices.Current.Select(c => c.Label), Is.EqualTo(new[] { UiText.Hint }));
+            Assert.That(root.Choices.Current.Select(c => c.Label), Is.EqualTo(new[] { UiText.Later, UiText.Hint }));
 
             Assert.That(Board.Slots.Count, Is.EqualTo(5));
             Assert.That(Board.Arrangement, Is.EqualTo(Def.start));

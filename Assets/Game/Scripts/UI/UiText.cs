@@ -31,6 +31,10 @@ namespace Game.UI
         public const string PuzzleWrong = "아니다. 다시 본다.";
         /// <summary>Button that hands in the answer of a puzzle the player arranges.</summary>
         public const string Confirm = "확인";
+        /// <summary>Leaves a puzzle for now. It opens again from the same place.</summary>
+        public const string Later = "나중에 푼다";
+        /// <summary>Takes back the last digit on the number pad.</summary>
+        public const string Erase = "지움";
 
         /// <summary>{0} is who is being questioned, {1} the statement's number, {2} how many there are.</summary>
         public const string StatementTag = "{0}의 말 {1}/{2}";

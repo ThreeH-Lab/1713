@@ -45,6 +45,7 @@
         ] },
       { "id": "copier", "label": "복사기", "rect": [0.89, 0.54, 0.11, 0.45],
         "reactions": [
+          { "if": "!has:plan & has:power", "dialogue": "common_copier_before_power" },
           { "if": "!has:plan", "dialogue": "common_copier_before" },
           { "if": "", "dialogue": "common_copier_after" }
         ] }

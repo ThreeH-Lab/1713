@@ -80,7 +80,7 @@ namespace Game.Tests
             PressToEnd();
             root.PressHotspot("tray");
             PressToEnd();
-            var paper = root.Puzzle.Board<PickOneBoard>().OptionPapers[1];
+            var paper = root.Puzzle.Board<PickPartBoard>().Papers[1];
             Assert.That(paper.PictureName, Is.EqualTo("p01_b"));
 
             // Once the real paper is in Art/Final, leave it alone and check only the final state.
@@ -92,7 +92,7 @@ namespace Game.Tests
             }
 
             root.StartPuzzle("p01");
-            paper = root.Puzzle.Board<PickOneBoard>().OptionPapers[1];
+            paper = root.Puzzle.Board<PickPartBoard>().Papers[1];
             Assert.That(paper.PictureIsFinal, Is.True);
             Assert.That(paper.Writing, Is.Empty, "최종 그림에는 글이 그림 안에 있으므로 겹치지 않는다.");
         }

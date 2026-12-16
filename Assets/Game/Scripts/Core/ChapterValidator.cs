@@ -19,7 +19,7 @@ namespace Game.Core
         /// <summary>Longest fill_blanks sentence, not counting its blanks. It has to fit on one row.</summary>
         public const int MaxFillLine = 30;
 
-        static readonly HashSet<string> PuzzleTypes = new HashSet<string> { PuzzleDef.PickOne, PuzzleDef.SpotRegion, PuzzleDef.OrderCards, PuzzleDef.MatchPairs, PuzzleDef.FillBlanks };
+        static readonly HashSet<string> PuzzleTypes = new HashSet<string> { PuzzleDef.PickOne, PuzzleDef.SpotRegion, PuzzleDef.OrderCards, PuzzleDef.MatchPairs, PuzzleDef.FillBlanks, PuzzleDef.EnterNumber, PuzzleDef.PickPart };
 
         /// <summary>
         /// Whether the chapter cannot be finished without getting this piece of evidence.
@@ -438,6 +438,38 @@ namespace Game.Core
                         foreach (string line in p.lines)
                             if (PuzzleRules.SplitLine(line).Where(x => x.blank < 0).Sum(x => x.text.Length) > MaxFillLine)
                                 Add($"{w}: 한 줄이 너무 길다(빈칸을 빼고 {MaxFillLine}자까지): \"{line}\"");
+                        continue;
+                    }
+
+                    if (p.type == PuzzleDef.EnterNumber)
+                    {
+                        if (p.wrong == "") Add($"{w}: 틀렸을 때 보여줄 문구가 없다.");
+                        if (p.digits < 1 || p.digits > 6) Add($"{w}: digits는 1부터 6까지여야 한다.");
+                        else if (p.answer < 0 || p.answer.ToString().Length > p.digits)
+                            Add($"{w}: 정답 {p.answer}이 {p.digits}자리에 들어가지 않는다.");
+                        continue;
+                    }
+
+                    if (p.type == PuzzleDef.PickPart)
+                    {
+                        if (p.papers.Count == 0) Add($"{w}: 누를 종이가 없다.");
+                        int right = p.papers.Sum(sheet => sheet.parts.Count(part => part.correct));
+                        if (right != 1) Add($"{w}: 정답인 부분이 정확히 하나여야 한다. 지금은 {right}개다.");
+                        foreach (var sheet in p.papers)
+                        {
+                            if (sheet.label == "") Add($"{w}: 이름이 없는 종이가 있다.");
+                            if (sheet.parts.Count == 0) Add($"{w} 종이 \"{sheet.label}\": 누를 부분이 없다.");
+                            for (int i = 0; i < sheet.parts.Count; i++)
+                            {
+                                var part = sheet.parts[i];
+                                CheckRect(part.rect, $"{w} 종이 \"{sheet.label}\"");
+                                if (!part.correct && part.wrong == "" && p.wrong == "")
+                                    Add($"{w} 종이 \"{sheet.label}\": 틀렸을 때 보여줄 문구가 없다.");
+                                for (int j = 0; j < i; j++)
+                                    if (part.rect.Length == 4 && sheet.parts[j].rect.Length == 4 && Overlap(part.rect, sheet.parts[j].rect))
+                                        Add($"{w} 종이 \"{sheet.label}\": 부분이 서로 겹친다.");
+                            }
+                        }
                         continue;
                     }
 

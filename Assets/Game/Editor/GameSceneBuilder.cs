@@ -212,6 +212,77 @@ namespace Game.EditorTools
             Set(spotRegion, "template", regionTemplate);
             spotContent.gameObject.SetActive(false);
 
+            // enter_number: a table or a picture to work from on the left, the number pad on the right.
+            const float padWidth = 440f;
+            var numberContent = MakeRect("EnterNumber", puzzlePanel, Vector2.zero, Vector2.one, Vector2.zero, new Vector2(0, -PuzzleHeader));
+            var numberSource = MakeRect("Source", numberContent, Vector2.zero, Vector2.one, new Vector2(40, 16), new Vector2(-(padWidth + 80), -6));
+            var numberTable = MakeTable(numberSource);
+            // The floor plan is 1400 x 600; it is shown as large as the room beside the pad allows.
+            var numberFrame = MakePanel("PictureFrame", numberSource, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.zero, Line);
+            numberFrame.sizeDelta = new Vector2(1336, 580);
+            var numberPicture = MakeArtSlot("Picture", numberFrame, catalog, 30);
+            Stretch((RectTransform)numberPicture.transform, 8, 8, 8, 8);
+            numberFrame.gameObject.SetActive(false);
+
+            var pad = MakeRect("Pad", numberContent, new Vector2(1, 0.5f), new Vector2(1, 0.5f), Vector2.zero, Vector2.zero);
+            pad.pivot = new Vector2(1, 0.5f);
+            pad.sizeDelta = new Vector2(padWidth, 566);
+            pad.anchoredPosition = new Vector2(-40, 4);
+            var numberBox = MakePanel("Entry", pad, new Vector2(0, 1), new Vector2(1, 1), new Vector2(0, -112), Vector2.zero, Edge);
+            var entryText = MakeText("Number", numberBox, bold, 76, Paper, TextAlignmentOptions.MidlineRight);
+            Stretch(entryText.rectTransform, 24, 0, 150, 0);
+            entryText.textWrappingMode = TextWrappingModes.NoWrap;
+            var unitText = MakeText("Unit", numberBox, regular, 40, Muted, TextAlignmentOptions.MidlineLeft);
+            unitText.rectTransform.anchorMin = new Vector2(1, 0);
+            unitText.rectTransform.anchorMax = new Vector2(1, 1);
+            unitText.rectTransform.pivot = new Vector2(1, 0.5f);
+            unitText.rectTransform.sizeDelta = new Vector2(134, 0);
+            unitText.rectTransform.anchoredPosition = Vector2.zero;
+            unitText.textWrappingMode = TextWrappingModes.NoWrap;
+            var keys = MakeRect("Keys", pad, new Vector2(0, 0), new Vector2(1, 0), Vector2.zero, new Vector2(0, 432));
+            var keyGrid = keys.gameObject.AddComponent<GridLayoutGroup>();
+            keyGrid.cellSize = new Vector2(136, 96);
+            keyGrid.spacing = new Vector2(16, 16);
+            keyGrid.constraint = GridLayoutGroup.Constraint.FixedColumnCount;
+            keyGrid.constraintCount = 3;
+            keyGrid.childAlignment = TextAnchor.MiddleCenter;
+
+            var enterNumber = numberContent.gameObject.AddComponent<EnterNumberBoard>();
+            // Laid out as a telephone pad is not: 7 8 9 on top, as on a calculator, since this is for sums.
+            foreach (int digit in new[] { 7, 8, 9, 4, 5, 6, 1, 2, 3 })
+                UnityEventTools.AddIntPersistentListener(MakeKey(keys, digit.ToString(), Edge, Paper).onClick, enterNumber.PressDigit, digit);
+            UnityEventTools.AddPersistentListener(MakeKey(keys, UiText.Erase, Surface, Paper).onClick, enterNumber.Erase);
+            UnityEventTools.AddIntPersistentListener(MakeKey(keys, "0", Edge, Paper).onClick, enterNumber.PressDigit, 0);
+            var confirmKey = MakeKey(keys, UiText.Confirm, Accent, Night);
+            UnityEventTools.AddPersistentListener(confirmKey.onClick, enterNumber.Confirm);
+            Set(enterNumber, "content", numberContent.gameObject);
+            Set(enterNumber, "table", numberTable);
+            Set(enterNumber, "pictureFrame", numberFrame.gameObject);
+            Set(enterNumber, "picture", numberPicture);
+            Set(enterNumber, "entryText", entryText);
+            Set(enterNumber, "unitText", unitText);
+            Set(enterNumber, "confirmButton", confirmKey);
+            Set(enterNumber, "confirmGroup", confirmKey.gameObject.AddComponent<CanvasGroup>());
+            numberContent.gameObject.SetActive(false);
+
+            // pick_part: sheets side by side, each divided into parts that can be pressed.
+            var partContent = MakeRect("PickPart", puzzlePanel, Vector2.zero, Vector2.one, new Vector2(40, 24), new Vector2(-40, -(PuzzleHeader + 6)));
+            var partRowLayout = partContent.gameObject.AddComponent<HorizontalLayoutGroup>();
+            partRowLayout.childAlignment = TextAnchor.MiddleCenter;
+            partRowLayout.spacing = 40;
+            partRowLayout.childControlWidth = false;
+            partRowLayout.childControlHeight = false;
+            partRowLayout.childForceExpandWidth = false;
+            partRowLayout.childForceExpandHeight = false;
+            var partPaperTemplate = MakePaperTemplate(partContent, catalog);
+            var partTemplate = MakePartTemplate(partContent);
+            var pickPart = partContent.gameObject.AddComponent<PickPartBoard>();
+            Set(pickPart, "content", partContent.gameObject);
+            Set(pickPart, "paperRow", partContent);
+            Set(pickPart, "paperTemplate", partPaperTemplate);
+            Set(pickPart, "partTemplate", partTemplate);
+            partContent.gameObject.SetActive(false);
+
             // order_cards: a row of cards to swap into order, and a button to hand the row in.
             var orderContent = MakeRect("OrderCards", puzzlePanel, Vector2.zero, Vector2.one, Vector2.zero, new Vector2(0, -PuzzleHeader));
             var orderRow = MakeRect("Row", orderContent, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.zero);
@@ -356,6 +427,13 @@ namespace Game.EditorTools
             Stretch(body.rectTransform, 50, 52, 50, 24);
             body.textWrappingMode = TextWrappingModes.Normal;
             body.lineSpacing = 8;
+
+            // A smaller line kept at the bottom of the box while the body changes: a puzzle's question
+            // stays here under a hint or a wrong answer. It ends left of the buttons.
+            var note = MakeText("Note", paper, regular, 28, Muted, TextAlignmentOptions.BottomLeft);
+            Stretch(note.rectTransform, 50, 156, 620, 14);
+            note.textWrappingMode = TextWrappingModes.Normal;
+            note.overflowMode = TextOverflowModes.Ellipsis;
 
             // Red pen mark for a contradiction. Same rectangle as the body text, drawn over it.
             var markLayer = MakeRect("ContradictionMark", paper, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
@@ -624,6 +702,7 @@ namespace Game.EditorTools
             Set(view, "nameText", nameText);
             Set(view, "bodyText", body);
             Set(view, "nextMarker", next.gameObject);
+            Set(view, "noteText", note);
 
             var player = game.AddComponent<DialoguePlayer>();
             Set(player, "view", view);
@@ -643,7 +722,7 @@ namespace Game.EditorTools
             Set(puzzle, "panel", puzzlePanel.gameObject);
             Set(puzzle, "numberText", puzzleNumber);
             Set(puzzle, "titleText", puzzleTitle);
-            SetList(puzzle, "boards", pickOne, spotRegion, orderCards, matchPairs, fillBlanks);
+            SetList(puzzle, "boards", pickOne, spotRegion, orderCards, matchPairs, fillBlanks, enterNumber, pickPart);
 
             var mark = game.AddComponent<ContradictionMark>();
             Set(mark, "layer", markLayer);
@@ -1061,6 +1140,48 @@ namespace Game.EditorTools
             return region;
         }
 
+        // One key of the number pad.
+        static Button MakeKey(Transform parent, string text, Color fill, Color ink)
+        {
+            var rt = MakePanel("Key" + text, parent, Vector2.zero, Vector2.zero, Vector2.zero, Vector2.zero, fill, true);
+            var button = rt.gameObject.AddComponent<Button>();
+            button.transition = Selectable.Transition.None;
+            var label = MakeText("Label", rt, bold, text.Length > 1 ? 34 : 44, ink, TextAlignmentOptions.Center);
+            Stretch(label.rectTransform);
+            label.text = text;
+            return button;
+        }
+
+        // One part of a sheet of paper that can be pressed. A thin frame shows where it is even
+        // without a pointer; with one on it, the part turns amber.
+        static RegionButton MakePartTemplate(Transform parent)
+        {
+            var rt = MakePanel("PartTemplate", parent, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero, new Color(1f, 1f, 1f, 0.02f), true);
+            rt.GetComponent<Image>().sprite = null;
+            rt.gameObject.AddComponent<LayoutElement>().ignoreLayout = true;
+            // Four thin lines rather than an outline effect, which would shade the whole part.
+            var edge = new Color(Ink.r, Ink.g, Ink.b, 0.38f);
+            const float thin = 3f;
+            MakePanel("Top", rt, new Vector2(0, 1), new Vector2(1, 1), new Vector2(0, -thin), Vector2.zero, edge).GetComponent<Image>().sprite = null;
+            MakePanel("Bottom", rt, new Vector2(0, 0), new Vector2(1, 0), Vector2.zero, new Vector2(0, thin), edge).GetComponent<Image>().sprite = null;
+            MakePanel("Left", rt, new Vector2(0, 0), new Vector2(0, 1), Vector2.zero, new Vector2(thin, 0), edge).GetComponent<Image>().sprite = null;
+            MakePanel("Right", rt, new Vector2(1, 0), new Vector2(1, 1), new Vector2(-thin, 0), Vector2.zero, edge).GetComponent<Image>().sprite = null;
+            var button = rt.gameObject.AddComponent<Button>();
+            button.transition = Selectable.Transition.None;
+            // A part has no name tag: the label is kept only because RegionButton writes to it.
+            var label = MakeText("Label", rt, bold, 24, Clear, TextAlignmentOptions.Center);
+            label.gameObject.SetActive(false);
+
+            var hover = rt.gameObject.AddComponent<HoverTint>();
+            SetColor(hover, "veilColor", new Color(Accent.r, Accent.g, Accent.b, 0.30f));
+
+            var part = rt.gameObject.AddComponent<RegionButton>();
+            Set(part, "button", button);
+            Set(part, "label", label);
+            rt.gameObject.SetActive(false);
+            return part;
+        }
+
         // One message of the chat screen. The row spans the window; the bubble sits left, right or centre in it.
         static ChatBubble MakeChatBubbleTemplate(Transform parent, ChatSide side)
         {
@@ -1339,10 +1460,28 @@ namespace Game.EditorTools
                 else if (step.StartsWith("pick:")) root.Puzzle.Board<PickOneBoard>().Pick(int.Parse(step.Substring(5)));
                 else if (step.StartsWith("region:")) root.Puzzle.Board<SpotRegionBoard>().Pick(int.Parse(step.Substring(7)));
                 else if (step == "hint") root.ShowPuzzleHint();
+                else if (step.StartsWith("digit:")) root.Puzzle.Board<EnterNumberBoard>().PressDigit(int.Parse(step.Substring(6)));
+                else if (step == "confirm") root.Puzzle.Board<EnterNumberBoard>().Confirm();
+                else if (step.StartsWith("part:"))
+                {
+                    string[] at = step.Substring(5).Split(',');
+                    root.Puzzle.Board<PickPartBoard>().PickPart(int.Parse(at[0]), int.Parse(at[1]));
+                }
                 else if (step == "solve")
                 {
                     var open = root.CurrentPuzzle;
-                    if (open.type == PuzzleDef.FillBlanks)
+                    if (open.type == PuzzleDef.EnterNumber)
+                    {
+                        var number = root.Puzzle.Board<EnterNumberBoard>();
+                        foreach (char c in open.answer.ToString()) number.PressDigit(c - '0');
+                        number.Confirm();
+                    }
+                    else if (open.type == PuzzleDef.PickPart)
+                    {
+                        int sheet = open.papers.FindIndex(p => p.parts.Exists(x => x.correct));
+                        root.Puzzle.Board<PickPartBoard>().PickPart(sheet, open.papers[sheet].parts.FindIndex(x => x.correct));
+                    }
+                    else if (open.type == PuzzleDef.FillBlanks)
                     {
                         var fill = root.Puzzle.Board<FillBlanksBoard>();
                         for (int blank = 0; blank < open.blanks.Count; blank++)
@@ -1471,6 +1610,15 @@ namespace Game.EditorTools
             if (prop == null || !prop.isArray) throw new Exception($"{target.GetType().Name} has no list '{property}'.");
             prop.arraySize = values.Length;
             for (int i = 0; i < values.Length; i++) prop.GetArrayElementAtIndex(i).objectReferenceValue = values[i];
+            so.ApplyModifiedPropertiesWithoutUndo();
+        }
+
+        static void SetColor(UnityEngine.Object target, string property, Color value)
+        {
+            var so = new SerializedObject(target);
+            var prop = so.FindProperty(property);
+            if (prop == null) throw new Exception($"{target.GetType().Name} has no field '{property}'.");
+            prop.colorValue = value;
             so.ApplyModifiedPropertiesWithoutUndo();
         }
 

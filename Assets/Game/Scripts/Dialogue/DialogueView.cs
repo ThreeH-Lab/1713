@@ -11,6 +11,8 @@ namespace Game.Dialogue
         [SerializeField] TMP_Text nameText;
         [SerializeField] TMP_Text bodyText;
         [SerializeField] GameObject nextMarker;
+        /// <summary>A small line at the bottom of the box that stays while the body changes: the puzzle's question.</summary>
+        [SerializeField] TMP_Text noteText;
         [SerializeField] float charactersPerSecond = 45f;
 
         float visible;
@@ -22,11 +24,14 @@ namespace Game.Dialogue
         public string Speaker => nameText.text;
         public string Body => bodyText.text;
         public TMP_Text BodyText => bodyText;
+        /// <summary>The line kept under the body, or "".</summary>
+        public string Note => noteText.text;
 
         /// <summary>An empty speaker means narration: the name tag is hidden.</summary>
         public void ShowLine(string speaker, string text)
         {
             box.SetActive(true);
+            noteText.text = "";
             bool narration = string.IsNullOrEmpty(speaker);
             nameTag.SetActive(!narration);
             nameText.text = speaker ?? "";
@@ -41,10 +46,15 @@ namespace Game.Dialogue
             if (!IsTyping) CompleteTyping();
         }
 
-        /// <summary>Shows a plain guide sentence at once: no name tag, no "next" marker.</summary>
-        public void ShowPrompt(string text)
+        /// <summary>
+        /// Shows a plain guide sentence at once: no name tag, no "next" marker. The note is a
+        /// smaller line kept under it, so what the player is asked stays on screen while the
+        /// body says something else.
+        /// </summary>
+        public void ShowPrompt(string text, string note = "")
         {
             box.SetActive(true);
+            noteText.text = note;
             nameTag.SetActive(false);
             nameText.text = "";
             bodyText.text = text;

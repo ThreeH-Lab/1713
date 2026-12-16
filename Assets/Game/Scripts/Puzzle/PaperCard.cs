@@ -32,13 +32,18 @@ namespace Game.Puzzle
         /// <summary>True when the words on the paper lean.</summary>
         public bool WritingSlanted => (writing.fontStyle & FontStyles.Italic) != 0;
         public bool Pressable => button.interactable;
+        /// <summary>The picture of the sheet. Parts that can be pressed are laid over it.</summary>
+        public RectTransform PictureArea => (RectTransform)picture.transform;
 
-        /// <summary>pressed is null for a paper that is only there to compare against.</summary>
-        public void Setup(string label, string image, string text, bool slant, Action pressed)
+        /// <summary>
+        /// pressed is null for a paper that cannot be pressed as a whole. asOption marks such a
+        /// paper as one of the sheets in question all the same: its parts are pressed instead.
+        /// </summary>
+        public void Setup(string label, string image, string text, bool slant, Action pressed, bool asOption = false)
         {
             onPress = pressed;
             caption.text = label;
-            captionBack.color = pressed != null ? optionColor : referenceColor;
+            captionBack.color = pressed != null || asOption ? optionColor : referenceColor;
             picture.Show(image);
 
             // Final art has the handwriting drawn in. Placeholder art leaves room for these words.

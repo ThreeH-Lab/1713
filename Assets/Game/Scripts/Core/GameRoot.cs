@@ -749,7 +749,7 @@ namespace Game.Core
             explore.Hide();
             puzzle.Show(def, AnswerPuzzle);
             dialogue.View.ShowPrompt(def.question);
-            choices.Show(new[] { new Choice(UiText.Hint, ShowPuzzleHint) });
+            choices.Show(new[] { new Choice(UiText.Later, LeavePuzzle), new Choice(UiText.Hint, ShowPuzzleHint) });
         }
 
         /// <summary>Shows a hint in the dialogue box. Costs nothing. Pressing again shows the next one.</summary>
@@ -759,7 +759,20 @@ namespace Game.Core
             string hint = PuzzleRules.Hint(CurrentPuzzle, hintsShown);
             if (hint == "") return;
             hintsShown++;
-            dialogue.View.ShowPrompt(string.Format(UiText.HintLine, hint));
+            // The question stays on screen under the hint.
+            dialogue.View.ShowPrompt(string.Format(UiText.HintLine, hint), CurrentPuzzle.question);
+        }
+
+        /// <summary>
+        /// "나중에 푼다": leaves the puzzle unsolved. Nothing is lost; it opens again from the same
+        /// place. A puzzle that cannot be guessed through must never hold the player on its screen.
+        /// </summary>
+        public void LeavePuzzle()
+        {
+            if (Mode != GameMode.Puzzle || notebook.IsOpen) return;
+            CurrentPuzzle = null;
+            puzzle.Hide();
+            ShowExplore();
         }
 
         // A wrong answer only says why and leaves the board open. A right one plays the solved dialogue.
@@ -771,7 +784,7 @@ namespace Game.Core
             {
                 PlaySfx(SoundRules.SfxWrong);
                 string wrong = PuzzleRules.WrongMessage(def, answer.Wrong);
-                dialogue.View.ShowPrompt(wrong != "" ? wrong : UiText.PuzzleWrong);
+                dialogue.View.ShowPrompt(wrong != "" ? wrong : UiText.PuzzleWrong, def.question);
                 return;
             }
 

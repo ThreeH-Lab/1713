@@ -360,15 +360,49 @@ namespace Game.Tests
         {
             var f = Ch1Files();
             f.puzzles = Replace(f.puzzles, "\"correct\": true", "\"correct\": false");
-            AssertHasError(f, "퍼즐 p01: 정답인 보기가 정확히 하나여야 한다");
-            AssertHasError(f, "퍼즐 p03: 정답인 영역이 정확히 하나여야 한다");
+            AssertHasError(f, "퍼즐 p01: 정답인 부분이 정확히 하나여야 한다");
+        }
+
+        [Test]
+        public void CatchesANumberThatDoesNotFitItsDigits()
+        {
+            var f = Ch1Files();
+            f.puzzles = Replace(f.puzzles, "\"answer\": 3,", "\"answer\": 300,");
+            AssertHasError(f, "퍼즐 p03: 정답 300이 2자리에 들어가지 않는다");
+        }
+
+        [Test]
+        public void CatchesPartsOfASheetThatOverlap()
+        {
+            var f = Ch1Files();
+            f.puzzles = Replace(f.puzzles, "{ \"rect\": [0.03, 0.62, 0.94, 0.35], \"correct\": true }",
+                "{ \"rect\": [0.03, 0.40, 0.94, 0.35], \"correct\": true }");
+            AssertHasError(f, "퍼즐 p01 종이 \"지시서 「나」\": 부분이 서로 겹친다");
+        }
+
+        [Test]
+        public void ChapterOnePuzzlesDoNotSayHowToSolveThem()
+        {
+            var data = ChapterLoader.LoadFolder(Path.Combine(DataRoot, "ch1"));
+            Assert.That(data.puzzles.Select(p => p.type), Is.EqualTo(new[] { PuzzleDef.PickPart, PuzzleDef.EnterNumber, PuzzleDef.EnterNumber }));
+            Assert.That(data.FindPuzzle("p02").answer, Is.EqualTo(380));
+            Assert.That(data.FindPuzzle("p03").answer, Is.EqualTo(3));
+            foreach (var p in data.puzzles)
+            {
+                Assert.That(p.hints.Count, Is.EqualTo(3), p.id + ": 힌트는 세 단계다.");
+                Assert.That(p.question, Does.Not.Contain("빼"), p.id + ": 문제가 방법을 말한다.");
+                Assert.That(p.question, Does.Not.Contain("서명"), p.id + ": 문제가 볼 곳을 말한다.");
+            }
         }
 
         [Test]
         public void CatchesPuzzleWithoutHint()
         {
             var f = Ch1Files();
-            f.puzzles = Replace(f.puzzles, "\"hints\": [ \"글의 내용 말고 서명의 끝을 본다.\" ]", "\"hints\": []");
+            // The first puzzle's hints, whatever they say.
+            int from = f.puzzles.IndexOf("\"hints\": [");
+            int to = f.puzzles.IndexOf("]", from);
+            f.puzzles = f.puzzles.Substring(0, from) + "\"hints\": []" + f.puzzles.Substring(to + 1);
             AssertHasError(f, "퍼즐 p01: 힌트가 최소 한 개");
         }
 
