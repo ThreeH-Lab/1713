@@ -92,7 +92,7 @@ namespace Game.Tests
             PressToEnd();
             Assert.That(root.State.HasEvidence("order"), Is.True);
             Assert.That(root.Notebook.CountLabel, Is.EqualTo("수첩 1"));
-            Assert.That(root.Toast.Text, Is.EqualTo("수첩에 적었다: 지시서 「나」"));
+            Assert.That(root.Toast.Text, Does.StartWith("수첩에 적었다: 지시서 「나」\n"), "지시서와 함께 물음도 생긴다.");
             Assert.That(root.Mode, Is.EqualTo(GameMode.Explore));
             Assert.That(root.CurrentPuzzle, Is.Null);
             Assert.That(root.Explore.IsVisible, Is.True);

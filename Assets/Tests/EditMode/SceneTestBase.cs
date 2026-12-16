@@ -142,6 +142,22 @@ namespace Game.Tests
                 root.Puzzle.Board<PickOneBoard>().Pick(puzzle.options.FindIndex(o => o.correct));
         }
 
+        /// <summary>
+        /// Opens the question in the notebook, puts the right evidence in and answers. The scene
+        /// that follows is left playing.
+        /// </summary>
+        protected void AnswerQuestion(string id)
+        {
+            root.OpenNotebook();
+            root.ShowNotebookQuestions();
+            root.OpenQuestion(id);
+            Assert.That(root.CurrentQuestion, Is.Not.Null, $"물음 {id}을 열 수 없다.");
+            foreach (string evidence in root.CurrentQuestion.answer) root.PlaceEvidence(evidence);
+            Assert.That(root.CanAnswer, Is.True, $"물음 {id}에 꽂을 증거가 모자라다.");
+            root.AnswerQuestion();
+            Assert.That(root.State.HasFlag(QuestionRules.AnsweredFlag(id)), Is.True);
+        }
+
         /// <summary>The closing screen's button, pressed until the screen is left: past the card about the next chapter too.</summary>
         protected void LeaveClosing()
         {

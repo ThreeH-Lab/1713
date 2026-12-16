@@ -424,6 +424,11 @@ namespace Game.EditorTools
             notebookButton.transition = Selectable.Transition.None;
             var countLabel = MakeText("Label", notebookButtonRect, bold, 30, Paper, TextAlignmentOptions.Center);
             Stretch(countLabel.rectTransform);
+            // A dot, not a number: a question has come up that the player has not looked at yet.
+            var unseenDot = MakePanel("UnseenDot", notebookButtonRect, new Vector2(1, 1), new Vector2(1, 1), Vector2.zero, Vector2.zero, Accent);
+            unseenDot.sizeDelta = new Vector2(18, 18);
+            unseenDot.anchoredPosition = new Vector2(-4, -4);
+            unseenDot.gameObject.SetActive(false);
 
             // Notice for new evidence: top of the scene area.
             var toastLayer = MakeRect("Toast", canvas, new Vector2(0.5f, 1), new Vector2(0.5f, 1), Vector2.zero, Vector2.zero);
@@ -470,7 +475,7 @@ namespace Game.EditorTools
             bookHint.rectTransform.anchorMin = new Vector2(0, 1);
             bookHint.rectTransform.anchorMax = new Vector2(1, 1);
             bookHint.rectTransform.pivot = new Vector2(0.5f, 1);
-            bookHint.rectTransform.offsetMin = new Vector2(260, -84);
+            bookHint.rectTransform.offsetMin = new Vector2(560, -84);
             bookHint.rectTransform.offsetMax = new Vector2(-210, -12);
             bookHint.textWrappingMode = TextWrappingModes.NoWrap;
             bookHint.overflowMode = TextOverflowModes.Ellipsis;
@@ -502,6 +507,58 @@ namespace Game.EditorTools
             scroll.movementType = ScrollRect.MovementType.Clamped;
             scroll.scrollSensitivity = 40;
             var cardTemplate = MakeCardTemplate(cardList, catalog);
+
+            // The two pages of the notebook, picked beside its title.
+            var evidenceTab = MakeTab("EvidenceTab", bookPaper, 180, UiText.TabEvidence, out var evidenceTabMark);
+            var questionsTab = MakeTab("QuestionsTab", bookPaper, 360, UiText.TabQuestions, out var questionsTabMark);
+
+            // Questions page: one card per row.
+            var questionScrollRect = MakeRect("QuestionScroll", bookPaper, Vector2.zero, Vector2.one, new Vector2(30, 24), new Vector2(-30, -96));
+            questionScrollRect.gameObject.AddComponent<RectMask2D>();
+            var questionCatcher = questionScrollRect.gameObject.AddComponent<Image>();
+            questionCatcher.color = Clear;
+            questionCatcher.raycastTarget = true;
+            var questionList = MakeRect("List", questionScrollRect, new Vector2(0, 1), new Vector2(1, 1), Vector2.zero, Vector2.zero);
+            questionList.pivot = new Vector2(0.5f, 1);
+            var questionColumn = questionList.gameObject.AddComponent<VerticalLayoutGroup>();
+            questionColumn.spacing = 16;
+            questionColumn.childControlWidth = true;
+            questionColumn.childControlHeight = true;
+            questionColumn.childForceExpandWidth = true;
+            questionColumn.childForceExpandHeight = false;
+            questionList.gameObject.AddComponent<ContentSizeFitter>().verticalFit = ContentSizeFitter.FitMode.PreferredSize;
+            var questionScroll = questionScrollRect.gameObject.AddComponent<ScrollRect>();
+            questionScroll.content = questionList;
+            questionScroll.viewport = questionScrollRect;
+            questionScroll.horizontal = false;
+            questionScroll.movementType = ScrollRect.MovementType.Clamped;
+            questionScroll.scrollSensitivity = 40;
+            var questionTemplate = MakeQuestionTemplate(questionList);
+            var pastHeader = MakeText("PastHeader", questionList, bold, 28, Muted, TextAlignmentOptions.MidlineLeft);
+            pastHeader.text = UiText.PastQuestions;
+            pastHeader.gameObject.AddComponent<LayoutElement>().preferredHeight = 52;
+            pastHeader.gameObject.SetActive(false);
+            questionScrollRect.gameObject.SetActive(false);
+
+            // Answering page: the question and its slots sit above the evidence list.
+            const float answerHeight = 204f;
+            var answerHeader = MakePanel("AnswerHeader", bookPaper, new Vector2(0, 1), new Vector2(1, 1),
+                new Vector2(30, -(96 + answerHeight)), new Vector2(-30, -96), Edge);
+            var answerQuestion = MakeText("Question", answerHeader, bold, 36, Paper, TextAlignmentOptions.TopLeft);
+            Stretch(answerQuestion.rectTransform, 28, 16, 560, 140);
+            answerQuestion.textWrappingMode = TextWrappingModes.NoWrap;
+            answerQuestion.overflowMode = TextOverflowModes.Ellipsis;
+            var answerSlots = MakeText("Slots", answerHeader, regular, 30, Paper, TextAlignmentOptions.TopLeft);
+            Stretch(answerSlots.rectTransform, 28, 72, 28, 88);
+            answerSlots.textWrappingMode = TextWrappingModes.NoWrap;
+            var answerMessage = MakeText("Message", answerHeader, regular, 28, Accent, TextAlignmentOptions.TopLeft);
+            Stretch(answerMessage.rectTransform, 28, 124, 28, 10);
+            answerMessage.textWrappingMode = TextWrappingModes.Normal;
+            var answerButton = MakeHeaderButton("Answer", answerHeader, -24, UiText.Answer, Accent, Night);
+            var answerButtonGroup = answerButton.gameObject.AddComponent<CanvasGroup>();
+            var questionHintButton = MakeHeaderButton("Hint", answerHeader, -190, UiText.Hint, Surface, Paper);
+            var questionBackButton = MakeHeaderButton("Back", answerHeader, -356, UiText.Back, Surface, Paper);
+            answerHeader.gameObject.SetActive(false);
             notebookPanel.gameObject.SetActive(false);
 
             // ---- title and closing screens: over the whole canvas, status bar included ----
@@ -582,6 +639,20 @@ namespace Game.EditorTools
             Set(notebook, "emptyNote", emptyNote.gameObject);
             Set(notebook, "countLabel", countLabel);
             Set(notebook, "hint", bookHint);
+            Set(notebook, "unseenDot", unseenDot.gameObject);
+            Set(notebook, "evidenceScroll", scrollRect);
+            Set(notebook, "questionScroll", questionScrollRect.gameObject);
+            Set(notebook, "questionList", questionList);
+            Set(notebook, "questionTemplate", questionTemplate);
+            Set(notebook, "pastHeaderTemplate", pastHeader.gameObject);
+            Set(notebook, "answerHeader", answerHeader.gameObject);
+            Set(notebook, "answerQuestion", answerQuestion);
+            Set(notebook, "answerSlots", answerSlots);
+            Set(notebook, "answerMessage", answerMessage);
+            Set(notebook, "answerButton", answerButton);
+            Set(notebook, "answerButtonGroup", answerButtonGroup);
+            Set(notebook, "evidenceTabMark", evidenceTabMark);
+            Set(notebook, "questionsTabMark", questionsTabMark);
 
             // A white sheet over everything that flashes once, and the scene area that jolts with it.
             var flashRect = MakePanel("Flash", canvas, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero, new Color(1, 1, 1, 0));
@@ -643,6 +714,11 @@ namespace Game.EditorTools
             Set(root, "toast", toast);
             UnityEventTools.AddPersistentListener(notebookButton.onClick, root.OpenNotebook);
             UnityEventTools.AddPersistentListener(closeButton.onClick, root.CloseNotebook);
+            UnityEventTools.AddPersistentListener(evidenceTab.onClick, root.ShowNotebookEvidence);
+            UnityEventTools.AddPersistentListener(questionsTab.onClick, root.ShowNotebookQuestions);
+            UnityEventTools.AddPersistentListener(answerButton.onClick, root.AnswerQuestion);
+            UnityEventTools.AddPersistentListener(questionHintButton.onClick, root.ShowQuestionHint);
+            UnityEventTools.AddPersistentListener(questionBackButton.onClick, root.CloseQuestion);
             Set(root, "catalog", catalog);
             Set(root, "dialogue", player);
             Set(root, "explore", explore);
@@ -714,6 +790,77 @@ namespace Game.EditorTools
             Set(hotspot, "figure", figure);
             rt.gameObject.SetActive(false);
             return hotspot;
+        }
+
+        // A tab beside the notebook's title. The amber line under it marks the page that is open.
+        static Button MakeTab(string name, Transform parent, float x, string text, out GameObject mark)
+        {
+            var rt = MakePanel(name, parent, new Vector2(0, 1), new Vector2(0, 1), Vector2.zero, Vector2.zero, Edge, true);
+            rt.pivot = new Vector2(0, 1);
+            rt.sizeDelta = new Vector2(160, 56);
+            rt.anchoredPosition = new Vector2(x, -20);
+            var button = rt.gameObject.AddComponent<Button>();
+            button.transition = Selectable.Transition.None;
+            var label = MakeText("Label", rt, bold, 30, Paper, TextAlignmentOptions.Center);
+            Stretch(label.rectTransform);
+            label.text = text;
+            var line = MakePanel("Rule", rt, new Vector2(0, 0), new Vector2(1, 0), new Vector2(18, 4), new Vector2(-18, 8), Accent);
+            mark = line.gameObject;
+            return button;
+        }
+
+        // A button at the top right of the answering page.
+        static Button MakeHeaderButton(string name, Transform parent, float x, string text, Color fill, Color ink)
+        {
+            var rt = MakePanel(name, parent, new Vector2(1, 1), new Vector2(1, 1), Vector2.zero, Vector2.zero, fill, true);
+            rt.pivot = new Vector2(1, 1);
+            rt.sizeDelta = new Vector2(150, 56);
+            rt.anchoredPosition = new Vector2(x, -14);
+            var button = rt.gameObject.AddComponent<Button>();
+            button.transition = Selectable.Transition.None;
+            var label = MakeText("Label", rt, bold, 30, ink, TextAlignmentOptions.Center);
+            Stretch(label.rectTransform);
+            label.text = text;
+            return button;
+        }
+
+        // One question on the questions page: a mark while it is open, the question, its slots,
+        // and the answer in red pen once there is one.
+        static QuestionCard MakeQuestionTemplate(Transform parent)
+        {
+            var rt = MakePanel("QuestionTemplate", parent, Vector2.zero, Vector2.zero, Vector2.zero, Vector2.zero, Edge, true);
+            rt.gameObject.AddComponent<LayoutElement>().preferredHeight = 200;
+            var button = rt.gameObject.AddComponent<Button>();
+            button.transition = Selectable.Transition.None;
+            var group = rt.gameObject.AddComponent<CanvasGroup>();
+
+            var mark = MakeText("Mark", rt, bold, 44, Accent, TextAlignmentOptions.Center);
+            mark.rectTransform.anchorMin = mark.rectTransform.anchorMax = new Vector2(0, 1);
+            mark.rectTransform.pivot = new Vector2(0, 1);
+            mark.rectTransform.sizeDelta = new Vector2(60, 60);
+            mark.rectTransform.anchoredPosition = new Vector2(20, -12);
+            mark.text = "?";
+
+            var question = MakeText("Question", rt, bold, 34, Paper, TextAlignmentOptions.TopLeft);
+            Stretch(question.rectTransform, 92, 16, 24, 138);
+            question.textWrappingMode = TextWrappingModes.NoWrap;
+            question.overflowMode = TextOverflowModes.Ellipsis;
+            var slots = MakeText("Slots", rt, regular, 28, Muted, TextAlignmentOptions.TopLeft);
+            Stretch(slots.rectTransform, 92, 68, 24, 92);
+            slots.textWrappingMode = TextWrappingModes.NoWrap;
+            var note = MakeText("Note", rt, regular, 26, RedPen, TextAlignmentOptions.TopLeft);
+            Stretch(note.rectTransform, 92, 114, 24, 10);
+            note.textWrappingMode = TextWrappingModes.Normal;
+
+            var card = rt.gameObject.AddComponent<QuestionCard>();
+            Set(card, "markText", mark);
+            Set(card, "questionText", question);
+            Set(card, "slotsText", slots);
+            Set(card, "noteText", note);
+            Set(card, "button", button);
+            Set(card, "group", group);
+            rt.gameObject.SetActive(false);
+            return card;
         }
 
         static EvidenceCard MakeCardTemplate(Transform parent, ContentCatalog catalog)
@@ -1105,7 +1252,8 @@ namespace Game.EditorTools
         /// Verification only. Opens the game scene, plays the steps in SETUP_SCRIPT and writes the
         /// screen to SETUP_SCREENSHOT. Nothing is saved. Steps, separated by ';':
         /// line (one line on), end (to the end of the dialogue), press:hotspotId, move, go:locationId,
-        /// notebook, pick:optionIndex (answer a pick_one puzzle), region:regionIndex (answer a
+        /// notebook, questions (the notebook's questions page), question:id (open one to answer),
+        /// place:evidenceId, answer, endchapter, pick:optionIndex (answer a pick_one puzzle), region:regionIndex (answer a
         /// spot_region puzzle), hint, solve (right answer to the open puzzle), next (next statement),
         /// present:evidenceId, mark (show the finished contradiction mark).
         /// </summary>
@@ -1133,6 +1281,11 @@ namespace Game.EditorTools
                 else if (step.StartsWith("press:")) root.PressHotspot(step.Substring(6));
                 else if (step == "move") root.OpenMoveMenu();
                 else if (step == "notebook") root.OpenNotebook();
+                else if (step == "questions") root.ShowNotebookQuestions();
+                else if (step.StartsWith("question:")) root.OpenQuestion(step.Substring(9));
+                else if (step.StartsWith("place:")) root.PlaceEvidence(step.Substring(6));
+                else if (step == "answer") root.AnswerQuestion();
+                else if (step == "endchapter") root.EndChapter();
                 else if (step.StartsWith("pick:")) root.Puzzle.Board<PickOneBoard>().Pick(int.Parse(step.Substring(5)));
                 else if (step.StartsWith("region:")) root.Puzzle.Board<SpotRegionBoard>().Pick(int.Parse(step.Substring(7)));
                 else if (step == "hint") root.ShowPuzzleHint();

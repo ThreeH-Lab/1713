@@ -206,7 +206,7 @@ namespace Game.Core
             Mode = GameMode.Ending;
             explore.Hide();
             choices.Clear();
-            notebook.Close();
+            CloseNotebook();
             toast.Hide();
             ending.Show(def.title, def.body, "", new string[0], def.button);
         }
@@ -258,14 +258,15 @@ namespace Game.Core
             explore.Hide();
             choices.Clear();
             puzzle.Hide();
-            notebook.Close();
+            CloseNotebook();
             toast.Hide();
             chat.Close();
             chatRun = null;
             var names = State.evidence.Select(id => Data.FindEvidence(id)?.name ?? id);
             ending.Show(Data.chapter.ending.title, Data.chapter.ending.body,
                 string.Format(UiText.EndingEvidence, State.evidence.Count, Data.EvidenceTotal),
-                names, HasNextChapter ? UiText.NextChapter : UiText.BackToTitle);
+                names, HasNextChapter ? UiText.NextChapter : UiText.BackToTitle,
+                QuestionRules.Open(Data, State).Select(q => q.text));
         }
 
         /// <summary>Starts the first chapter from the beginning with nothing in hand.</summary>
@@ -299,8 +300,9 @@ namespace Game.Core
             CurrentPuzzle = null;
             CurrentConfront = null;
             mark.Hide();
-            notebook.Close();
+            CloseNotebook();
             notebook.SetCount(State.evidence.Count);
+            notebook.SetUnseen(QuestionRules.HasUnseen(Data, State));
             toast.Hide();
             toast.ResetCount();
             chat.Close();
@@ -390,13 +392,40 @@ namespace Game.Core
             return true;
         }
 
+        // One dialogue can leave both evidence and a question. Their notices are gathered while its
+        // actions run and shown as one, so the second does not wipe out the first.
+        readonly List<string> pendingNotices = new List<string>();
+        bool gatheringNotices;
+
+        void Notice(string text)
+        {
+            if (gatheringNotices) pendingNotices.Add(text);
+            else toast.Show(text);
+        }
+
+        void ShowGatheredNotices()
+        {
+            gatheringNotices = false;
+            if (pendingNotices.Count == 0) return;
+            string all = string.Join("\n", pendingNotices);
+            pendingNotices.Clear();
+            toast.Show(all);
+        }
+
         void RunActions(List<ActionDef> actions, int from, Action finished)
         {
+            gatheringNotices = true;
             for (int i = from; i < actions.Count; i++)
             {
                 var action = actions[i];
+                // Anything that hands the screen to something else shows the notices first.
+                if (action.type != ActionDef.GiveEvidence && action.type != ActionDef.SetFlag &&
+                    action.type != ActionDef.AskQuestion) ShowGatheredNotices();
                 switch (action.type)
                 {
+                    case ActionDef.AskQuestion:
+                        AskQuestion(action.id);
+                        break;
                     case ActionDef.GiveEvidence:
                         GiveEvidence(action.id);
                         break;
@@ -436,6 +465,7 @@ namespace Game.Core
                         break;
                 }
             }
+            ShowGatheredNotices();
             finished?.Invoke();
         }
 
@@ -521,7 +551,7 @@ namespace Game.Core
             AutoSave();
             notebook.SetCount(State.evidence.Count);
             var evidence = Data.FindEvidence(id);
-            toast.Show(string.Format(UiText.EvidenceAdded, evidence != null ? evidence.name : id));
+            Notice(string.Format(UiText.EvidenceAdded, evidence != null ? evidence.name : id));
         }
 
         /// <summary>Opens the notebook. While questioning someone, each card can be presented.</summary>
@@ -531,6 +561,8 @@ namespace Game.Core
             // Joining evidence is for the quiet moments: only while looking around.
             bool canLink = Mode == GameMode.Explore && LinkRules.CanLink(Data, State);
             linkFirst = null;
+            CurrentQuestion = null;
+            placed.Clear();
             notebook.Open(Data, State, canPresent ? PresentEvidence : (Action<string>)null,
                 canLink ? PickForLink : (Action<string>)null, LinkRules.Insights(Data, State));
             if (canLink) notebook.SetHint(UiText.LinkHint);
@@ -575,13 +607,168 @@ namespace Game.Core
                 return;
             }
             PlaySfx(SoundRules.SfxSolved);
-            notebook.Close();
+            CloseNotebook();
             if (impact != null) impact.Play(0.5f);
             toast.Show(string.Format(UiText.InsightAdded, link.note));
             Play(link.scene, ShowExplore);
         }
 
-        public void CloseNotebook() => notebook.Close();
+        /// <summary>Closes the notebook. A question that was being answered is let go, its slots emptied.</summary>
+        public void CloseNotebook()
+        {
+            notebook.Close();
+            CurrentQuestion = null;
+            placed.Clear();
+        }
+
+        // ---- questions ----
+
+        /// <summary>The question being answered in the notebook, or null.</summary>
+        public QuestionDef CurrentQuestion { get; private set; }
+        /// <summary>The evidence put into its slots so far, in the order it was placed.</summary>
+        public IReadOnlyList<string> Placed => placed;
+        /// <summary>Whether every slot of the question is filled.</summary>
+        public bool CanAnswer => CurrentQuestion != null && placed.Count == CurrentQuestion.answer.Count;
+
+        readonly List<string> placed = new List<string>();
+        int questionHintsShown;
+
+        // Answering is for the quiet moments, like everything else that takes thought: only while looking around.
+        bool CanWorkOnQuestions => Mode == GameMode.Explore && notebook.IsOpen;
+
+        /// <summary>The story leaves a question in the notebook. Asking it twice changes nothing.</summary>
+        public void AskQuestion(string id)
+        {
+            var question = Data.FindQuestion(id);
+            if (question == null)
+            {
+                Debug.LogError($"[데이터] 없는 물음 id \"{id}\".");
+                return;
+            }
+            if (!State.SetFlag(QuestionRules.AskedFlag(id))) return;
+            notebook.SetUnseen(true);
+            Notice(string.Format(UiText.QuestionAdded, question.text));
+        }
+
+        /// <summary>The notebook's evidence page, from its tab.</summary>
+        public void ShowNotebookEvidence()
+        {
+            if (notebook.IsOpen) OpenNotebook();
+        }
+
+        /// <summary>
+        /// The notebook's questions page, from its tab: the open questions with their empty slots,
+        /// then the answered ones. Looking at the page clears the dot on the notebook button.
+        /// </summary>
+        public void ShowNotebookQuestions()
+        {
+            if (!notebook.IsOpen) return;
+            CurrentQuestion = null;
+            placed.Clear();
+            linkFirst = null;
+
+            var entries = new List<QuestionEntry>();
+            foreach (var q in QuestionRules.Open(Data, State))
+                entries.Add(new QuestionEntry
+                {
+                    Question = q, Past = QuestionRules.IsPast(Data, q),
+                    Slots = q.answer.Select(_ => "").ToList(),
+                });
+            foreach (var q in QuestionRules.Answered(Data, State))
+                entries.Add(new QuestionEntry
+                {
+                    Question = q, Answered = true, Past = QuestionRules.IsPast(Data, q),
+                    Slots = q.answer.Select(e => Data.FindEvidence(e)?.name ?? e).ToList(),
+                });
+            foreach (var entry in entries) State.SetFlag(QuestionRules.SeenFlag(entry.Question.id));
+            notebook.SetUnseen(false);
+
+            bool canAnswer = Mode == GameMode.Explore;
+            notebook.ShowQuestions(entries, canAnswer ? OpenQuestion : (Action<string>)null);
+            notebook.SetHint(entries.Count == 0 ? "" : canAnswer ? UiText.QuestionsHint : UiText.QuestionsLookOnly);
+        }
+
+        /// <summary>Opens one open question to answer it: its slots, and the evidence to put into them.</summary>
+        public void OpenQuestion(string id)
+        {
+            if (!CanWorkOnQuestions || notebook.Page == NotebookPage.Evidence) return;
+            var question = Data.FindQuestion(id);
+            if (question == null || !QuestionRules.IsAsked(State, question) || QuestionRules.IsAnswered(State, question)) return;
+            CurrentQuestion = question;
+            placed.Clear();
+            questionHintsShown = 0;
+            notebook.SetHint(UiText.QuestionPick);
+            RefreshAnswering();
+        }
+
+        void RefreshAnswering() => notebook.ShowAnswering(Data, State, CurrentQuestion, placed, PlaceEvidence);
+
+        /// <summary>"꽂기" on a card: into the first empty slot. On a card already placed it comes out again.</summary>
+        public void PlaceEvidence(string evidenceId)
+        {
+            if (!CanWorkOnQuestions || CurrentQuestion == null || !State.HasEvidence(evidenceId)) return;
+            if (!placed.Remove(evidenceId))
+            {
+                if (CanAnswer) return;
+                placed.Add(evidenceId);
+            }
+            RefreshAnswering();
+        }
+
+        /// <summary>A hint for the open question. Costs nothing. Pressing again shows the next one.</summary>
+        public void ShowQuestionHint()
+        {
+            if (!CanWorkOnQuestions || CurrentQuestion == null) return;
+            string hint = QuestionRules.Hint(CurrentQuestion, questionHintsShown);
+            if (hint == "") return;
+            questionHintsShown++;
+            notebook.SetHint(string.Format(UiText.HintLine, hint));
+        }
+
+        /// <summary>Back from one question to the list. The question stays open.</summary>
+        public void CloseQuestion()
+        {
+            if (CurrentQuestion != null) ShowNotebookQuestions();
+        }
+
+        /// <summary>
+        /// "답한다". The right evidence writes the answer into the notebook and plays the question's
+        /// scene. A wrong piece only gets a line about why it does not fit; nothing is lost.
+        /// </summary>
+        public void AnswerQuestion()
+        {
+            if (!CanWorkOnQuestions || !CanAnswer) return;
+            var question = CurrentQuestion;
+            string wrong = QuestionRules.FirstWrong(question, placed);
+            if (wrong != null)
+            {
+                PlaySfx(SoundRules.SfxWrong);
+                var reaction = QuestionRules.ReactionFor(question, wrong);
+                if (reaction != null && reaction.IsScene)
+                {
+                    CloseNotebook();
+                    Play(reaction.scene, ShowExplore);
+                    return;
+                }
+                string line = reaction != null && reaction.text != "" ? reaction.text : question.wrong;
+                notebook.SetHint(line != "" ? line : UiText.QuestionWrong);
+                return;
+            }
+
+            State.SetFlag(QuestionRules.AnsweredFlag(question.id));
+            // A place that has something new to say because of this answer looks unvisited again.
+            var waiting = QuestionRules.HotspotsWaitingFor(Data, question);
+            foreach (var location in Data.locations)
+                foreach (var hotspot in location.hotspots)
+                    if (waiting.Contains(GameState.HotspotKey(location.id, hotspot.id)))
+                        State.Unsee(location.id, hotspot.id);
+
+            PlaySfx(SoundRules.SfxSolved);
+            CloseNotebook();
+            if (impact != null) impact.Play(0.5f);
+            toast.Show(string.Format(UiText.QuestionAnswered, question.text));
+            Play(question.scene, ShowExplore);
+        }
 
         // ---- puzzle ----
 
@@ -719,7 +906,7 @@ namespace Game.Core
         public void PresentEvidence(string evidenceId)
         {
             if (Mode != GameMode.Confront || mark.IsPlaying || !State.HasEvidence(evidenceId)) return;
-            notebook.Close();
+            CloseNotebook();
             var stage = CurrentStage;
 
             if (CurrentStatement.contradiction != evidenceId)

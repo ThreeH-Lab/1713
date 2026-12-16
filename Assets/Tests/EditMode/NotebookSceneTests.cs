@@ -25,7 +25,7 @@ namespace Game.Tests
         public void MemoAndDrawerGoIntoTheNotebookAndTheCountChanges()
         {
             PressToEnd();
-            Assert.That(root.Toast.ShownCount, Is.EqualTo(0));
+            Assert.That(root.Toast.ShownCount, Is.EqualTo(1), "도입은 물음 하나를 남긴다.");
 
             root.PressHotspot("memo");
             Assert.That(root.Notebook.CountLabel, Is.EqualTo("수첩 0"), "증거는 대화가 끝난 뒤에 들어간다.");
@@ -37,8 +37,8 @@ namespace Game.Tests
             root.PressHotspot("drawer");
             PressToEnd();
             Assert.That(root.Notebook.CountLabel, Is.EqualTo("수첩 2"));
-            Assert.That(root.Toast.Text, Is.EqualTo("수첩에 적었다: 전임자의 쪽지"));
-            Assert.That(root.Toast.ShownCount, Is.EqualTo(2));
+            Assert.That(root.Toast.Text, Does.StartWith("수첩에 적었다: 전임자의 쪽지\n"), "쪽지와 함께 물음도 생긴다.");
+            Assert.That(root.Toast.ShownCount, Is.EqualTo(3));
 
             root.OpenNotebook();
             Assert.That(root.Notebook.EmptyNoteVisible, Is.False);
@@ -58,7 +58,7 @@ namespace Game.Tests
             PressToEnd();
 
             Assert.That(root.Notebook.CountLabel, Is.EqualTo("수첩 1"));
-            Assert.That(root.Toast.ShownCount, Is.EqualTo(1));
+            Assert.That(root.Toast.ShownCount, Is.EqualTo(2), "도입의 물음 하나, 메모 하나.");
             root.OpenNotebook();
             Assert.That(root.Notebook.Cards.Count, Is.EqualTo(1));
         }
