@@ -249,7 +249,7 @@
       { "who": "", "text": "다음 주 월요일 자 지시서. 잉크가 아직 마르지 않았다. 회장님이 내려가신 뒤에 쓰인 것이다. 아직 내려오지 않은 지시가 이 방에 먼저 와 있다." },
       { "who": "한서진", "text": "비서실로 내려오기 전에 여기서 쓰인다. 회장님 글씨로. 회장님이 안 계신 방에서." }
     ],
-    "then": [ { "do": "giveEvidence", "id": "drafts" } ]
+    "then": [ { "do": "giveEvidence", "id": "drafts" }, { "do": "askQuestion", "id": "pen" } ]
   },
   "room_photos": {
     "lines": [
@@ -284,7 +284,7 @@
       { "who": "한서진", "text": "뒤집히는 지시서는요." },
       { "who": "해원", "text": "아버지와 제가 싸우는 거예요. 이 회사에서 제 뜻대로 되는 건 종이 한 장뿐이라서요.", "face": "normal" }
     ],
-    "then": [ { "do": "giveEvidence", "id": "haewon" } ]
+    "then": [ { "do": "giveEvidence", "id": "haewon" }, { "do": "askQuestion", "id": "pen" } ]
   },
   "room_haewon_day": {
     "lines": [
@@ -317,7 +317,7 @@
       { "who": "", "text": "무엇을 정하라는 건지 묻지 않아도 안다. 이 방을, 이 회사를, 이 사람을." }
     ],
     "then": [
-      { "do": "giveEvidence", "id": "confession" },
+      { "do": "giveEvidence", "id": "confession" }, { "do": "askQuestion", "id": "notfire" },
       { "do": "setFlag", "id": "confessed" }
     ]
   },
@@ -453,7 +453,7 @@
       { "who": "고문", "text": "그리고 나도 28년을 잘 못 잤네. 가져가게." }
     ],
     "then": [
-      { "do": "giveEvidence", "id": "report" },
+      { "do": "giveEvidence", "id": "report" }, { "do": "askQuestion", "id": "notfire" },
       { "do": "setFlag", "id": "talked_to_advisor" }
     ]
   }

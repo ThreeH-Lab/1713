@@ -227,5 +227,64 @@ namespace Game.Tests
             data.carriedQuestions.Add(Good("x"));
             AssertError(data, "questions.json x: id가 겹친다.");
         }
+
+        // Every chapter the way the game loads it: knowing the evidence and questions before it.
+        static List<ChapterData> AllChapters()
+        {
+            var all = Directory.GetDirectories(DataRoot).Select(ChapterLoader.LoadFolder)
+                .OrderBy(c => c.chapter.number).ToList();
+            for (int i = 0; i < all.Count; i++)
+                for (int j = 0; j < i; j++)
+                {
+                    all[i].carriedEvidence.AddRange(all[j].evidence);
+                    all[i].carriedQuestions.AddRange(all[j].questions);
+                }
+            return all;
+        }
+
+        [Test]
+        public void EveryOldPairIsNowASideQuestion()
+        {
+            var expected = new Dictionary<string, string[]>
+            {
+                { "ch2", new[] { "lives", "another" } },
+                { "ch3", new[] { "household", "pattern" } },
+                { "ch4", new[] { "pen", "notfire" } },
+                { "ch5", new[] { "moves", "piece" } },
+            };
+            foreach (var data in AllChapters().Where(c => expected.ContainsKey(c.chapter.id)))
+            {
+                string id = data.chapter.id;
+                Assert.That(data.questions.Select(q => q.id).ToArray(), Is.EqualTo(expected[id]), id);
+                Assert.That(data.questions.All(q => !q.core && q.answer.Count == 2), Is.True, id);
+                Assert.That(ChapterValidator.Validate(data), Is.Empty, id);
+            }
+        }
+
+        [Test]
+        public void NoChapterKeepsALinksFile()
+        {
+            Assert.That(Directory.GetFiles(DataRoot, "links.json", SearchOption.AllDirectories), Is.Empty);
+        }
+
+        [Test]
+        public void SideQuestionEvidenceExistsSomewhere()
+        {
+            var all = AllChapters();
+            var last = all[all.Count - 1];
+            foreach (var data in all)
+                foreach (var q in data.questions)
+                    foreach (string e in q.answer.Concat(q.reactions.Select(r => r.evidence)))
+                        Assert.That(last.FindEvidence(e), Is.Not.Null, $"{data.chapter.id} {q.id}: 없는 증거 id \"{e}\"");
+        }
+
+        [Test]
+        public void TheWelcomeMemoSceneAgreesWithWhoseHandItIs()
+        {
+            // The memo and directive 「나」 are Haewon's: her signature ends in a dot, it does not rise.
+            var hand = ChapterLoader.LoadFolder(Path.Combine(DataRoot, "ch1")).FindQuestion("hand");
+            Assert.That(hand.scene.lines.Any(l => l.text.Contains("올려 긋는")), Is.False);
+            Assert.That(hand.scene.lines.Any(l => l.text == "글자가 누운 각도가 같다. 서명 끝을 점으로 찍는 버릇도 같다."), Is.True);
+        }
     }
 }

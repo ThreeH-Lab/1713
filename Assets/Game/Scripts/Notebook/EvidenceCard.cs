@@ -8,8 +8,8 @@ using UnityEngine.UI;
 namespace Game.Notebook
 {
     /// <summary>
-    /// One piece of evidence in the notebook: picture, name, description. While someone is
-    /// being questioned it also carries a button to present it.
+    /// One piece of evidence in the notebook: picture, name, description. It carries a button
+    /// while someone is being questioned (present it) or a question is being answered (place it).
     /// </summary>
     public sealed class EvidenceCard : MonoBehaviour
     {
@@ -29,21 +29,10 @@ namespace Game.Notebook
         public string PictureName => picture.CurrentName;
         public bool CanPresent => presentButton.gameObject.activeSelf;
         public string ButtonLabel => presentButton.GetComponentInChildren<TMP_Text>(true).text;
-        /// <summary>True while this card is the first of two being joined.</summary>
-        public bool Picked { get; private set; }
-
-        /// <summary>Marks the card as the first of a pair, or clears the mark.</summary>
-        public void SetPicked(bool picked)
-        {
-            Picked = picked;
-            nameText.fontStyle = picked ? FontStyles.Underline : FontStyles.Normal;
-        }
-
-        /// <summary>present is null outside a confrontation; the card then has no button.</summary>
+        /// <summary>With present null the card has no button. label is what the button says.</summary>
         public void Setup(EvidenceDef evidence, Action present = null, string label = null)
         {
             presentButton.GetComponentInChildren<TMP_Text>(true).text = label ?? UiText.Present;
-            SetPicked(false);
             onPresent = present;
             presentButton.gameObject.SetActive(present != null);
             presentButton.onClick.RemoveAllListeners();

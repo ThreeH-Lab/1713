@@ -62,7 +62,6 @@ namespace Game.Notebook
         [SerializeField] float disabledAlpha = 0.4f;
 
         readonly List<EvidenceCard> cards = new List<EvidenceCard>();
-        readonly List<EvidenceCard> insightCards = new List<EvidenceCard>();
         readonly List<QuestionCard> questionCards = new List<QuestionCard>();
         readonly List<GameObject> headers = new List<GameObject>();
         string[] slotLabels = new string[0];
@@ -76,10 +75,6 @@ namespace Game.Notebook
         public IReadOnlyList<string> SlotLabels => slotLabels;
         public bool AnswerEnabled => answerButton.interactable;
 
-        /// <summary>True when the open cards carry a button that joins two of them.</summary>
-        public bool Linking { get; private set; }
-        /// <summary>What the player has worked out by joining evidence, as shown after the cards.</summary>
-        public IEnumerable<string> Insights { get { foreach (var c in insightCards) yield return c.Description; } }
         public string Hint => hint.text;
 
         /// <summary>The line of guidance. While answering it is shown under the question instead.</summary>
@@ -90,12 +85,6 @@ namespace Game.Notebook
         }
 
         public void SetUnseen(bool on) => unseenDot.SetActive(on);
-
-        /// <summary>Marks one card as the first of a pair. null clears every mark.</summary>
-        public void SetPicked(string evidenceId)
-        {
-            foreach (var c in cards) c.SetPicked(evidenceId != null && c.Id == evidenceId);
-        }
 
         public bool IsOpen => panel.activeSelf;
         /// <summary>True when the open cards carry a present button.</summary>
@@ -110,26 +99,12 @@ namespace Game.Notebook
         /// Opens the evidence page with what the player holds, in the order it was found.
         /// With onPresent, every card gets a button that presents that evidence.
         /// </summary>
-        public void Open(ChapterData data, GameState state, Action<string> onPresent = null,
-            Action<string> onLink = null, IEnumerable<string> insights = null)
+        public void Open(ChapterData data, GameState state, Action<string> onPresent = null)
         {
             Clear();
             Presenting = onPresent != null;
-            Linking = onPresent == null && onLink != null;
             SetHint("");
-            var press = onPresent ?? onLink;
-            AddEvidence(data, state, id => press != null ? () => press(id) : (Action)null,
-                id => Presenting ? UiText.Present : UiText.Link);
-            // What was worked out comes after the evidence, as cards without a picture or a button.
-            if (insights != null)
-                foreach (string note in insights)
-                {
-                    var card = Instantiate(template, list);
-                    card.gameObject.name = "insight";
-                    card.gameObject.SetActive(true);
-                    card.Setup(new EvidenceDef { id = "", name = UiText.Insight, desc = note, image = "" });
-                    insightCards.Add(card);
-                }
+            AddEvidence(data, state, id => onPresent != null ? () => onPresent(id) : (Action)null, id => UiText.Present);
             emptyNote.SetActive(cards.Count == 0);
             ShowPage(NotebookPage.Evidence);
         }
@@ -139,7 +114,6 @@ namespace Game.Notebook
         {
             Clear();
             Presenting = false;
-            Linking = false;
             bool pastHeaderShown = false;
             foreach (var entry in entries)
             {
@@ -172,7 +146,6 @@ namespace Game.Notebook
         {
             Clear();
             Presenting = false;
-            Linking = false;
             AddEvidence(data, state, id => () => onPlace(id),
                 id => placed.Contains(id) ? UiText.Unplace : UiText.Place);
 
@@ -191,7 +164,6 @@ namespace Game.Notebook
         public void Close()
         {
             Presenting = false;
-            Linking = false;
             panel.SetActive(false);
         }
 
@@ -229,9 +201,6 @@ namespace Game.Notebook
             foreach (var card in cards)
                 if (card != null) UiUtil.Kill(card.gameObject);
             cards.Clear();
-            foreach (var card in insightCards)
-                if (card != null) UiUtil.Kill(card.gameObject);
-            insightCards.Clear();
             foreach (var card in questionCards)
                 if (card != null) UiUtil.Kill(card.gameObject);
             questionCards.Clear();

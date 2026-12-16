@@ -558,59 +558,9 @@ namespace Game.Core
         public void OpenNotebook()
         {
             bool canPresent = Mode == GameMode.Confront && !mark.IsPlaying;
-            // Joining evidence is for the quiet moments: only while looking around.
-            bool canLink = Mode == GameMode.Explore && LinkRules.CanLink(Data, State);
-            linkFirst = null;
             CurrentQuestion = null;
             placed.Clear();
-            notebook.Open(Data, State, canPresent ? PresentEvidence : (Action<string>)null,
-                canLink ? PickForLink : (Action<string>)null, LinkRules.Insights(Data, State));
-            if (canLink) notebook.SetHint(UiText.LinkHint);
-        }
-
-        string linkFirst;
-
-        /// <summary>
-        /// "잇기" on a notebook card. The first press picks a card, the second joins it with another.
-        /// A pair that means something plays its scene and leaves a note; any other pair costs nothing.
-        /// </summary>
-        public void PickForLink(string evidenceId)
-        {
-            if (Mode != GameMode.Explore || !notebook.IsOpen || !notebook.Linking || !State.HasEvidence(evidenceId)) return;
-            if (linkFirst == null)
-            {
-                linkFirst = evidenceId;
-                notebook.SetPicked(evidenceId);
-                var first = Data.FindEvidence(evidenceId);
-                notebook.SetHint(string.Format(UiText.LinkPickSecond, first != null ? first.name : evidenceId));
-                return;
-            }
-            string a = linkFirst;
-            linkFirst = null;
-            notebook.SetPicked(null);
-            if (a == evidenceId)
-            {
-                notebook.SetHint(UiText.LinkHint);
-                return;
-            }
-
-            var link = LinkRules.Find(Data, a, evidenceId);
-            if (link == null)
-            {
-                PlaySfx(SoundRules.SfxWrong);
-                notebook.SetHint(UiText.LinkNothing);
-                return;
-            }
-            if (!State.SetFlag(LinkRules.Flag(link.id)))
-            {
-                notebook.SetHint(UiText.LinkAlready);
-                return;
-            }
-            PlaySfx(SoundRules.SfxSolved);
-            CloseNotebook();
-            if (impact != null) impact.Play(0.5f);
-            toast.Show(string.Format(UiText.InsightAdded, link.note));
-            Play(link.scene, ShowExplore);
+            notebook.Open(Data, State, canPresent ? PresentEvidence : (Action<string>)null);
         }
 
         /// <summary>Closes the notebook. A question that was being answered is let go, its slots emptied.</summary>
@@ -665,7 +615,6 @@ namespace Game.Core
             if (!notebook.IsOpen) return;
             CurrentQuestion = null;
             placed.Clear();
-            linkFirst = null;
 
             var entries = new List<QuestionEntry>();
             foreach (var q in QuestionRules.Open(Data, State))

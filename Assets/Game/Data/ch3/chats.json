@@ -25,7 +25,7 @@
       { "from": "전임자", "text": "그리고 너도 결국 받게 될 거야. 다들 그래." },
       { "from": "", "text": "상대방이 대화방을 나갔습니다." }
     ],
-    "then": [ { "do": "giveEvidence", "id": "former_talk" } ]
+    "then": [ { "do": "giveEvidence", "id": "former_talk" }, { "do": "askQuestion", "id": "pattern" } ]
   },
 
   "chat4": {

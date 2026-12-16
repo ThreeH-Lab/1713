@@ -106,7 +106,7 @@
       { "who": "동기", "text": "저도요, 서진 씨. 저는 부산이에요. 같은 날 같이 났어요.", "portrait": "peer" },
       { "who": "사수", "text": "…서진 씨. 내가 처음에 한 말 기억해요? 걸음을 멈추지 말라고 했잖아요.", "portrait": "senior", "face": "troubled" }
     ],
-    "then": [ { "do": "giveEvidence", "id": "transfer" } ]
+    "then": [ { "do": "giveEvidence", "id": "transfer" }, { "do": "askQuestion", "id": "pattern" } ]
   },
   "common_senior_gone": {
     "lines": [
@@ -194,7 +194,7 @@
       { "who": "한서진", "text": "그 아이가…" },
       { "who": "청소 여사님", "text": "거기까지예요. 더 물으면 나는 입을 닫아요." }
     ],
-    "then": [ { "do": "giveEvidence", "id": "caretaker" } ]
+    "then": [ { "do": "giveEvidence", "id": "caretaker" }, { "do": "askQuestion", "id": "household" } ]
   },
   "corr_nanny_after": {
     "lines": [
@@ -377,7 +377,7 @@
       { "who": "경비실장", "text": "나는 그때 그분의 차를 몰았네. 그것만 말해 두지." }
     ],
     "then": [
-      { "do": "giveEvidence", "id": "driver" },
+      { "do": "giveEvidence", "id": "driver" }, { "do": "askQuestion", "id": "household" },
       { "do": "setFlag", "id": "talked_to_guard" }
     ]
   }

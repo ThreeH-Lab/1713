@@ -67,21 +67,6 @@ namespace Game.Core
     }
 
     /// <summary>
-    /// Two pieces of evidence that mean something together. Joining them in the notebook plays
-    /// a short scene and leaves a note there. Nothing in the story waits for it.
-    /// </summary>
-    public sealed class LinkDef
-    {
-        public string id = "";
-        public string a = "";
-        public string b = "";
-        /// <summary>What the player worked out, in one or two sentences. Kept in the notebook.</summary>
-        public string note = "";
-        /// <summary>The lines played when the two are joined.</summary>
-        public DialogueDef scene = new DialogueDef();
-    }
-
-    /// <summary>
     /// A question the story leaves in the notebook (questions.json). The player answers it by
     /// putting the right pieces of evidence into its slots. A core question has to be answered
     /// to finish its chapter; any other may stay open and is carried into the next chapter.

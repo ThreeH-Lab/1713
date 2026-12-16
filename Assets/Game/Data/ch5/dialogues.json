@@ -23,7 +23,7 @@
       { "who": "한서진", "text": "나도 석 달 동안 그 복도 끝에서 걸음을 멈추지 않았다." },
       { "who": "", "text": "자기평가서의 마지막 칸은 비워 둔다." }
     ],
-    "then": [ { "do": "giveEvidence", "id": "silence" } ]
+    "then": [ { "do": "giveEvidence", "id": "silence" }, { "do": "askQuestion", "id": "piece" } ]
   },
   "sec_computer_13": {
     "lines": [
@@ -75,7 +75,7 @@
       { "who": "한서진", "text": "새 건물에도 벽이 두꺼운 층이 하나 있다." },
       { "who": "한서진", "text": "방을 없애는 게 아니다. 옮기는 거다." }
     ],
-    "then": [ { "do": "giveEvidence", "id": "newroom" } ]
+    "then": [ { "do": "giveEvidence", "id": "newroom" }, { "do": "askQuestion", "id": "moves" } ]
   },
   "sec_chief_after": {
     "lines": [
@@ -140,7 +140,7 @@
       { "who": "한서진", "text": "짐이 아니다. 짐은 낮에 여사님이 다 쌌다. 그 13분에 옮기는 건 사람이다." },
       { "who": "한서진", "text": "28년 동안 그 사람이 빈 복도를 걷던 13분. 오늘 밤에는 그 13분에 실려 나간다." }
     ],
-    "then": [ { "do": "giveEvidence", "id": "move_night" } ]
+    "then": [ { "do": "giveEvidence", "id": "move_night" }, { "do": "askQuestion", "id": "moves" } ]
   },
   "guard_log_after": {
     "lines": [
@@ -310,7 +310,7 @@
       { "who": "회장", "text": "답은 오늘 밤까지 주게. 열한 시에 내가 내려오면 그 층은 비네." },
       { "who": "회장", "text": "그 아이와 이야기해도 좋네. 그 아이도 자네한테 물을 게 있을 테니." }
     ],
-    "then": [ { "do": "giveEvidence", "id": "offer" } ]
+    "then": [ { "do": "giveEvidence", "id": "offer" }, { "do": "askQuestion", "id": "piece" } ]
   },
 
   "last_night": {

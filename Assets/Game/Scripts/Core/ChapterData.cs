@@ -14,7 +14,6 @@ namespace Game.Core
         public string puzzles;
         public string confronts;
         public string chats;
-        public string links;
         public string questions;
     }
 
@@ -38,19 +37,6 @@ namespace Game.Core
         /// so it can hold these too. Filled by ContentCatalog; empty when a folder is loaded on its own.
         /// </summary>
         public List<EvidenceDef> carriedEvidence = new List<EvidenceDef>();
-        /// <summary>Pairs of this chapter's evidence that can be joined in the notebook.</summary>
-        public List<LinkDef> links = new List<LinkDef>();
-        /// <summary>The pairs of the chapters before this one. They can still be joined later. Filled by ContentCatalog.</summary>
-        public List<LinkDef> carriedLinks = new List<LinkDef>();
-        public IEnumerable<LinkDef> AllLinks
-        {
-            get
-            {
-                foreach (var l in carriedLinks) yield return l;
-                foreach (var l in links) yield return l;
-            }
-        }
-
         /// <summary>The questions this chapter leaves in the notebook.</summary>
         public List<QuestionDef> questions = new List<QuestionDef>();
         /// <summary>The questions of the chapters before this one, oldest first. Filled by ContentCatalog.</summary>
@@ -95,7 +81,6 @@ namespace Game.Core
                 puzzles = Read(folder, "puzzles.json", false),
                 confronts = Read(folder, "confronts.json", false),
                 chats = ReadObject(folder, "chats.json"),
-                links = Read(folder, "links.json", false),
                 questions = Read(folder, "questions.json", false),
             };
         }
@@ -145,7 +130,6 @@ namespace Game.Core
                 data.confronts.Add(ParseConfront(Obj(n, "confronts.json")));
             foreach (var pair in Obj(Root(files.chats ?? "{}", "chats.json"), "chats.json"))
                 data.chats.Add(ParseChat(pair.Key, Obj(pair.Value, $"chats.json {pair.Key}")));
-            data.links = ParseLinksFile(files.links ?? "[]");
             data.questions = ParseQuestionsFile(files.questions ?? "[]");
             return data;
         }
@@ -179,23 +163,6 @@ namespace Game.Core
                     });
                 }
                 list.Add(def);
-            }
-            return list;
-        }
-
-        /// <summary>Reads a links.json on its own. Used to carry the pairs of earlier chapters.</summary>
-        public static List<LinkDef> ParseLinksFile(string text)
-        {
-            var list = new List<LinkDef>();
-            foreach (object n in Arr(Root(text, "links.json"), "links.json"))
-            {
-                var o = Obj(n, "links.json");
-                string w = "links.json " + Str(o, "id", "links.json");
-                list.Add(new LinkDef
-                {
-                    id = Str(o, "id", w), a = Str(o, "a", w), b = Str(o, "b", w), note = Str(o, "note", w),
-                    scene = ParseDialogue("link_" + Str(o, "id", w), o),
-                });
             }
             return list;
         }

@@ -16,7 +16,7 @@
       { "who": "한서진", "text": "발급일이 이상한데. 내가 지원서를 낸 것보다 몇 해나 앞이야." },
       { "who": "한서진", "text": "지원하기도 전에 내 사번이 있었다고?" }
     ],
-    "then": [ { "do": "giveEvidence", "id": "empno" } ]
+    "then": [ { "do": "giveEvidence", "id": "empno" }, { "do": "askQuestion", "id": "another" } ]
   },
   "desk_monitor_after": {
     "lines": [
@@ -169,7 +169,7 @@
       { "who": "한서진", "text": "돈이 아니야. 서류도 아니고." },
       { "who": "한서진", "text": "금고가 샴푸를 쓰고 피아노를 칠 리가 없지. …저 안에 사람이 있어." }
     ],
-    "then": [ { "do": "giveEvidence", "id": "sheet" } ]
+    "then": [ { "do": "giveEvidence", "id": "sheet" }, { "do": "askQuestion", "id": "lives" } ]
   },
   "corr_cart_after": {
     "lines": [
@@ -220,7 +220,7 @@
       { "who": "", "text": "친필 지시서가 접수된 것은 오후 1시 20분. 회장님이 하늘에 있던 시간이다." },
       { "who": "한서진", "text": "비행기 안에서 손으로 쓴 종이를 비서실에 낼 수는 없어. 이것도 그 사람이 쓴 거야. 「나」를 쓴 사람." }
     ],
-    "then": [ { "do": "giveEvidence", "id": "flight" } ]
+    "then": [ { "do": "giveEvidence", "id": "flight" }, { "do": "askQuestion", "id": "another" } ]
   },
   "p05_solved": {
     "lines": [
@@ -236,7 +236,7 @@
       { "who": "", "text": "대장을 앞으로 넘겨 본다. 1713호 택배는 두 주에 한 번꼴로 온다. 받아 간 사람의 서명은 매번 같다." },
       { "who": "한서진", "text": "품목은 전부 생활용품. 금고에 생활용품이라니." }
     ],
-    "then": [ { "do": "giveEvidence", "id": "parcel" } ]
+    "then": [ { "do": "giveEvidence", "id": "parcel" }, { "do": "askQuestion", "id": "lives" } ]
   },
 
   "c_nanny_press1": {
