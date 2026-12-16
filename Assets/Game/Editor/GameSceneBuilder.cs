@@ -100,9 +100,20 @@ namespace Game.EditorTools
             var scaler = canvasGo.GetComponent<CanvasScaler>();
             scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
             scaler.referenceResolution = new Vector2(1920, 1080);
-            scaler.screenMatchMode = CanvasScaler.ScreenMatchMode.MatchWidthOrHeight;
-            scaler.matchWidthOrHeight = 0.5f;
-            var canvas = canvasGo.transform;
+            // The game is drawn for 16:9 (game-spec 5). In a window of any other shape the canvas
+            // grows to hold a whole 1920x1080 frame, and the frame keeps its shape with dark bars
+            // around it. Nothing is stretched, so pictures and hotspots stay where they were drawn.
+            scaler.screenMatchMode = CanvasScaler.ScreenMatchMode.Expand;
+            // The bars also take the presses that land outside the frame.
+            MakePanel("Letterbox", canvasGo.transform, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero, Color.black, true);
+            var screenFrame = MakeRect("Frame", canvasGo.transform, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
+            var frameShape = screenFrame.gameObject.AddComponent<AspectRatioFitter>();
+            frameShape.aspectMode = AspectRatioFitter.AspectMode.FitInParent;
+            frameShape.aspectRatio = 16f / 9f;
+            // What slides past the edge of the frame (the scene when it jolts) is cut off, not drawn on the bars.
+            screenFrame.gameObject.AddComponent<RectMask2D>();
+            // Everything on screen hangs from the frame. It is called canvas below because it stands in for it.
+            Transform canvas = screenFrame;
 
             new GameObject("EventSystem", typeof(EventSystem), typeof(StandaloneInputModule));
 
@@ -426,8 +437,9 @@ namespace Game.EditorTools
             Stretch(countLabel.rectTransform);
             // A dot, not a number: a question has come up that the player has not looked at yet.
             var unseenDot = MakePanel("UnseenDot", notebookButtonRect, new Vector2(1, 1), new Vector2(1, 1), Vector2.zero, Vector2.zero, Accent);
-            unseenDot.sizeDelta = new Vector2(18, 18);
-            unseenDot.anchoredPosition = new Vector2(-4, -4);
+            unseenDot.pivot = new Vector2(1, 1);
+            unseenDot.sizeDelta = new Vector2(16, 16);
+            unseenDot.anchoredPosition = new Vector2(-12, -10);
             unseenDot.gameObject.SetActive(false);
 
             // Notice for new evidence: top of the scene area.

@@ -179,13 +179,17 @@ namespace Game.EditorTools
             canvas.renderMode = RenderMode.ScreenSpaceCamera;
             canvas.worldCamera = cam;
             canvas.planeDistance = 5;
-            var target = new RenderTexture(1920, 1080, 24);
+            // SETUP_SIZE=1600x1200 shoots another window shape, to see how the screen holds up there.
+            int width = 1920, height = 1080;
+            string[] size = (Environment.GetEnvironmentVariable("SETUP_SIZE") ?? "").Split('x');
+            if (size.Length == 2 && int.TryParse(size[0], out int w) && int.TryParse(size[1], out int h)) { width = w; height = h; }
+            var target = new RenderTexture(width, height, 24);
             cam.targetTexture = target;
             Canvas.ForceUpdateCanvases();
             cam.Render();
             RenderTexture.active = target;
-            var tex = new Texture2D(1920, 1080, TextureFormat.RGB24, false);
-            tex.ReadPixels(new Rect(0, 0, 1920, 1080), 0, 0);
+            var tex = new Texture2D(width, height, TextureFormat.RGB24, false);
+            tex.ReadPixels(new Rect(0, 0, width, height), 0, 0);
             tex.Apply();
             File.WriteAllBytes(path, tex.EncodeToPNG());
             RenderTexture.active = null;
