@@ -38,6 +38,14 @@ namespace Game.Core
             data.AllQuestions.Any(q => IsAsked(state, q) && !state.HasFlag(SeenFlag(q.id)));
 
         /// <summary>
+        /// A core question the player could answer right now: it is open and every piece of its
+        /// answer is in hand. The game then points at the notebook, without saying which pieces.
+        /// A side question never does this; it is the player's to notice.
+        /// </summary>
+        public static QuestionDef ReadyToAnswer(ChapterData data, GameState state) =>
+            Open(data, state).Find(q => q.core && q.answer.All(state.HasEvidence));
+
+        /// <summary>
         /// null when the placed evidence answers the question, in any order. Otherwise the first
         /// placed piece that does not belong, or "" when every piece belongs but some are missing.
         /// </summary>

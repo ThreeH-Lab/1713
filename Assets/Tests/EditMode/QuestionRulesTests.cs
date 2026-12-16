@@ -149,5 +149,33 @@ namespace Game.Tests
             var data = Data();
             Assert.That(QuestionRules.HotspotsWaitingFor(data, Room(data)), Is.EqualTo(new List<string> { "desk.next" }));
         }
+
+        [Test]
+        public void ACoreQuestionIsReadyOnceItsEvidenceIsAllInHand()
+        {
+            var data = Data();
+            var state = new GameState();
+            state.SetFlag(QuestionRules.AskedFlag("room"));
+            state.AddEvidence("a");
+            state.AddEvidence("b");
+            Assert.That(QuestionRules.ReadyToAnswer(data, state), Is.Null);
+
+            state.AddEvidence("c");
+            Assert.That(QuestionRules.ReadyToAnswer(data, state).id, Is.EqualTo("room"));
+
+            state.SetFlag(QuestionRules.AnsweredFlag("room"));
+            Assert.That(QuestionRules.ReadyToAnswer(data, state), Is.Null);
+        }
+
+        [Test]
+        public void ASideQuestionNeverCallsThePlayerToTheNotebook()
+        {
+            var data = Data();
+            var state = new GameState();
+            state.SetFlag(QuestionRules.AskedFlag("side"));
+            state.AddEvidence("a");
+            state.AddEvidence("d");
+            Assert.That(QuestionRules.ReadyToAnswer(data, state), Is.Null);
+        }
     }
 }

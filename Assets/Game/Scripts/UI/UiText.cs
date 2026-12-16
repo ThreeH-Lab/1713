@@ -9,6 +9,8 @@ namespace Game.UI
         public const string SoundOff = "소리 끔";
 
         public const string ExplorePrompt = "조사할 곳을 누른다. 다른 곳으로 가려면 이동을 누른다.";
+        /// <summary>The explore prompt while a core question could be answered with what is in hand.</summary>
+        public const string ExploreCanAnswer = "수첩의 물음에 답할 수 있다. 수첩을 연다.";
         public const string MovePrompt = "어디로 갈까?";
         public const string Move = "이동";
 

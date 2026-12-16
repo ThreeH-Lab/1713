@@ -34,6 +34,11 @@ namespace Game.Tests
         void HoldThree()
         {
             PressToEnd();
+            HoldThreeFromHere();
+        }
+
+        void HoldThreeFromHere()
+        {
             Take("drawer");
             Go("common");
             Take("board");
@@ -410,7 +415,7 @@ namespace Game.Tests
             PressThroughLine();
             PressThroughLine();
             Assert.That(root.Dialogue.IsPlaying, Is.True);
-            Assert.That(root.Dialogue.View.Body, Is.EqualTo("쪽지, 전력 명세, 평면도. 수첩에 적어 둔 물음을 다시 본다."));
+            Assert.That(root.Dialogue.View.Body, Is.EqualTo("쪽지, 전력 명세, 평면도. 수첩을 펴고 물음에 답해 보자."));
         }
 
         [Test]
@@ -477,6 +482,30 @@ namespace Game.Tests
             root.State.SetFlag(QuestionRules.AnsweredFlag("corridor"));
             root.EndChapter();
             Assert.That(root.Ending.Questions, Is.EqualTo(""));
+        }
+
+        [Test]
+        public void WithEverythingInHandTheGamePointsAtTheNotebook()
+        {
+            PressToEnd();
+            Assert.That(root.Dialogue.View.Body, Is.EqualTo(UiText.ExplorePrompt));
+
+            HoldThreeFromHere();
+            Assert.That(root.Dialogue.View.Body, Is.EqualTo(UiText.ExploreCanAnswer));
+            Assert.That(root.Notebook.UnseenMark, Is.True);
+
+            // Looking at the question does not put the dot out: it stays until the answer is given.
+            OpenQuestionsPage();
+            root.CloseNotebook();
+            Assert.That(root.Notebook.UnseenMark, Is.True);
+            root.PressHotspot("water");
+            PressToEnd();
+            Assert.That(root.Dialogue.View.Body, Is.EqualTo(UiText.ExploreCanAnswer));
+
+            AnswerQuestion("corridor");
+            PressToEnd();
+            Assert.That(root.Dialogue.View.Body, Is.EqualTo(UiText.ExplorePrompt));
+            Assert.That(root.Notebook.UnseenMark, Is.False);
         }
     }
 }

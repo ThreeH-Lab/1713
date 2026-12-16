@@ -302,7 +302,7 @@ namespace Game.Core
             mark.Hide();
             CloseNotebook();
             notebook.SetCount(State.evidence.Count);
-            notebook.SetUnseen(QuestionRules.HasUnseen(Data, State));
+            RefreshNotebookDot();
             toast.Hide();
             toast.ResetCount();
             chat.Close();
@@ -583,6 +583,11 @@ namespace Game.Core
         readonly List<string> placed = new List<string>();
         int questionHintsShown;
 
+        // The dot on the notebook button: a question the player has not looked at yet, or a core
+        // question that could be answered now. It is never a number.
+        void RefreshNotebookDot() =>
+            notebook.SetUnseen(QuestionRules.HasUnseen(Data, State) || QuestionRules.ReadyToAnswer(Data, State) != null);
+
         // Answering is for the quiet moments, like everything else that takes thought: only while looking around.
         bool CanWorkOnQuestions => Mode == GameMode.Explore && notebook.IsOpen;
 
@@ -630,7 +635,7 @@ namespace Game.Core
                     Slots = q.answer.Select(e => Data.FindEvidence(e)?.name ?? e).ToList(),
                 });
             foreach (var entry in entries) State.SetFlag(QuestionRules.SeenFlag(entry.Question.id));
-            notebook.SetUnseen(false);
+            RefreshNotebookDot();
 
             bool canAnswer = Mode == GameMode.Explore;
             notebook.ShowQuestions(entries, canAnswer ? OpenQuestion : (Action<string>)null);
@@ -940,7 +945,9 @@ namespace Game.Core
             locationLabel.text = location.name;
             dialogue.Background.Show(location.background);
             explore.Show(location, State, PressHotspot);
-            dialogue.View.ShowPrompt(UiText.ExplorePrompt);
+            // With everything for a core question in hand, the prompt sends the player to the notebook.
+            dialogue.View.ShowPrompt(QuestionRules.ReadyToAnswer(Data, State) != null ? UiText.ExploreCanAnswer : UiText.ExplorePrompt);
+            RefreshNotebookDot();
             choices.Show(new[] { new Choice(UiText.Move, OpenMoveMenu) });
         }
 

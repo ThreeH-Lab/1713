@@ -747,6 +747,17 @@ namespace Game.EditorTools
             UnityEventTools.AddPersistentListener(pressButton.onClick, player.Advance);
             box.gameObject.SetActive(false);
 
+            // Every button shows when the pointer is on it. Small ones grow as well; a whole card
+            // or a region of a picture only gets the pale veil.
+            foreach (var pressable in canvasGo.GetComponentsInChildren<Button>(true))
+            {
+                if (pressable.GetComponent<HoverTint>() != null) continue;
+                var hover = pressable.gameObject.AddComponent<HoverTint>();
+                bool large = pressable.GetComponent<QuestionCard>() != null || pressable.GetComponent<PaperCard>() != null ||
+                             pressable.GetComponent<RegionButton>() != null;
+                if (!large) Set(hover, "grow", pressable.transform);
+            }
+
             EditorSceneManager.SaveScene(scene, ScenePath);
             // The title screen lives in this scene, so this is the only scene the game needs.
             EditorBuildSettings.scenes = new[] { new EditorBuildSettingsScene(ScenePath, true) };
@@ -799,6 +810,11 @@ namespace Game.EditorTools
             fitter.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
             var label = MakeText("Label", tag, bold, 30, Paper, TextAlignmentOptions.Center);
             label.textWrappingMode = TextWrappingModes.NoWrap;
+
+            // On a hotspot only the name tag answers the pointer: its area is a patch of the picture, not a button face.
+            var hotspotHover = rt.gameObject.AddComponent<HoverTint>();
+            Set(hotspotHover, "grow", tag);
+            SetFlag(hotspotHover, "veil", false);
 
             var hotspot = rt.gameObject.AddComponent<HotspotButton>();
             Set(hotspot, "button", button);
@@ -1455,6 +1471,15 @@ namespace Game.EditorTools
             if (prop == null || !prop.isArray) throw new Exception($"{target.GetType().Name} has no list '{property}'.");
             prop.arraySize = values.Length;
             for (int i = 0; i < values.Length; i++) prop.GetArrayElementAtIndex(i).objectReferenceValue = values[i];
+            so.ApplyModifiedPropertiesWithoutUndo();
+        }
+
+        static void SetFlag(UnityEngine.Object target, string property, bool value)
+        {
+            var so = new SerializedObject(target);
+            var prop = so.FindProperty(property);
+            if (prop == null) throw new Exception($"{target.GetType().Name} has no field '{property}'.");
+            prop.boolValue = value;
             so.ApplyModifiedPropertiesWithoutUndo();
         }
 
