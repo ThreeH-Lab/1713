@@ -98,10 +98,12 @@ namespace Game.Tests
         [Test]
         public void TheNumbersAsWrittenAreNotTheAnswer()
         {
-            // Sorting by the times printed on the cards puts the landing (15:10 local) before the
-            // delivery (4 pm). That is the trap; it must be wrong.
+            // Read as Korean time, the landing (15:10 local) and the car an hour before it both come
+            // before the delivery at 16:00. That is the trap; it must be wrong.
             OpenPuzzle04();
-            var trap = new[] { 0, 1, 2, 4, 3 };
+            Assert.That(Def.cards[4].note, Does.Contain("15:10"));
+            Assert.That(Def.cards[2].note, Does.Contain("2시간 40분"));
+            var trap = new[] { 0, 1, 3, 4, 2 };
             for (int place = 0; place < trap.Length; place++)
             {
                 int at = Board.Arrangement.ToList().IndexOf(trap[place]);
@@ -154,8 +156,8 @@ namespace Game.Tests
         public void ValidatorRefusesAStartThatIsAlreadyRight()
         {
             var f = Ch2Files();
-            Assert.That(f.puzzles, Does.Contain("\"start\": [3, 0, 4, 2, 1]"));
-            f.puzzles = f.puzzles.Replace("\"start\": [3, 0, 4, 2, 1]", "\"start\": [0, 1, 2, 3, 4]");
+            Assert.That(f.puzzles, Does.Contain("\"start\": [4, 2, 0, 3, 1]"));
+            f.puzzles = f.puzzles.Replace("\"start\": [4, 2, 0, 3, 1]", "\"start\": [0, 1, 2, 3, 4]");
             AssertError(f, "start가 이미 정답 순서다");
         }
 
@@ -163,7 +165,7 @@ namespace Game.Tests
         public void ValidatorRefusesAStartThatMissesACard()
         {
             var f = Ch2Files();
-            f.puzzles = f.puzzles.Replace("\"start\": [3, 0, 4, 2, 1]", "\"start\": [3, 0, 4, 2, 2]");
+            f.puzzles = f.puzzles.Replace("\"start\": [4, 2, 0, 3, 1]", "\"start\": [4, 2, 0, 3, 3]");
             AssertError(f, "한 번씩 있어야 한다");
         }
     }

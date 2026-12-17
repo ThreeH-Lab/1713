@@ -452,7 +452,7 @@ Very important: there must be no readable writing of any kind. No Korean charact
 
 ### Gemini로 만들지 않는 그림
 
-- **`p06_ledger` (택배 수령 대장)**: 정확한 한글과 줄의 위치가 필요하다. `Art/Placeholder/p06_ledger.png`에 표로 그려 넣은 그림을 그대로 쓴다.
+- **`p05_screens` (CCTV 화면 출력물)**: 시각과 자리가 정확해야 한다. `PlaceholderArtBuilder`가 그린 그림을 쓴다. 자리는 `art-list.md`의 "2026-12-17에 더한 퍼즐 그림"에 있다. (`p06_ledger`는 퍼즐 06이 표로 바뀌어 쓰이지 않는다.)
 
 ### 받은 그림 점검 (2장)
 
@@ -877,7 +877,7 @@ Very important: there must be no readable writing of any kind. No Korean charact
 
 ### 4장에서 만들지 않는 그림
 
-- **`p10_a`, `p10_b`, `p10_c` (지시서 세 장)**: 만들지 않는다. 퍼즐 10은 종이, 날짜, 글씨를 적은 표로 보여 준다. 세 장의 글씨가 같고 날짜만 다르다는 것이 문제라서, 그림보다 표가 정확하다.
+- **`p10_a`, `p10_b`, `p10_c` (지시서 넉 장)**: 만들지 않는다. 퍼즐 10은 종이, 날짜, 글씨를 적은 표로 보여 준다. 넉 장의 글씨가 같고 잉크로만 가를 수 있다는 것이 문제라서, 그림보다 표가 정확하다.
 - **비서실, 낮의 17층 복도**: `bg_sec`와 `bg_corr_cart`를 그대로 쓴다.
 
 ### `bg_sec` 비서실 (가방과 외투 걸이 더하기, 선택)
@@ -1027,7 +1027,7 @@ Wide shot at eye level. Aspect ratio 21:9. Keep all important objects away from 
 
 ### 5장에서 만들지 않는 그림
 
-- **퍼즐 그림**: 퍼즐 12는 표, 퍼즐 13과 14는 카드다. 그림이 없다.
+- **퍼즐 그림**: 퍼즐 12는 도면 두 장(`p12_floor12`, `p12_floor13`)을 쓴다. `PlaceholderArtBuilder`가 그리는 그림이고 Gemini로 만들지 않는다. 퍼즐 13과 14는 카드다.
 - **`bg_grave_blank`**: 받은 `bg_grave` 원본(묘비가 빈 그림)을 글 없이 다시 변환해서 넣었다. 언니의 이름이 정해지면 그 위에 얹는다.
 - **비서실, 17층 복도, 경비실, 1713호, 로비, 본사 앞**: 앞 장의 그림을 그대로 쓴다.
 

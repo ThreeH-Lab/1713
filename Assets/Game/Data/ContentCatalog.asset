@@ -135,7 +135,10 @@ MonoBehaviour:
   - {fileID: 21300000, guid: 0decd008b82f7be4bb5576eaba01cd56, type: 3}
   - {fileID: 21300000, guid: da651ee250df3804b918c75f0aab6317, type: 3}
   - {fileID: 21300000, guid: 4d1f21a94de64b14594ffb30e92edae3, type: 3}
+  - {fileID: 21300000, guid: 7bb75e37740753e47b22b7aa264d920e, type: 3}
   - {fileID: 21300000, guid: c0d41e9b68c47724da3d021f5af95568, type: 3}
+  - {fileID: 21300000, guid: d5b2a52b4b4fc1440a340d697ecc12b1, type: 3}
+  - {fileID: 21300000, guid: afbcc64b6888de3438f8b6b088a611c6, type: 3}
   audio:
   - {fileID: 8300000, guid: 3d37eefadddd8cf498a1b3cd03937138, type: 3}
   - {fileID: 8300000, guid: 12546d9057e055842bf32fae52d9fbde, type: 3}

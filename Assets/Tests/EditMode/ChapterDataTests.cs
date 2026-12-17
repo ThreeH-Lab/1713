@@ -121,7 +121,7 @@ namespace Game.Tests
             Assert.That(data.locations.Select(l => l.id), Is.EqualTo(new[] { "desk", "common", "mail", "guard", "corr" }));
             Assert.That(data.puzzles.Select(p => p.number), Is.EqualTo(new[] { 4, 5, 6 }));
             Assert.That(data.puzzles.Select(p => p.type),
-                Is.EqualTo(new[] { PuzzleDef.OrderCards, PuzzleDef.PickOne, PuzzleDef.SpotRegion }));
+                Is.EqualTo(new[] { PuzzleDef.OrderCards, PuzzleDef.SpotRegion, PuzzleDef.PickOne }));
             Assert.That(data.confronts.Select(c => c.id), Is.EqualTo(new[] { "c_nanny" }));
             Assert.That(data.confronts[0].optional, Is.True);
             Assert.That(data.chats.Select(c => c.id), Is.EqualTo(new[] { "chat1", "chat2" }));
@@ -140,7 +140,7 @@ namespace Game.Tests
             Assert.That(data.locations.Select(l => l.id), Is.EqualTo(new[] { "sec", "corr", "guard", "chair", "night", "room" }));
             Assert.That(data.puzzles.Select(p => p.number), Is.EqualTo(new[] { 12, 13, 14 }));
             Assert.That(data.puzzles.Select(p => p.type),
-                Is.EqualTo(new[] { PuzzleDef.PickOne, PuzzleDef.OrderCards, PuzzleDef.MatchPairs }));
+                Is.EqualTo(new[] { PuzzleDef.FindDifferences, PuzzleDef.OrderCards, PuzzleDef.MatchPairs }));
 
             // What the chapter leans on must be in hand; what it only looks at may be missing.
             Assert.That(data.chapter.requires, Is.EqualTo(new[] { "drafts", "haewon", "sister" }));
