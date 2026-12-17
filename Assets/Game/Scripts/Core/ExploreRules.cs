@@ -21,6 +21,19 @@ namespace Game.Core
             return null;
         }
 
+        /// <summary>
+        /// Whether the spot is drawn as already looked at. It is not when pressing it now would say
+        /// something it has not said yet: a place with news never looks finished.
+        /// </summary>
+        public static bool LooksSeen(string locationId, HotspotDef hotspot, GameState state)
+        {
+            if (!state.IsSeen(locationId, hotspot.id)) return false;
+            string heard = state.HeardAt(locationId, hotspot.id);
+            if (heard == null) return true;
+            var now = ReactionFor(hotspot, state);
+            return now == null || now.dialogue == heard;
+        }
+
         /// <summary>Picture of the person standing at this spot right now, or "" when nobody is.</summary>
         public static string FigureFor(HotspotDef hotspot, GameState state) =>
             hotspot.figure != "" && Condition.Evaluate(hotspot.figureIf, state) ? hotspot.figure : "";

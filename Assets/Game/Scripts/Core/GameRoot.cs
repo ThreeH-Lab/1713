@@ -856,7 +856,34 @@ namespace Game.Core
             if (Mode != GameMode.Puzzle || notebook.IsOpen) return;
             CurrentPuzzle = null;
             puzzle.Hide();
+            LeaveUnfinished();
             ShowExplore();
+        }
+
+        // The hotspot whose press is still being played out, and where it was pressed.
+        string lastPressedHotspot, lastPressedAt;
+
+        // Put aside, not done: the place it was opened from still looks unfinished.
+        void LeaveUnfinished()
+        {
+            if (!string.IsNullOrEmpty(lastPressedHotspot) && lastPressedAt == State.location)
+                State.Unsee(State.location, lastPressedHotspot);
+            lastPressedHotspot = null;
+        }
+
+        // Back on the explore screen after a press has run its course. What that press itself changed
+        // (its own puzzle solved, its own evidence taken) is not news: the place stays looked at.
+        // Only what happens elsewhere afterwards makes it look new again.
+        void SettleLastPress()
+        {
+            if (string.IsNullOrEmpty(lastPressedHotspot)) return;
+            if (lastPressedAt == State.location && State.IsSeen(State.location, lastPressedHotspot))
+            {
+                var hotspot = CurrentLocation.hotspots.Find(h => h.id == lastPressedHotspot);
+                var now = hotspot != null ? ExploreRules.ReactionFor(hotspot, State) : null;
+                if (now != null) State.MarkHeard(State.location, hotspot.id, now.dialogue);
+            }
+            lastPressedHotspot = null;
         }
 
         // Part of the way there: one of several things found. A small jolt and a sound; the board stays open.
@@ -1011,6 +1038,7 @@ namespace Game.Core
             if (!ConfrontIdle) return;
             CurrentConfront = null;
             dialogue.Portrait.Hide();
+            LeaveUnfinished();
             ShowExplore();
         }
 
@@ -1061,6 +1089,7 @@ namespace Game.Core
             }
 
             Mode = GameMode.Explore;
+            SettleLastPress();
             mood.SetBlack(false);
             mood.SetLevel(CurrentLocation.dark);
             // Also saved here, so flags set at the end of a dialogue are kept.
@@ -1085,7 +1114,10 @@ namespace Game.Core
         {
             if (Mode != GameMode.Explore || notebook.IsOpen) return;
             State.MarkSeen(State.location, hotspot.id);
+            lastPressedHotspot = hotspot.id;
+            lastPressedAt = State.location;
             var reaction = ExploreRules.ReactionFor(hotspot, State);
+            if (reaction != null) State.MarkHeard(State.location, hotspot.id, reaction.dialogue);
             if (reaction == null)
             {
                 ShowExplore();

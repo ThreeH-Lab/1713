@@ -57,6 +57,49 @@ namespace Game.Tests
         }
 
         [Test]
+        public void APlaceWithSomethingNewToSayLooksNewAgain()
+        {
+            PressToEnd();
+            root.OpenMoveMenu();
+            root.MoveTo("common");
+            PressToEnd();
+            root.PressHotspot("water");
+            PressToEnd();
+            Assert.That(root.Explore.Buttons.First(b => b.Id == "water").Seen, Is.True);
+
+            // Something the player now holds changes what is said there: it must not stay greyed out.
+            root.State.AddEvidence("power");
+            root.ShowExplore();
+            Assert.That(root.Explore.Buttons.First(b => b.Id == "water").Seen, Is.False, "새로 들을 말이 생긴 곳은 다시 밝아져야 한다.");
+
+            root.PressHotspot("water");
+            PressToEnd();
+            Assert.That(root.Explore.Buttons.First(b => b.Id == "water").Seen, Is.True);
+        }
+
+        [Test]
+        public void WhatAPressItselfChangedIsNotNews()
+        {
+            PressToEnd();
+            root.PressHotspot("tray");
+            PressToEnd();
+            SolveOpenPuzzle();
+            // The tray now has an afterthought to say, but only because its own puzzle was solved.
+            Assert.That(root.Explore.Buttons.First(b => b.Id == "tray").Seen, Is.True);
+        }
+
+        [Test]
+        public void APuzzlePutAsideLeavesItsPlaceLookingUnfinished()
+        {
+            PressToEnd();
+            root.PressHotspot("tray");
+            PressToEnd();
+            Assert.That(root.Mode, Is.EqualTo(GameMode.Puzzle));
+            root.LeavePuzzle();
+            Assert.That(root.Explore.Buttons.First(b => b.Id == "tray").Seen, Is.False, "풀지 않고 나온 곳은 다 본 곳처럼 보이면 안 된다.");
+        }
+
+        [Test]
         public void SeenHotspotIsDimmedAndOthersAreNot()
         {
             Assert.That(root.Explore.Buttons.All(b => !b.Seen), Is.True);
@@ -135,7 +178,18 @@ namespace Game.Tests
                     if (root.Mode == GameMode.Confront) root.LeaveConfront();
                     Assert.That(root.Mode, Is.EqualTo(GameMode.Explore), $"{locationId}.{hotspotId} 뒤에 조사 화면으로 돌아오지 않는다.");
                 }
-                Assert.That(root.Explore.Buttons.All(b => b.Seen), Is.True);
+                // What was found at one spot may give another something new to say: that one is lit
+                // again. Reading those too leaves nothing new, and it does not go on for ever.
+                for (int round = 0; round < 5 && root.Explore.Buttons.Any(b => !b.Seen); round++)
+                    foreach (string hotspotId in root.Explore.Buttons.Where(b => !b.Seen).Select(b => b.Id).ToList())
+                    {
+                        root.PressHotspot(hotspotId);
+                        PressToEnd();
+                        if (root.Mode == GameMode.Puzzle) SolveOpenPuzzle();
+                        if (root.Mode == GameMode.Confront) root.LeaveConfront();
+                    }
+                Assert.That(root.Explore.Buttons.Where(b => !b.Seen).Select(b => b.Id), Is.Empty.Or.EquivalentTo(new[] { "senior" }),
+                    "추궁을 끝내지 않고 나온 사수 말고는 다 본 곳이어야 한다.");
             }
 
             // Everything the two places give, the three puzzles included. With it the question

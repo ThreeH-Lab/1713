@@ -89,6 +89,7 @@ namespace Game.Core
                 state.evidence ??= new System.Collections.Generic.List<string>();
                 state.flags ??= new System.Collections.Generic.List<string>();
                 state.seenHotspots ??= new System.Collections.Generic.List<string>();
+                state.heardAt ??= new System.Collections.Generic.List<string>();
                 return state;
             }
             catch (Exception e)

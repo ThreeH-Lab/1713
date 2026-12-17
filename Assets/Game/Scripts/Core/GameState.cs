@@ -20,6 +20,11 @@ namespace Game.Core
         public List<string> evidence = new List<string>();
         public List<string> flags = new List<string>();
         public List<string> seenHotspots = new List<string>();
+        /// <summary>
+        /// What each looked-at hotspot said when it was last pressed, as "location/hotspot=dialogue".
+        /// When it would say something else now, it no longer counts as seen.
+        /// </summary>
+        public List<string> heardAt = new List<string>();
 
         public bool HasEvidence(string id) => evidence.Contains(id);
 
@@ -51,8 +56,28 @@ namespace Game.Core
         }
 
         /// <summary>Forgets that a hotspot was looked at, so it shows as new again.</summary>
-        public void Unsee(string locationId, string hotspotId) =>
-            seenHotspots.Remove(HotspotKey(locationId, hotspotId));
+        public void Unsee(string locationId, string hotspotId)
+        {
+            string key = HotspotKey(locationId, hotspotId);
+            seenHotspots.Remove(key);
+            heardAt.RemoveAll(h => h.StartsWith(key + "="));
+        }
+
+        /// <summary>Remembers what the hotspot said this time.</summary>
+        public void MarkHeard(string locationId, string hotspotId, string dialogueId)
+        {
+            string key = HotspotKey(locationId, hotspotId);
+            heardAt.RemoveAll(h => h.StartsWith(key + "="));
+            heardAt.Add(key + "=" + dialogueId);
+        }
+
+        /// <summary>The dialogue the hotspot played when last pressed, or null when that is not known.</summary>
+        public string HeardAt(string locationId, string hotspotId)
+        {
+            string prefix = HotspotKey(locationId, hotspotId) + "=";
+            string found = heardAt.Find(h => h.StartsWith(prefix));
+            return found != null ? found.Substring(prefix.Length) : null;
+        }
 
         /// <summary>
         /// Moves on to another chapter. Evidence and story flags are kept. What belongs to the places of
@@ -64,6 +89,7 @@ namespace Game.Core
             chapter = chapterId;
             location = startLocation;
             seenHotspots.Clear();
+            heardAt.Clear();
             flags.RemoveAll(f => f.StartsWith(EnteredPrefix) || f.StartsWith(FiredPrefix));
         }
 
