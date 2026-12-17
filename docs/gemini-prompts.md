@@ -1042,3 +1042,123 @@ Wide shot at eye level. Aspect ratio 21:9. Keep all important objects away from 
 - [ ] `bg_newroom`에 창이 없다. 피아노가 없다. 문의 잠금쇠가 풀려 있다.
 - [ ] `ev_silence`의 사원증이 모두 뒤집혀 있다.
 - [ ] 어느 그림에도 읽히는 글자가 없다.
+
+## 다시 만든 퍼즐의 그림 (5장, 2026-12-17)
+
+퍼즐을 다시 만들면서 생긴 그림이다. 지금은 `Art/Placeholder/`에 코드로 그린 임시 그림이 있다. 세 번의 요청으로 다섯 장을 받는다.
+
+- **짝을 이루는 두 장은 한 그림으로 뽑는다.** 따로 뽑으면 선과 방의 크기가 장마다 달라져서 틀린 그림 찾기가 되지 않는다. 받은 뒤 Claude가 둘로 자른다.
+- **글자와 숫자는 넣지 않고 뽑는다.** 호실 번호, 시각, 이름은 Claude가 얹는다.
+- **임시 그림을 배치의 기준으로 첨부한다.** 화풍의 기준으로는 게임에 넣은 `p03_plan`을 함께 첨부한다(CCTV 그림은 `bg_guard`).
+- 누르는 자리는 그림이 나온 뒤 그림에 맞춰 데이터에서 옮긴다. 그래도 "꼭 확인할 것"이 틀리면 다시 뽑는다.
+- 화풍 문단은 붙이지 않는다.
+
+### 1장 퍼즐 03: `p03_floor16`, `p03_floor17`
+
+- 첨부: `Art/Final/p03_plan.png`(화풍), `Art/Placeholder/p03_floor16.png`, `Art/Placeholder/p03_floor17.png`(배치)
+- 비율 1:1. 저장할 이름: `p03_floors`
+
+```
+Use the first attached image as the drawing style reference: thin dark navy lines on off-white paper, flat top-down architectural floor plan, no perspective. Use the second and third attached images as the exact layout reference: keep every room, door, window and object in the same place as in those two images. Redraw them in the style of the first image.
+
+One square image containing TWO separate floor plans of the same office tower, stacked one above the other with a clear band of blank paper between them. Each plan is one long horizontal rectangle of the same size. Aspect ratio 1:1.
+
+Both plans have the same parts: a narrow block at one end split into two stacked rooms (an elevator hall with two shaft squares on top, a stairwell with stair steps below); a long straight corridor through the middle; exactly SIX identical rooms in a row above the corridor and exactly SIX identical rooms below it; each room has one door onto the corridor near its side closest to the elevator block, and one window in its outer wall, drawn as a short blue bar.
+
+TOP plan (the lower floor). It is MIRRORED left to right: the elevator block is at the far RIGHT, and the corridor runs to the LEFT. At the far left end of the corridor there is one small narrow room, half as wide as the other rooms, with a door onto the end of the corridor. A small ceiling camera, drawn as a small solid dark square, sits in the corridor at the far LEFT end, next to that small room. There is no pillar in the corridor.
+
+BOTTOM plan (the upper floor). It is NOT mirrored: the elevator block is at the far LEFT. It differs from the top plan in exactly these five ways and in no other way:
+1. At the far right end of the corridor there is no small room. Instead there is a solid dark filled wall band, as wide as the small room was, with no door.
+2. The camera is at the LEFT end of the corridor, next to the elevator block, not at the far end.
+3. The third room from the elevator in the row BELOW the corridor has its door at the far side of the room, away from the elevator, instead of the near side.
+4. The fourth room from the elevator in the row ABOVE the corridor has NO window.
+5. There is one small solid dark pillar standing in the corridor, about one third of the way along from the elevator.
+
+Above each plan, one long thin dimension line with end ticks spanning the full length of the building.
+
+Absolutely no text: no letters, no numbers, no room labels, no title, no compass, no furniture.
+```
+
+#### 꼭 확인할 것
+
+- [ ] 두 도면 모두 복도 위에 방 6개, 아래에 방 6개다.
+- [ ] 위 도면은 엘리베이터가 오른쪽, 아래 도면은 왼쪽이다.
+- [ ] 위 도면의 복도 끝에는 작은 방, 아래 도면의 복도 끝에는 문 없는 두꺼운 벽이 있다.
+- [ ] 카메라가 위 도면은 복도 끝에, 아래 도면은 엘리베이터 옆에 있다.
+- [ ] 아래 도면만: 문 하나가 방의 반대쪽에 있고, 창 하나가 없고, 복도에 기둥이 하나 있다.
+- [ ] 위의 다섯 가지 말고는 두 도면이 (뒤집힌 것을 빼면) 같다.
+- [ ] 글자와 숫자가 하나도 없다.
+
+### 2장 퍼즐 05: `p05_screens`
+
+- 첨부: `Art/Final/bg_guard.png`(화풍), `Art/Placeholder/p05_screens.png`(배치)
+- 비율 21:9. 저장할 이름: `p05_screens`
+
+```
+Use the first attached image as the art style reference. Use the second attached image as the exact layout reference: eight screens in two rows of four, in the same positions.
+
+A page of a security logbook with eight printed CCTV stills pasted on it in two rows of four, on a dark background. Flat, straight-on view, no perspective on the page. Aspect ratio 21:9. Leave a blank column on the far left of each row for a handwritten label to be added later.
+
+Each still is a dim, greenish-grey night-time security camera frame of an empty office building, slightly grainy, seen from a high corner. The stills in the bottom row show the SAME four camera views as the stills directly above them, taken nine minutes later.
+
+Column 1 (ground-floor lobby with a reception desk): in the TOP still a night guard stands near the middle; in the BOTTOM still the same guard stands at the far right. Nothing else differs.
+Column 2 (an office corridor with two doors): in the TOP still light shines out of the first door; in the BOTTOM still that door is dark like the other. Nothing else differs.
+Column 3 (an empty office corridor with two doors, both dark): the TOP and BOTTOM stills are identical.
+Column 4 (an empty office corridor with two doors, both dark, looking the same as column 3): the TOP and BOTTOM stills are identical.
+
+In every still, leave the bottom strip plain and dark with nothing in it, so that a camera name and a timestamp can be added later.
+
+Absolutely no text: no letters, no numbers, no timestamps, no logos.
+```
+
+#### 꼭 확인할 것
+
+- [ ] 화면이 두 줄에 네 개씩, 여덟 개다.
+- [ ] 첫째 칸: 경비원의 자리만 위아래가 다르다.
+- [ ] 둘째 칸: 문 하나의 불만 위아래가 다르다.
+- [ ] 셋째 칸과 넷째 칸은 위아래가 **똑같다.** (시각은 Claude가 얹는다. 셋째 칸은 02:14와 02:23, 넷째 칸은 둘 다 02:13.)
+- [ ] 화면마다 아래쪽에 글자를 얹을 빈 띠가 있다.
+- [ ] 글자와 숫자가 하나도 없다.
+
+### 5장 퍼즐 12: `p12_floor12`, `p12_floor13`
+
+- 첨부: `Art/Final/p03_plan.png`(화풍), `Art/Placeholder/p12_floor12.png`, `Art/Placeholder/p12_floor13.png`(배치)
+- 비율 1:1. 저장할 이름: `p12_floors`
+
+```
+Use the first attached image as the drawing style reference: thin dark navy lines on off-white paper, flat top-down architectural floor plan, no perspective. Use the second and third attached images as the exact layout reference: keep every room, door, window and object in the same place as in those two images. Redraw them in the style of the first image.
+
+One square image containing TWO separate floor plans of the same new office tower, stacked one above the other with a clear band of blank paper between them. Each plan is one long horizontal rectangle of the same size. Neither plan is mirrored. Aspect ratio 1:1.
+
+Both plans have the same parts: at the far LEFT, a narrow block split into two stacked rooms (an elevator hall with two shaft squares on top, a stairwell with stair steps below); a long straight corridor through the middle; a row of rooms above the corridor and a row of exactly SIX identical rooms below it; each room has one door onto the corridor near its left side and one window in its outer wall, drawn as a short blue bar; at the far RIGHT, a tall narrow freight elevator shaft running the full height of the building, with one door opening onto the right end of the corridor.
+
+TOP plan (12th floor). Exactly SIX identical rooms above the corridor. A small ceiling camera, drawn as a small solid dark square, sits in the corridor at the far RIGHT end, next to the freight elevator. A small red fire-hydrant box is mounted on the upper wall of the corridor near its middle.
+
+BOTTOM plan (13th floor). It differs from the top plan in exactly these four ways and in no other way:
+1. In the row ABOVE the corridor, the sixth room (the one next to the freight elevator) is only a little over half as wide as the others, and the space left over between it and the freight elevator is a solid dark filled block with no door and no window.
+2. The freight elevator has a SECOND door, on its left side, opening into that solid dark block.
+3. The camera is at the far LEFT end of the corridor, next to the elevator hall, not at the right end.
+4. There is NO red fire-hydrant box.
+
+Above each plan, one long thin dimension line with end ticks spanning the full length of the building.
+
+Absolutely no text: no letters, no numbers, no room labels, no title, no compass, no furniture.
+```
+
+#### 꼭 확인할 것
+
+- [ ] 두 도면 모두 엘리베이터가 왼쪽, 화물 엘리베이터가 오른쪽이다(뒤집히지 않았다).
+- [ ] 위 도면은 복도 위에 같은 방 6개다. 아래 도면은 여섯째 방이 좁고 그 옆이 문도 창도 없는 짙은 덩어리다.
+- [ ] 아래 도면만 화물 엘리베이터에 문이 하나 더 있고, 그 문이 짙은 덩어리 쪽으로 나 있다.
+- [ ] 카메라가 위 도면은 오른쪽 끝, 아래 도면은 왼쪽 끝에 있다.
+- [ ] 빨간 소화전은 위 도면에만 있다.
+- [ ] 위의 네 가지 말고는 두 도면이 같다.
+- [ ] 글자와 숫자가 하나도 없다.
+
+### (선택) `bg_newcorr` 다시 뽑기
+
+침묵 결말의 대사가 "13층 복도 끝, 1306호 옆에는 흰 벽이 있다"로 바뀌었다. 지금 그림(복도 끝이 흰 벽으로 막힌 모습)도 크게 어긋나지 않아서 그대로 써도 된다. 맞추려면 "5장 그림"의 `bg_newcorr` 프롬프트에서 둘째 문단만 아래로 바꿔 뽑는다.
+
+```
+The corridor runs straight away from the viewer. At its far end, on the left-hand side, the row of glass office fronts stops and the last stretch of that wall is completely blank and white: no door, no sign, no window, no handle. Straight ahead, at the very end of the corridor, are the plain steel doors of a freight elevator. Nothing marks the blank stretch of wall as unusual except that every other part of that side is glass.
+```
