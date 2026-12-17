@@ -23,7 +23,11 @@ namespace Game.Core
 
         public SaveStore(string filePath) => FilePath = filePath;
 
-        public bool Exists => File.Exists(FilePath);
+        /// <summary>
+        /// True when a save is on disk. A game stopped while saving may leave only the file it was
+        /// writing; that counts, and is read in place of the missing one.
+        /// </summary>
+        public bool Exists => File.Exists(FilePath) || File.Exists(FilePath + ".tmp");
 
         /// <summary>Writes the state. A half-written file never replaces a good one.</summary>
         public void Save(GameState state)
@@ -35,8 +39,9 @@ namespace Game.Core
                 state.version = Version;
                 string temp = FilePath + ".tmp";
                 File.WriteAllText(temp, JsonUtility.ToJson(state, true));
-                if (File.Exists(FilePath)) File.Delete(FilePath);
-                File.Move(temp, FilePath);
+                // In one step where the old file exists, so there is no moment without a save.
+                if (File.Exists(FilePath)) File.Replace(temp, FilePath, null);
+                else File.Move(temp, FilePath);
             }
             catch (Exception e)
             {
@@ -51,7 +56,8 @@ namespace Game.Core
             if (!Exists) return null;
             try
             {
-                var state = JsonUtility.FromJson<GameState>(File.ReadAllText(FilePath));
+                string path = File.Exists(FilePath) ? FilePath : FilePath + ".tmp";
+                var state = JsonUtility.FromJson<GameState>(File.ReadAllText(path));
                 if (state == null || string.IsNullOrEmpty(state.chapter) || string.IsNullOrEmpty(state.location)) return null;
                 if (state.version != Version) return null;
                 state.evidence ??= new System.Collections.Generic.List<string>();
@@ -68,7 +74,8 @@ namespace Game.Core
 
         public void Delete()
         {
-            if (Exists) File.Delete(FilePath);
+            if (File.Exists(FilePath)) File.Delete(FilePath);
+            if (File.Exists(FilePath + ".tmp")) File.Delete(FilePath + ".tmp");
         }
 
         /// <summary>

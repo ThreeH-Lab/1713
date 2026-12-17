@@ -35,6 +35,8 @@ namespace Game.UI
         public void SetBlack(bool black)
         {
             IsBlack = black;
+            // A flicker still running would light the scene again for a moment.
+            if (black) flickerLeft = 0f;
             Apply();
         }
 

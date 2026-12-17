@@ -35,7 +35,8 @@
       { "id": "water", "label": "정수기", "rect": [0.148, 0.50, 0.062, 0.48],
         "reactions": [
           { "if": "flag:answered_corridor", "dialogue": "common_water_after" },
-          { "if": "", "dialogue": "common_water" }
+          { "if": "has:power", "dialogue": "common_water" },
+          { "if": "", "dialogue": "common_water_early" }
         ] },
       { "id": "senior", "label": "사수", "rect": [0.38, 0.28, 0.095, 0.72], "figure": "senior_normal",
         "reactions": [

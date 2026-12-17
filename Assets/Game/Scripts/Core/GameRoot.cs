@@ -233,6 +233,8 @@ namespace Game.Core
         public void LeaveEnding()
         {
             if (Mode != GameMode.Ending) return;
+            // The preview's button sits where the closing screen's was: a double click must not go through both.
+            if (ShowingPreview && Application.isPlaying && Time.unscaledTime - previewShownAt < PreviewGuardSeconds) return;
             if (CurrentEndingCard != null)
             {
                 var next = afterEndingCard;
@@ -240,14 +242,16 @@ namespace Game.Core
                 afterEndingCard = null;
                 ending.Hide();
                 next?.Invoke();
-                // Whatever followed, the card never leaves the player on a blank screen.
-                if (Mode == GameMode.Ending) ShowExplore();
+                // Whatever followed, the card never leaves the player on a blank screen. If what
+                // followed put up a closing screen of its own, that screen stays.
+                if (Mode == GameMode.Ending && !ending.IsVisible) ShowExplore();
                 return;
             }
             if (HasNextChapter && !ShowingPreview && Data.chapter.ending.preview != "")
             {
                 // One more card before the next chapter: a glimpse of what is coming.
                 ShowingPreview = true;
+                previewShownAt = Time.unscaledTime;
                 ending.Show(UiText.PreviewTitle, Data.chapter.ending.preview, "", new string[0], UiText.NextChapter);
                 return;
             }
@@ -255,6 +259,9 @@ namespace Game.Core
             if (HasNextChapter) StartChapter(Data.chapter.next, State);
             else ShowTitle();
         }
+
+        float previewShownAt;
+        const float PreviewGuardSeconds = 0.35f;
 
         /// <summary>Back to the title screen from the closing screen.</summary>
         public void ReturnToTitle()
@@ -466,6 +473,8 @@ namespace Game.Core
 
         void RunActions(List<ActionDef> actions, int from, Action finished)
         {
+            // The lines are over. A blackout was for the line it was on, whatever comes next.
+            mood.SetBlack(false);
             gatheringNotices = true;
             for (int i = from; i < actions.Count; i++)
             {
@@ -618,6 +627,9 @@ namespace Game.Core
         /// <summary>Opens the notebook. While questioning someone, each card can be presented.</summary>
         public void OpenNotebook()
         {
+            // The move list is part of looking around: with the notebook open the player is back
+            // on the explore screen, where questions can be answered.
+            if (Mode == GameMode.Move) ShowExplore();
             PlayUi(notebook.IsOpen ? SoundRules.UiTab : SoundRules.UiNotebookOpen);
             bool canPresent = Mode == GameMode.Confront && !mark.IsPlaying;
             CurrentQuestion = null;
@@ -1007,15 +1019,28 @@ namespace Game.Core
             if (location == null)
             {
                 Debug.LogError($"[데이터] 없는 장소 id \"{id}\".");
+                // Never a blank screen: the player stays where they were.
+                if (State != null && CurrentLocation != null) ShowExplore();
                 return;
             }
             State.location = id;
             locationLabel.text = location.name;
 
             bool firstVisit = State.SetFlag(GameState.EnteredFlag(id));
+            if (firstVisit && location.enterOnce != "")
+            {
+                // Not saved yet. A game closed in the middle of this scene continues from the place
+                // before, and the scene plays again on the way back in: what it gives is never lost.
+                // The save comes when the scene is over and the player can look around.
+                // The scene is played in its own place even when its lines name no picture.
+                dialogue.Background.Show(location.background);
+                mood.SetBlack(false);
+                mood.SetLevel(location.dark);
+                PlayDialogue(location.enterOnce, ShowExplore);
+                return;
+            }
             AutoSave();
-            if (firstVisit && location.enterOnce != "") PlayDialogue(location.enterOnce, ShowExplore);
-            else ShowExplore();
+            ShowExplore();
         }
 
         /// <summary>Shows the current location's hotspots. Plays a pending chapter trigger first.</summary>
@@ -1024,6 +1049,9 @@ namespace Game.Core
             var trigger = ExploreRules.PendingTrigger(Data, State);
             if (trigger != null)
             {
+                // What led here is kept even if the game is closed during the trigger's scene.
+                // The trigger itself is marked afterwards, so it plays again in that case.
+                AutoSave();
                 State.SetFlag(GameState.FiredFlag(trigger.id));
                 PlayDialogue(trigger.dialogue, ShowExplore);
                 return;

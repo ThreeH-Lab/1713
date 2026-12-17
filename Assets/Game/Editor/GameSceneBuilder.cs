@@ -887,6 +887,8 @@ namespace Game.EditorTools
             foreach (var pressable in canvasGo.GetComponentsInChildren<Button>(true))
             {
                 if (pressable.GetComponent<HoverTint>() != null) continue;
+                // The whole screen pressed to read on is not a button: no veil over the scene, no click.
+                if (pressable.name == "PressArea" || pressable.name == "ChatPressArea") continue;
                 var hover = pressable.gameObject.AddComponent<HoverTint>();
                 bool large = pressable.GetComponent<QuestionCard>() != null || pressable.GetComponent<PaperCard>() != null ||
                              pressable.GetComponent<RegionButton>() != null;

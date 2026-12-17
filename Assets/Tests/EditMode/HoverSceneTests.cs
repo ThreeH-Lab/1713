@@ -26,7 +26,8 @@ namespace Game.Tests
             var buttons = root.gameObject.scene.GetRootGameObjects()
                 .SelectMany(go => go.GetComponentsInChildren<Button>(true)).ToList();
             Assert.That(buttons, Is.Not.Empty);
-            foreach (var button in buttons)
+            // All but the two screen-wide press areas, which are for reading on and are no buttons to look at.
+            foreach (var button in buttons.Where(b => b.name != "PressArea" && b.name != "ChatPressArea"))
                 Assert.That(button.GetComponent<HoverTint>(), Is.Not.Null, button.name + "에 호버 표시가 없다.");
         }
 

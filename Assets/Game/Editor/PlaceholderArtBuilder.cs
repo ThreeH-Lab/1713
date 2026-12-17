@@ -189,7 +189,7 @@ namespace Game.EditorTools
                 Label(Area(root, 0.05f, 0.015f, 0.30f, 0.10f), floor + "층 평면도", bold, 40);
 
                 // Lift and stairs.
-                Label(Box(root, X(0.05f, cell), rowTop, cell, 0.29f, core), "승강기", regular, 28);
+                Label(Box(root, X(0.05f, cell), rowTop, cell, 0.29f, core), "엘리베이터", regular, 24);
                 Label(Box(root, X(0.05f, cell), rowTop + 0.29f, cell, 0.29f, core), "계단", regular, 28);
 
                 Box(root, X(first, end - first), corridorTop, end - first, corridorHeight, hall);
