@@ -216,7 +216,7 @@ namespace Game.Tests
                 names.AddRange(data.locations.SelectMany(l => new[] { l.music, l.ambience }));
                 names.AddRange(data.confronts.Select(c => c.music));
                 names.AddRange(data.dialogues.Select(d => d.music));
-                names.AddRange(data.dialogues.SelectMany(d => d.lines).SelectMany(l => new[] { l.sfx, l.music }));
+                names.AddRange(data.dialogues.SelectMany(d => d.lines).SelectMany(l => new[] { l.sfx, l.music, l.ambience }));
             }
 
             foreach (string name in names.Where(n => !string.IsNullOrEmpty(n)).Distinct())

@@ -286,6 +286,7 @@ namespace Game.Core
                     face = StrOrNull(l, "face", w),
                     sfx = StrOrNull(l, "sfx", w),
                     music = StrOrNull(l, "music", w),
+                    ambience = StrOrNull(l, "ambience", w),
                     fx = Str(l, "fx", w),
                     pace = Str(l, "pace", w),
                 });

@@ -59,7 +59,7 @@
     "unlock": "", "lockedLabel": "",
     "enterOnce": "",
     "hotspots": [
-      { "id": "chief", "label": "경비실장", "rect": [0.08, 0.30, 0.165, 0.70], "figure": "guard_normal",
+      { "id": "chief", "label": "경비실장", "rect": [0.08, 0.30, 0.165, 0.70], "figure": "guard_normal", "figureIf": "!flag:seen_by_guard",
         "reactions": [
           { "if": "flag:seen_by_guard", "dialogue": "guard_chief_absent" },
           { "if": "has:driver", "dialogue": "guard_chief_after" },

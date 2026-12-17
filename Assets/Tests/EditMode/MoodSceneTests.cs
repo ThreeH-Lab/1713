@@ -24,6 +24,61 @@ namespace Game.Tests
         }
 
         [Test]
+        public void ALineCanChangeTheAirOfThePlace()
+        {
+            GoUpToTheCorridor();
+            PressToEnd();
+            Assert.That(root.Sound.CurrentAmbience, Is.EqualTo("amb_corridor"));
+
+            // A scene played here but set in the office, as the close of chapter 2 is.
+            var scene = root.Data.FindDialogue("corr_door");
+            scene.lines[0].ambience = "amb_office";
+            root.PressHotspot("door");
+            Assert.That(root.Sound.CurrentAmbience, Is.EqualTo("amb_office"));
+            PressToEnd();
+            Assert.That(root.Sound.CurrentAmbience, Is.EqualTo("amb_corridor"), "조사 화면으로 돌아오면 그 장소의 소리가 돌아온다.");
+        }
+
+        [Test]
+        public void EvidenceFoundInASilenceMakesNoSound()
+        {
+            PressToEnd();
+            var scene = root.Data.FindDialogue("desk_memo");
+            scene.lines[scene.lines.Count - 1].music = "";
+            root.PressHotspot("memo");
+            PressToEnd();
+            Assert.That(root.State.HasEvidence("memo"), Is.True);
+            Assert.That(root.Sound.LastSfx, Is.Not.EqualTo(SoundRules.SfxEvidence), "침묵을 깨지 않는다.");
+        }
+
+        [Test]
+        public void EvidenceFoundOtherwiseStillSounds()
+        {
+            PressToEnd();
+            root.PressHotspot("memo");
+            PressToEnd();
+            Assert.That(root.Sound.LastSfx, Is.EqualTo(SoundRules.SfxEvidence));
+        }
+
+        [Test]
+        public void TheSecondChapterClosesInTheOfficeNotTheCorridor()
+        {
+            var closing = ChapterLoader.LoadFolder(Path.Combine(DataRoot, "ch2")).FindDialogue("closing");
+            Assert.That(closing.lines[0].ambience, Is.EqualTo("amb_office"));
+        }
+
+        [Test]
+        public void TheGuardIsNotStandingThereOnceHeIsSaidToBeGone()
+        {
+            var data = ChapterLoader.LoadFolder(Path.Combine(DataRoot, "ch3"));
+            var chief = data.FindLocation("guard").hotspots.Single(h => h.id == "chief");
+            var state = new GameState();
+            Assert.That(ExploreRules.FigureFor(chief, state), Is.EqualTo("guard_normal"));
+            state.SetFlag("seen_by_guard");
+            Assert.That(ExploreRules.FigureFor(chief, state), Is.EqualTo(""));
+        }
+
+        [Test]
         public void TheOfficeIsLitAndTheCorridorAtNightIsNot()
         {
             PressToEnd();

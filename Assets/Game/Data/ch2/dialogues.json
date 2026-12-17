@@ -277,7 +277,7 @@
 
   "closing": {
     "lines": [
-      { "who": "", "text": "닷새 뒤, 월요일 아침.", "background": "bg_office", "portrait": "", "music": "bgm_office" },
+      { "who": "", "text": "닷새 뒤, 월요일 아침.", "background": "bg_office", "portrait": "", "music": "bgm_office", "ambience": "amb_office" },
       { "who": "사수", "text": "서진 씨, 이거 회장님께 올라갈 사옥 이전 예산 보고서예요. 오탈자만 봐 줘요.", "portrait": "senior" },
       { "who": "", "text": "숫자를 따라 내려가다 손이 멈춘다. 층별 이전 비용의 합계가 맞지 않는다. 한 층이 두 번 더해져 있다." },
       { "who": "한서진", "text": "선배, 여기 합계가 틀렸어요. 17층이 두 번 들어갔어요." },

@@ -191,6 +191,11 @@ namespace Game.Core
         /// the moment the piano stops.
         /// </summary>
         public string music;
+        /// <summary>
+        /// The air of a place from this line on, for a scene played somewhere other than where the
+        /// player stands. null leaves it as it is, "" is none.
+        /// </summary>
+        public string ambience;
         /// <summary>What the scene does as the line appears: one of LineFx, or "" for nothing.</summary>
         public string fx = "";
         /// <summary>"slow" lets the words come out slowly. "" is the usual pace.</summary>

@@ -365,6 +365,8 @@ namespace Game.Core
                 // "" is the story going quiet: the music and the air of the place stop dead, with no fade.
                 if (line.music == "") sound.CutToSilence();
                 else if (line.music != null) sound.PlayMusic(line.music);
+                // A scene set somewhere else brings that place's air with it.
+                if (line.ambience != null) sound.PlayAmbience(line.ambience);
             }
             // The soft sound of reading on. A line that brings its own sound, or that is held back
             // or read in the dark, is left alone: the quiet around it is the point.
@@ -617,7 +619,8 @@ namespace Game.Core
         public void GiveEvidence(string id)
         {
             if (!State.AddEvidence(id)) return;
-            PlaySfx(SoundRules.SfxEvidence);
+            // Found in a silence the story made: the notice still shows, but nothing breaks the quiet.
+            if (sound == null || !sound.WasCut) PlaySfx(SoundRules.SfxEvidence);
             AutoSave();
             notebook.SetCount(State.evidence.Count);
             var evidence = Data.FindEvidence(id);
