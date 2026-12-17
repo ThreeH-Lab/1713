@@ -56,7 +56,7 @@
         ] }
     ] },
 
-  { "id": "lobby", "name": "1층 로비, 목요일 밤", "background": "bg_lobby", "ambience": "amb_corridor", "music": "bgm_night",
+  { "id": "lobby", "dark": 0.4, "name": "1층 로비, 목요일 밤", "background": "bg_lobby", "ambience": "amb_corridor", "music": "bgm_night",
     "unlock": "has:thursday", "lockedLabel": "밤이 되면",
     "enterOnce": "lobby_enter",
     "hotspots": [
@@ -75,7 +75,7 @@
         ] }
     ] },
 
-  { "id": "night", "name": "17층 복도, 밤", "background": "bg_corr_night", "ambience": "amb_corridor", "music": "bgm_night",
+  { "id": "night", "dark": 0.5, "name": "17층 복도, 밤", "background": "bg_corr_night", "ambience": "amb_corridor", "music": "bgm_night",
     "unlock": "flag:went_up", "lockedLabel": "엘리베이터로",
     "enterOnce": "night_enter",
     "hotspots": [

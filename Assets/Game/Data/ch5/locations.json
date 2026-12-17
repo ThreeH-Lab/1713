@@ -93,7 +93,7 @@
         ] }
     ] },
 
-  { "id": "night", "name": "17층 복도, 밤", "background": "bg_corr_night", "ambience": "amb_corridor", "music": "bgm_night",
+  { "id": "night", "dark": 0.4, "name": "17층 복도, 밤", "background": "bg_corr_night", "ambience": "amb_corridor", "music": "bgm_night",
     "unlock": "has:offer", "lockedLabel": "회장님을 만난 뒤에",
     "enterOnce": "night_enter",
     "hotspots": [

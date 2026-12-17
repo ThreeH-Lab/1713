@@ -55,7 +55,7 @@
         ] }
     ] },
 
-  { "id": "guard", "name": "지하 1층 경비실", "background": "bg_guard", "ambience": "amb_machine",
+  { "id": "guard", "dark": 0.3, "name": "지하 1층 경비실", "background": "bg_guard", "ambience": "amb_machine",
     "unlock": "", "lockedLabel": "",
     "enterOnce": "",
     "hotspots": [
@@ -81,7 +81,7 @@
         ] }
     ] },
 
-  { "id": "corr", "name": "17층 복도", "background": "bg_corr_cart", "ambience": "amb_corridor", "music": "bgm_corridor",
+  { "id": "corr", "dark": 0.2, "name": "17층 복도", "background": "bg_corr_cart", "ambience": "amb_corridor", "music": "bgm_corridor",
     "unlock": "", "lockedLabel": "",
     "enterOnce": "",
     "hotspots": [
