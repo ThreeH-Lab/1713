@@ -705,6 +705,18 @@ namespace Game.EditorTools
 
             // ---- title and closing screens: over the whole canvas, status bar included ----
             var titlePanel = MakePanel("TitleScreen", canvas, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero, SceneBack, true);
+            // The title picture, when there is one (Art/Final/bg_title.png). Without the file the screen is plain.
+            var titlePicture = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/Game/Art/Final/bg_title.png");
+            if (titlePicture != null)
+            {
+                var picture = MakePanel("Picture", titlePanel, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero, Color.white);
+                var pictureImage = picture.GetComponent<Image>();
+                pictureImage.sprite = titlePicture;
+                pictureImage.raycastTarget = false;
+                // A veil over it, so the name and the buttons read on any picture.
+                var veil = MakePanel("Veil", titlePanel, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero, new Color(0.03f, 0.05f, 0.09f, 0.45f));
+                veil.GetComponent<Image>().raycastTarget = false;
+            }
             var titleText = MakeText("Title", titlePanel, bold, 180, Paper, TextAlignmentOptions.Center);
             Stretch(titleText.rectTransform, 0, 150, 0, 610);
             titleText.text = UiText.GameTitle;
