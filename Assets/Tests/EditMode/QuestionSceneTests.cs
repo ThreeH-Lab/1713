@@ -254,7 +254,7 @@ namespace Game.Tests
             Assert.That(root.Mode, Is.EqualTo(GameMode.Dialogue));
             Assert.That(root.Dialogue.View.Body, Is.EqualTo(corridor.scene.lines[0].text));
             Assert.That(root.Impact.PlayCount, Is.EqualTo(jolts + 1));
-            Assert.That(root.Sound.LastSfx, Is.EqualTo(SoundRules.SfxSolved));
+            Assert.That(root.Sound.LastSfx, Is.EqualTo(SoundRules.SfxAnswer));
             Assert.That(root.Toast.Text, Is.EqualTo(string.Format(UiText.QuestionAnswered, Corridor)));
 
             PressToEnd();

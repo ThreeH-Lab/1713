@@ -119,6 +119,8 @@ namespace Game.Core
         public string enterOnce = "";
         /// <summary>Music of this place. "" uses the chapter's.</summary>
         public string music = "";
+        /// <summary>The air of the place, a loop under the music: "amb_office". "" is none.</summary>
+        public string ambience = "";
         /// <summary>How dark the place is, 0 (as drawn) to 0.9. A corridor at night is dim before anything happens.</summary>
         public float dark;
         public List<HotspotDef> hotspots = new List<HotspotDef>();

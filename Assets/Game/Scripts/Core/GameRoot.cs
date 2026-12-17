@@ -72,6 +72,16 @@ namespace Game.Core
             if (sound == null) return;
             string music = SoundRules.MusicFor(mode, Data, State, playing, CurrentConfront, CurrentEndingCard);
             if (music != null) sound.PlayMusic(music);
+            sound.PlayAmbience(SoundRules.AmbienceFor(mode, Data, State));
+        }
+
+        // Buttons send their hover and press sounds to whoever listens; that is this game's audio player.
+        void ListenForButtons() => UiSound.Play = sound != null ? sound.PlayUi : (Action<string>)null;
+
+        // The interface's own sounds: quieter, on their own layer.
+        void PlayUi(string name)
+        {
+            if (sound != null) sound.PlayUi(name);
         }
 
         void PlaySfx(string name)
@@ -131,6 +141,7 @@ namespace Game.Core
         public void ShowTitle()
         {
             ShowingPreview = false;
+            ListenForButtons();
             Mode = GameMode.Title;
             ending.Hide();
             title.Show(CanContinue);
@@ -141,6 +152,7 @@ namespace Game.Core
         public void NewGame()
         {
             if (Mode != GameMode.Title) return;
+            PlayUi(SoundRules.UiStart);
             Begin();
         }
 
@@ -150,6 +162,7 @@ namespace Game.Core
             if (Mode != GameMode.Title) return;
             var saved = LoadSave(out var data);
             if (saved == null) return;
+            PlayUi(SoundRules.UiStart);
 
             Data = data;
             State = saved;
@@ -257,6 +270,7 @@ namespace Game.Core
             afterEndingCard = null;
             ShowingPreview = false;
             Mode = GameMode.Ending;
+            PlaySfx(SoundRules.SfxChapter);
             mood.SetBlack(false);
             explore.Hide();
             choices.Clear();
@@ -298,6 +312,7 @@ namespace Game.Core
             locationLabel.text = "";
             dialogue.BackgroundChanged = ShowWhereTheSceneIs;
             dialogue.LineShown = StageLine;
+            ListenForButtons();
             mood.ResetAll();
             explore.Hide();
             choices.Clear();
@@ -338,7 +353,16 @@ namespace Game.Core
         void StageLine(LineDef line)
         {
             if (!string.IsNullOrEmpty(line.sfx)) PlaySfx(line.sfx);
-            if (line.music != null && sound != null) sound.PlayMusic(line.music);
+            if (sound != null)
+            {
+                // "" is the story going quiet: the music and the air of the place stop dead, with no fade.
+                if (line.music == "") sound.CutToSilence();
+                else if (line.music != null) sound.PlayMusic(line.music);
+            }
+            // The soft sound of reading on. A line that brings its own sound, or that is held back
+            // or read in the dark, is left alone: the quiet around it is the point.
+            bool staged = !string.IsNullOrEmpty(line.sfx) || line.music != null || line.pace != "" || line.fx == LineFx.Black;
+            if (!staged) PlayUi(SoundRules.UiNext);
 
             // A blackout is for one line: the next one brings the scene back.
             mood.SetBlack(line.fx == LineFx.Black);
@@ -548,15 +572,24 @@ namespace Game.Core
             if (option == null) return;
             choices.Clear();
             if (option.flag != "") State.SetFlag(option.flag);
+            PlaySfx(SoundRules.SfxSend);
             chat.Add(ChatSide.Me, UiText.ChatMe, option.label);
             dialogue.View.ShowPrompt(UiText.ChatPrompt);
         }
 
         void ShowChatMessage(ChatStep step)
         {
-            if (step.from == ChatStep.Me) chat.Add(ChatSide.Me, UiText.ChatMe, step.text);
+            if (step.from == ChatStep.Me)
+            {
+                PlaySfx(SoundRules.SfxSend);
+                chat.Add(ChatSide.Me, UiText.ChatMe, step.text);
+            }
             else if (step.from == "") chat.Add(ChatSide.Note, "", step.text);
-            else chat.Add(ChatSide.Other, step.from, step.text);
+            else
+            {
+                PlaySfx(SoundRules.SfxMessage);
+                chat.Add(ChatSide.Other, step.from, step.text);
+            }
         }
 
         void FinishChat()
@@ -585,6 +618,7 @@ namespace Game.Core
         /// <summary>Opens the notebook. While questioning someone, each card can be presented.</summary>
         public void OpenNotebook()
         {
+            PlayUi(notebook.IsOpen ? SoundRules.UiTab : SoundRules.UiNotebookOpen);
             bool canPresent = Mode == GameMode.Confront && !mark.IsPlaying;
             CurrentQuestion = null;
             placed.Clear();
@@ -594,6 +628,7 @@ namespace Game.Core
         /// <summary>Closes the notebook. A question that was being answered is let go, its slots emptied.</summary>
         public void CloseNotebook()
         {
+            if (notebook.IsOpen) PlayUi(SoundRules.UiNotebookClose);
             notebook.Close();
             CurrentQuestion = null;
             placed.Clear();
@@ -629,6 +664,7 @@ namespace Game.Core
                 return;
             }
             if (!State.SetFlag(QuestionRules.AskedFlag(id))) return;
+            PlaySfx(SoundRules.SfxQuestion);
             notebook.SetUnseen(true);
             Notice(string.Format(UiText.QuestionAdded, question.text));
         }
@@ -646,6 +682,7 @@ namespace Game.Core
         public void ShowNotebookQuestions()
         {
             if (!notebook.IsOpen) return;
+            PlayUi(SoundRules.UiTab);
             CurrentQuestion = null;
             placed.Clear();
 
@@ -689,10 +726,12 @@ namespace Game.Core
         public void PlaceEvidence(string evidenceId)
         {
             if (!CanWorkOnQuestions || CurrentQuestion == null || !State.HasEvidence(evidenceId)) return;
-            if (!placed.Remove(evidenceId))
+            if (placed.Remove(evidenceId)) PlayUi(SoundRules.UiUnplace);
+            else
             {
                 if (CanAnswer) return;
                 placed.Add(evidenceId);
+                PlayUi(SoundRules.UiPlace);
             }
             RefreshAnswering();
         }
@@ -704,6 +743,7 @@ namespace Game.Core
             string hint = QuestionRules.Hint(CurrentQuestion, questionHintsShown);
             if (hint == "") return;
             questionHintsShown++;
+            PlayUi(SoundRules.UiHint);
             notebook.SetHint(string.Format(UiText.HintLine, hint));
         }
 
@@ -745,7 +785,7 @@ namespace Game.Core
                     if (waiting.Contains(GameState.HotspotKey(location.id, hotspot.id)))
                         State.Unsee(location.id, hotspot.id);
 
-            PlaySfx(SoundRules.SfxSolved);
+            PlaySfx(SoundRules.SfxAnswer);
             CloseNotebook();
             if (impact != null) impact.Play(0.5f);
             toast.Show(string.Format(UiText.QuestionAnswered, question.text));
@@ -787,6 +827,7 @@ namespace Game.Core
             string hint = PuzzleRules.Hint(CurrentPuzzle, hintsShown);
             if (hint == "") return;
             hintsShown++;
+            PlayUi(SoundRules.UiHint);
             // The question stays on screen under the hint.
             dialogue.View.ShowPrompt(string.Format(UiText.HintLine, hint), CurrentPuzzle.question);
         }

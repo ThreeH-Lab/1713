@@ -827,6 +827,8 @@ namespace Game.EditorTools
             Set(audioPlayer, "musicA", MakeAudioSource("MusicA", audioGo.transform, true));
             Set(audioPlayer, "musicB", MakeAudioSource("MusicB", audioGo.transform, true));
             Set(audioPlayer, "sfx", MakeAudioSource("Sfx", audioGo.transform, false));
+            Set(audioPlayer, "ambience", MakeAudioSource("Ambience", audioGo.transform, true));
+            Set(audioPlayer, "ui", MakeAudioSource("Ui", audioGo.transform, false));
 
             var endingScreen = game.AddComponent<EndingScreen>();
             Set(endingScreen, "panel", endingPanel.gameObject);

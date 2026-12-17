@@ -1,5 +1,5 @@
 [
-  { "id": "desk", "name": "내 자리", "background": "bg_desk",
+  { "id": "desk", "name": "내 자리", "background": "bg_desk", "ambience": "amb_office",
     "unlock": "", "lockedLabel": "",
     "enterOnce": "",
     "hotspots": [
@@ -23,7 +23,7 @@
         ] }
     ] },
 
-  { "id": "common", "name": "12층 공용 공간", "background": "bg_common",
+  { "id": "common", "name": "12층 공용 공간", "background": "bg_common", "ambience": "amb_office",
     "unlock": "", "lockedLabel": "",
     "enterOnce": "",
     "hotspots": [
@@ -51,7 +51,7 @@
         ] }
     ] },
 
-  { "id": "corr", "name": "17층 복도", "background": "bg_corr", "music": "bgm_night", "dark": 0.4,
+  { "id": "corr", "name": "17층 복도", "background": "bg_corr", "ambience": "amb_corridor", "music": "bgm_night", "dark": 0.4,
     "unlock": "flag:answered_corridor", "lockedLabel": "답하지 못한 물음이 있다",
     "enterOnce": "corr_enter",
     "hotspots": [

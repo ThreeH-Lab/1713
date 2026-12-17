@@ -16,6 +16,43 @@ namespace Game.Core
         public const string SfxMove = "sfx_move";
         /// <summary>One of several things found on a puzzle board.</summary>
         public const string SfxFind = "sfx_find";
+        /// <summary>A question left in the notebook: something is not known yet.</summary>
+        public const string SfxQuestion = "sfx_question";
+        /// <summary>A question answered: the player put it together.</summary>
+        public const string SfxAnswer = "sfx_answer";
+        /// <summary>A message arriving on the board, and one sent.</summary>
+        public const string SfxMessage = "sfx_message";
+        public const string SfxSend = "sfx_send";
+        /// <summary>A chapter closing.</summary>
+        public const string SfxChapter = "sfx_chapter";
+
+        // The interface's own small sounds. They are played on a quieter layer of their own.
+        public const string UiHover = "ui_hover";
+        public const string UiClick = "ui_click";
+        /// <summary>A line of dialogue read on.</summary>
+        public const string UiNext = "ui_next";
+        public const string UiNotebookOpen = "ui_notebook_open";
+        public const string UiNotebookClose = "ui_notebook_close";
+        public const string UiTab = "ui_tab";
+        /// <summary>Evidence put into a question's slot, and taken out again.</summary>
+        public const string UiPlace = "ui_place";
+        public const string UiUnplace = "ui_unplace";
+        public const string UiHint = "ui_hint";
+        /// <summary>The game beginning from the title screen.</summary>
+        public const string UiStart = "ui_start";
+
+        /// <summary>
+        /// The air of the place right now: the room's own quiet under the music. "" is none.
+        /// The title, the closing screens and the message board have none.
+        /// </summary>
+        public static string AmbienceFor(GameMode mode, ChapterData data, GameState state)
+        {
+            if (mode == GameMode.Title || mode == GameMode.Ending || mode == GameMode.Chat) return "";
+            if (data == null || state == null) return "";
+            var location = data.FindLocation(state.location);
+            return location != null ? location.ambience : "";
+        }
+
         // Sounds that belong to a moment of the story are named in the data, on the line they go with
         // (sfx_knock, sfx_beep). Only the interface's own sounds are fixed here.
 

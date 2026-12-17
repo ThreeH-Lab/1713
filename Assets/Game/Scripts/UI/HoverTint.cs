@@ -10,7 +10,7 @@ namespace Game.UI
     /// dimmed, amber) is left alone. A button that cannot be pressed does not respond.
     /// </summary>
     [RequireComponent(typeof(Button))]
-    public sealed class HoverTint : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler
+    public sealed class HoverTint : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler, IPointerDownHandler
     {
         /// <summary>Whether a pale sheet is laid over the button. Off for a hotspot, whose area is not a button face.</summary>
         [SerializeField] bool veil = true;
@@ -30,6 +30,16 @@ namespace Game.UI
             if (!GetComponent<Button>().interactable) return;
             Hovered = true;
             Apply();
+            UiSound.Play?.Invoke(HoverSound);
+        }
+
+        /// <summary>The sounds of a button: a breath when the pointer comes onto it, a click as it goes down.</summary>
+        public const string HoverSound = "ui_hover", PressSound = "ui_click";
+
+        // On the press, not the release: the sound has to land with the finger.
+        public void OnPointerDown(PointerEventData eventData)
+        {
+            if (GetComponent<Button>().interactable) UiSound.Play?.Invoke(PressSound);
         }
 
         public void OnPointerExit(PointerEventData eventData) => Clear();

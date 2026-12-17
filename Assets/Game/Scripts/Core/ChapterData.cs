@@ -243,6 +243,7 @@ namespace Game.Core
                 enterOnce = Str(o, "enterOnce", w),
                 music = Str(o, "music", w),
                 dark = Get(o, "dark") is double shade ? (float)shade : 0f,
+                ambience = Str(o, "ambience", w),
             };
             foreach (object n in Arr(Get(o, "hotspots"), w + " hotspots"))
             {

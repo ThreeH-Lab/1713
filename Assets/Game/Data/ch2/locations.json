@@ -1,5 +1,5 @@
 [
-  { "id": "desk", "name": "내 자리", "background": "bg_desk",
+  { "id": "desk", "name": "내 자리", "background": "bg_desk", "ambience": "amb_office",
     "unlock": "", "lockedLabel": "",
     "enterOnce": "",
     "hotspots": [
@@ -23,7 +23,7 @@
         ] }
     ] },
 
-  { "id": "common", "name": "12층 공용 공간", "background": "bg_common",
+  { "id": "common", "name": "12층 공용 공간", "background": "bg_common", "ambience": "amb_office",
     "unlock": "", "lockedLabel": "",
     "enterOnce": "",
     "hotspots": [
@@ -46,7 +46,7 @@
         ] }
     ] },
 
-  { "id": "mail", "name": "1층 우편실", "background": "bg_mail",
+  { "id": "mail", "name": "1층 우편실", "background": "bg_mail", "ambience": "amb_office",
     "unlock": "flag:heard_parcel", "lockedLabel": "갈 이유가 없다",
     "enterOnce": "mail_enter",
     "hotspots": [
@@ -66,7 +66,7 @@
         ] }
     ] },
 
-  { "id": "guard", "name": "지하 1층 경비실", "background": "bg_guard",
+  { "id": "guard", "name": "지하 1층 경비실", "background": "bg_guard", "ambience": "amb_machine",
     "unlock": "", "lockedLabel": "",
     "enterOnce": "guard_enter",
     "hotspots": [
@@ -90,7 +90,7 @@
         ] }
     ] },
 
-  { "id": "corr", "name": "17층 복도", "background": "bg_corr_cart", "music": "bgm_corridor",
+  { "id": "corr", "name": "17층 복도", "background": "bg_corr_cart", "ambience": "amb_corridor", "music": "bgm_corridor",
     "unlock": "has:flight & has:loop & has:parcel", "lockedLabel": "단서 부족",
     "enterOnce": "corr_enter",
     "hotspots": [
