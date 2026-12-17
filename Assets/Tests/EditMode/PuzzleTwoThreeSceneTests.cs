@@ -329,7 +329,7 @@ namespace Game.Tests
             AnswerQuestion("corridor");
             PressToEnd();
             root.OpenMoveMenu();
-            Assert.That(root.Choices.Current.Select(c => c.Label), Does.Contain("17층 복도"));
+            Assert.That(root.Floors.PlaceLabels, Does.Contain("17층 복도"));
             Assert.That(root.MoveTo("corr"), Is.True);
             PressToEnd();
             Assert.That(root.State.location, Is.EqualTo("corr"));

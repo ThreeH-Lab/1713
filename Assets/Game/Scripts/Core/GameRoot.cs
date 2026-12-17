@@ -37,6 +37,7 @@ namespace Game.Core
         [SerializeField] DialoguePlayer dialogue;
         [SerializeField] ExploreView explore;
         [SerializeField] ChoiceBar choices;
+        [SerializeField] FloorPanel floors;
         [SerializeField] PuzzleView puzzle;
         [SerializeField] ContradictionMark mark;
         [SerializeField] NotebookView notebook;
@@ -99,6 +100,8 @@ namespace Game.Core
         public DialoguePlayer Dialogue => dialogue;
         public ExploreView Explore => explore;
         public ChoiceBar Choices => choices;
+        /// <summary>The move list: the places of this chapter by floor.</summary>
+        public FloorPanel Floors => floors;
         public PuzzleView Puzzle => puzzle;
         /// <summary>The puzzle being solved, or null.</summary>
         public PuzzleDef CurrentPuzzle { get; private set; }
@@ -220,6 +223,7 @@ namespace Game.Core
             afterEndingCard = finished;
             Mode = GameMode.Ending;
             explore.Hide();
+            floors.Hide();
             choices.Clear();
             CloseNotebook();
             toast.Hide();
@@ -280,6 +284,7 @@ namespace Game.Core
             PlaySfx(SoundRules.SfxChapter);
             mood.SetBlack(false);
             explore.Hide();
+            floors.Hide();
             choices.Clear();
             puzzle.Hide();
             CloseNotebook();
@@ -322,6 +327,7 @@ namespace Game.Core
             ListenForButtons();
             mood.ResetAll();
             explore.Hide();
+            floors.Hide();
             choices.Clear();
             puzzle.Hide();
             CurrentPuzzle = null;
@@ -404,6 +410,7 @@ namespace Game.Core
             playing = def;
             Mode = GameMode.Dialogue;
             explore.Hide();
+            floors.Hide();
             choices.Clear();
             if (def.choices.Count == 0) dialogue.Play(def, () => RunActions(def.then, 0, finished));
             else dialogue.Play(def, () => RunActions(def.then, 0, () => OfferChoices(def, finished)));
@@ -547,6 +554,7 @@ namespace Game.Core
 
             Mode = GameMode.Chat;
             explore.Hide();
+            floors.Hide();
             choices.Clear();
             chatRun = new ChatRun(def);
             chatFinished = finished ?? ShowExplore;
@@ -830,6 +838,7 @@ namespace Game.Core
             CurrentPuzzle = def;
             hintsShown = 0;
             explore.Hide();
+            floors.Hide();
             puzzle.Show(def, AnswerPuzzle, PuzzleProgressed);
             dialogue.View.ShowPrompt(def.question);
             choices.Show(new[] { new Choice(UiText.Later, LeavePuzzle), new Choice(UiText.Hint, ShowPuzzleHint) });
@@ -916,6 +925,7 @@ namespace Game.Core
             StageIndex = 0;
             StatementIndex = 0;
             explore.Hide();
+            floors.Hide();
             ShowStatement();
         }
 
@@ -1049,6 +1059,7 @@ namespace Game.Core
         /// <summary>Shows the current location's hotspots. Plays a pending chapter trigger first.</summary>
         public void ShowExplore()
         {
+            floors.Hide();
             var trigger = ExploreRules.PendingTrigger(Data, State);
             if (trigger != null)
             {
@@ -1100,8 +1111,9 @@ namespace Game.Core
             Mode = GameMode.Move;
             explore.Hide();
             dialogue.View.ShowPrompt(UiText.MovePrompt);
-            choices.Show(ExploreRules.MoveOptions(Data, State)
-                .Select(o => new Choice(o.Label, () => MoveTo(o.Location.id), o.Unlocked)));
+            // The places are on the floor panel. The current place is among them: pressing it closes the list.
+            choices.Clear();
+            floors.Show(ExploreRules.MoveFloors(Data, State), id => MoveTo(id));
         }
 
         /// <summary>Goes to a place from the move list. A locked place is refused.</summary>
@@ -1111,6 +1123,7 @@ namespace Game.Core
             var option = ExploreRules.MoveOptions(Data, State).Find(o => o.Location.id == locationId);
             if (option == null || !option.Unlocked) return false;
             PlaySfx(SoundRules.SfxMove);
+            floors.Hide();
             EnterLocation(locationId);
             return true;
         }

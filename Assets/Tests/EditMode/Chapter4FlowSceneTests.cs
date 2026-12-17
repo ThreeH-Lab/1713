@@ -79,6 +79,36 @@ namespace Game.Tests
         // ---- gates ----
 
         [Test]
+        public void SeventeenthFloorRowFitsOnScreenInChapterFour()
+        {
+            EnterChapter4();
+            root.OpenMoveMenu();
+            var row = root.Floors.Rows.Single(r => r.Label == "17");
+            Assert.That(row.Options.Count, Is.GreaterThanOrEqualTo(4));
+            Assert.That(row.Options.Count(o => !o.Unlocked), Is.GreaterThanOrEqualTo(2), "잠긴 이유가 붙은 긴 이름이 있어야 한다.");
+
+            // Measured in the panel's own area, which has a fixed size inside the 1920x1080 frame.
+            var area = root.Floors.Area.rect.size;
+            Assert.That(area.x, Is.LessThanOrEqualTo(1920f));
+            Assert.That(area.y, Is.LessThanOrEqualTo(720f));
+            var pieces = root.Floors.Pieces.Select(p => (p.name, rect: TopLeftRect(p))).ToList();
+            Assert.That(pieces.Count, Is.EqualTo(root.Floors.FloorTags.Count() + root.Floors.PlaceLabels.Count()));
+            foreach (var p in pieces)
+            {
+                Assert.That(p.rect.width, Is.GreaterThan(60f), p.name);
+                Assert.That(p.rect.xMin >= 0 && p.rect.yMin >= 0 && p.rect.xMax <= area.x && p.rect.yMax <= area.y, Is.True,
+                    $"{p.name}이 버튼판 밖으로 나갔다: {p.rect}");
+            }
+            for (int i = 0; i < pieces.Count; i++)
+                for (int j = i + 1; j < pieces.Count; j++)
+                    Assert.That(pieces[i].rect.Overlaps(pieces[j].rect), Is.False, $"{pieces[i].name}과 {pieces[j].name}이 겹친다.");
+        }
+
+        // A piece is pinned to the area's top left corner; y grows downwards here.
+        static UnityEngine.Rect TopLeftRect(UnityEngine.RectTransform rt) =>
+            new UnityEngine.Rect(rt.anchoredPosition.x, -rt.anchoredPosition.y, rt.sizeDelta.x, rt.sizeDelta.y);
+
+        [Test]
         public void EachPlaceOpensOnlyAfterTheOneBefore()
         {
             EnterChapter4();

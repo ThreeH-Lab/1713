@@ -555,6 +555,17 @@ namespace Game.EditorTools
             var choiceTemplate = MakeChoiceTemplate(row);
             row.gameObject.SetActive(false);
 
+            // The move list: the floors of the building over the scene area, dimmed behind.
+            var floorPanel = MakePanel("FloorPanel", canvas, Vector2.zero, Vector2.one, new Vector2(0, BoxHeight), new Vector2(0, -BarHeight), new Color(Night.r, Night.g, Night.b, 0.72f), true);
+            var floorArea = MakeRect("Area", floorPanel, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.zero);
+            floorArea.sizeDelta = new Vector2(1640, 640);
+            var floorTag = MakeText("TagTemplate", floorArea, bold, 44, Muted, TextAlignmentOptions.Right);
+            floorTag.textWrappingMode = TextWrappingModes.NoWrap;
+            floorTag.gameObject.SetActive(false);
+            var floorPlace = MakeChoiceTemplate(floorArea);
+            floorPlace.gameObject.name = "PlaceTemplate";
+            floorPanel.gameObject.SetActive(false);
+
             // Notebook button on the status bar, with the evidence count.
             var notebookButtonRect = MakePanel("NotebookButton", bar, new Vector2(1, 0.5f), new Vector2(1, 0.5f), Vector2.zero, Vector2.zero, Edge, true);
             notebookButtonRect.pivot = new Vector2(1, 0.5f);
@@ -781,6 +792,14 @@ namespace Game.EditorTools
             Set(choices, "row", row);
             Set(choices, "template", choiceTemplate);
 
+            var floors = game.AddComponent<FloorPanel>();
+            Set(floors, "panel", floorPanel.gameObject);
+            Set(floors, "area", floorArea);
+            Set(floors, "tagTemplate", floorTag);
+            Set(floors, "placeTemplate", floorPlace);
+            SetColor(floors, "currentFloorColor", Accent);
+            SetColor(floors, "otherFloorColor", Muted);
+
             var puzzle = game.AddComponent<PuzzleView>();
             Set(puzzle, "panel", puzzlePanel.gameObject);
             Set(puzzle, "numberText", puzzleNumber);
@@ -888,6 +907,7 @@ namespace Game.EditorTools
             Set(root, "dialogue", player);
             Set(root, "explore", explore);
             Set(root, "choices", choices);
+            Set(root, "floors", floors);
             Set(root, "chapterLabel", chapterLabel);
             Set(root, "locationLabel", locationLabel);
 

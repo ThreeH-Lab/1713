@@ -172,7 +172,7 @@ namespace Game.Tests
             EnterChapter2();
             root.OpenMoveMenu();
             Assert.That(root.MoveTo("mail"), Is.False);
-            Assert.That(root.Choices.Current.Any(c => c.Label.Contains("갈 이유가 없다")), Is.True);
+            Assert.That(root.Floors.PlaceLabels.Any(l => l.Contains("갈 이유가 없다")), Is.True);
             root.MoveTo("common");
             PressToEnd();
             Read("common", "water");

@@ -45,7 +45,7 @@ namespace Game.Tests
         public void APersonStandsAtTheirSpotAndLeavesTheSceneWhileTalking()
         {
             root.OpenMoveMenu();
-            Assert.That(root.Choices.Press("12층 공용 공간"), Is.True);
+            Assert.That(root.Floors.Press("common"), Is.True);
 
             var senior = root.Explore.Buttons.First(b => b.Id == "senior");
             Assert.That(senior.Figure, Is.EqualTo("senior_normal"));
@@ -84,29 +84,68 @@ namespace Game.Tests
         }
 
         [Test]
-        public void MoveListShowsLockedCorridorWithReason()
+        public void MoveListShowsFloorsWithLockedCorridorAndReason()
         {
             root.Choices.Press(UiText.Move);
             Assert.That(root.Mode, Is.EqualTo(GameMode.Move));
             Assert.That(root.Explore.IsVisible, Is.False);
             Assert.That(root.Dialogue.View.Body, Is.EqualTo(UiText.MovePrompt));
+            Assert.That(root.Choices.Current, Is.Empty);
+            Assert.That(root.Floors.IsVisible, Is.True);
 
-            var list = root.Choices.Current;
-            Assert.That(list.Select(c => c.Label), Is.EqualTo(new[] { "내 자리", "12층 공용 공간", "17층 복도 (답하지 못한 물음이 있다)" }));
-            Assert.That(list.Select(c => c.Enabled), Is.EqualTo(new[] { true, true, false }));
+            var rows = root.Floors.Rows;
+            Assert.That(rows.Select(r => r.Label), Is.EqualTo(new[] { "17", "12" }));
+            Assert.That(rows.Select(r => r.Current), Is.EqualTo(new[] { false, true }));
+            Assert.That(rows[0].Options.Select(o => o.Label), Is.EqualTo(new[] { "17층 복도 (답하지 못한 물음이 있다)" }));
+            Assert.That(rows[1].Options.Select(o => o.Label), Is.EqualTo(new[] { "내 자리", "12층 공용 공간" }));
+            // What is drawn is what the rows say: a tag per floor, a button per place.
+            Assert.That(root.Floors.FloorTags, Is.EqualTo(new[] { "17", "12" }));
+            Assert.That(root.Floors.PlaceLabels, Is.EqualTo(new[] { "17층 복도 (답하지 못한 물음이 있다)", "내 자리", "12층 공용 공간" }));
 
             // A locked place cannot be chosen, by button or otherwise.
-            Assert.That(root.Choices.Press("17층 복도 (답하지 못한 물음이 있다)"), Is.False);
+            Assert.That(root.Floors.Press("corr"), Is.False);
             Assert.That(root.MoveTo("corr"), Is.False);
             Assert.That(root.Mode, Is.EqualTo(GameMode.Move));
             Assert.That(root.State.location, Is.EqualTo("desk"));
         }
 
         [Test]
+        public void PressingAPlaceOnThePanelGoesThere()
+        {
+            root.OpenMoveMenu();
+            Assert.That(root.Floors.Press("common"), Is.True);
+            Assert.That(root.State.location, Is.EqualTo("common"));
+            Assert.That(root.Mode, Is.EqualTo(GameMode.Explore));
+            Assert.That(root.Floors.IsVisible, Is.False);
+            Assert.That(root.Floors.Press("desk"), Is.False, "닫힌 버튼판은 눌리지 않는다.");
+        }
+
+        [Test]
+        public void FloorPanelIsHiddenWheneverMoveModeEnds()
+        {
+            // The notebook brings the player back to the explore screen.
+            root.OpenMoveMenu();
+            root.OpenNotebook();
+            Assert.That(root.Floors.IsVisible, Is.False);
+            root.CloseNotebook();
+
+            // Pressing the place the player is in closes the list.
+            root.OpenMoveMenu();
+            Assert.That(root.Floors.Press("desk"), Is.True);
+            Assert.That(root.Floors.IsVisible, Is.False);
+            Assert.That(root.Mode, Is.EqualTo(GameMode.Explore));
+
+            // Starting over from the title leaves nothing of the list behind.
+            root.OpenMoveMenu();
+            RestartGame();
+            Assert.That(root.Floors.IsVisible, Is.False);
+        }
+
+        [Test]
         public void CanGoBackAndForthBetweenDeskAndCommonSpace()
         {
             root.OpenMoveMenu();
-            Assert.That(root.Choices.Press("12층 공용 공간"), Is.True);
+            Assert.That(root.Floors.Press("common"), Is.True);
             Assert.That(root.Mode, Is.EqualTo(GameMode.Explore));
             Assert.That(root.State.location, Is.EqualTo("common"));
             Assert.That(root.LocationLabel, Is.EqualTo("12층 공용 공간"));
@@ -114,7 +153,7 @@ namespace Game.Tests
             Assert.That(HotspotIds(), Is.EqualTo(new[] { "board", "water", "senior", "copier" }));
 
             root.OpenMoveMenu();
-            Assert.That(root.Choices.Press("내 자리"), Is.True);
+            Assert.That(root.Floors.Press("desk"), Is.True);
             Assert.That(root.State.location, Is.EqualTo("desk"));
             Assert.That(HotspotIds(), Is.EqualTo(new[] { "memo", "next", "tray", "drawer" }));
         }
@@ -174,7 +213,7 @@ namespace Game.Tests
             PressToEnd();
 
             root.OpenMoveMenu();
-            Assert.That(root.Choices.Current.Select(c => c.Label), Does.Contain("17층 복도"));
+            Assert.That(root.Floors.PlaceLabels, Does.Contain("17층 복도"));
             Assert.That(root.MoveTo("corr"), Is.True);
 
             // First entry plays the corridor's opening line, then shows its hotspots.
