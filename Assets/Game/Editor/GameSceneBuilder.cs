@@ -1494,7 +1494,7 @@ namespace Game.EditorTools
         /// Verification only. Opens the game scene, plays the steps in SETUP_SCRIPT and writes the
         /// screen to SETUP_SCREENSHOT. Nothing is saved. Steps, separated by ';':
         /// line (one line on), end (to the end of the dialogue), press:hotspotId, move, go:locationId,
-        /// title (the title screen), flag:id (sets a flag, to skip ahead), notebook, questions (the notebook's questions page), question:id (open one to answer),
+        /// title (the title screen), flag:id and evidence:id (to skip ahead), leave (the closing screen's button), chat (next message), say:n (send the nth answer), notebook, questions (the notebook's questions page), question:id (open one to answer),
         /// place:evidenceId, answer, endchapter, pick:optionIndex (answer a pick_one puzzle), region:regionIndex (answer a
         /// spot_region puzzle), hint, solve (right answer to the open puzzle), next (next statement),
         /// present:evidenceId, mark (show the finished contradiction mark).
@@ -1525,6 +1525,10 @@ namespace Game.EditorTools
                 else if (step == "notebook") root.OpenNotebook();
                 else if (step == "title") root.ShowTitle();
                 else if (step.StartsWith("flag:")) root.State.SetFlag(step.Substring(5));
+                else if (step.StartsWith("evidence:")) root.State.AddEvidence(step.Substring(9));
+                else if (step == "leave") root.LeaveEnding();
+                else if (step == "chat") root.AdvanceChat();
+                else if (step.StartsWith("say:")) root.ChooseChatOption(int.Parse(step.Substring(4)));
                 else if (step == "questions") root.ShowNotebookQuestions();
                 else if (step.StartsWith("question:")) root.OpenQuestion(step.Substring(9));
                 else if (step.StartsWith("place:")) root.PlaceEvidence(step.Substring(6));
