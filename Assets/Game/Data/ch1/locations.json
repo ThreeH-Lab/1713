@@ -51,7 +51,7 @@
         ] }
     ] },
 
-  { "id": "corr", "name": "17층 복도", "background": "bg_corr", "music": "bgm_corridor",
+  { "id": "corr", "name": "17층 복도", "background": "bg_corr", "music": "bgm_night", "dark": 0.4,
     "unlock": "flag:answered_corridor", "lockedLabel": "답하지 못한 물음이 있다",
     "enterOnce": "corr_enter",
     "hotspots": [

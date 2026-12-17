@@ -14,11 +14,15 @@ namespace Game.Dialogue
         /// <summary>A small line at the bottom of the box that stays while the body changes: the puzzle's question.</summary>
         [SerializeField] TMP_Text noteText;
         [SerializeField] float charactersPerSecond = 45f;
+        /// <summary>The pace of a line that is held back: a sentence the player has to wait for.</summary>
+        [SerializeField] float slowCharactersPerSecond = 13f;
 
         float visible;
         int total;
 
         public bool IsTyping { get; private set; }
+        /// <summary>True while the line on screen is one that comes out slowly.</summary>
+        public bool Slow { get; private set; }
         public bool IsVisible => box.activeSelf;
         public bool NameTagVisible => nameTag.activeSelf;
         public string Speaker => nameText.text;
@@ -28,8 +32,9 @@ namespace Game.Dialogue
         public string Note => noteText.text;
 
         /// <summary>An empty speaker means narration: the name tag is hidden.</summary>
-        public void ShowLine(string speaker, string text)
+        public void ShowLine(string speaker, string text, bool slow = false)
         {
+            Slow = slow;
             box.SetActive(true);
             noteText.text = "";
             bool narration = string.IsNullOrEmpty(speaker);
@@ -53,6 +58,7 @@ namespace Game.Dialogue
         /// </summary>
         public void ShowPrompt(string text, string note = "")
         {
+            Slow = false;
             box.SetActive(true);
             noteText.text = note;
             nameTag.SetActive(false);
@@ -88,7 +94,7 @@ namespace Game.Dialogue
         void Update()
         {
             if (!IsTyping) return;
-            visible += charactersPerSecond * Time.unscaledDeltaTime;
+            visible += (Slow ? slowCharactersPerSecond : charactersPerSecond) * Time.unscaledDeltaTime;
             if (visible >= total) CompleteTyping();
             else bodyText.maxVisibleCharacters = (int)visible;
         }

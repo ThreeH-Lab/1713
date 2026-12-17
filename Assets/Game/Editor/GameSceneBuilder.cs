@@ -132,6 +132,10 @@ namespace Game.EditorTools
             portraitRect.sizeDelta = new Vector2(520, 640);
             portraitRect.anchoredPosition = Vector2.zero;
 
+            // The shade that makes a scene dark: over the picture, the hotspots and the person, under the puzzle board.
+            var shade = MakePanel("Shade", stage, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero, new Color(0.01f, 0.02f, 0.05f, 0f));
+            shade.gameObject.SetActive(false);
+
             // Puzzle board: covers the whole scene area. Number and title on top, content below.
             var puzzlePanel = MakePanel("Puzzle", stage, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero, Hex("101826"), true);
             var puzzleBadge = MakePanel("Number", puzzlePanel, new Vector2(0, 1), new Vector2(0, 1), Vector2.zero, Vector2.zero, Accent);
@@ -847,6 +851,9 @@ namespace Game.EditorTools
             Set(root, "title", titleScreen);
             Set(root, "sound", audioPlayer);
             Set(root, "impact", impactEffect);
+            var sceneMood = game.AddComponent<SceneMood>();
+            Set(sceneMood, "shade", shade.GetComponent<Image>());
+            Set(root, "mood", sceneMood);
             UnityEventTools.AddPersistentListener(soundButton.onClick, root.ToggleSound);
             Set(root, "ending", endingScreen);
             UnityEventTools.AddPersistentListener(newGameButton.onClick, root.NewGame);
@@ -1483,7 +1490,7 @@ namespace Game.EditorTools
         /// Verification only. Opens the game scene, plays the steps in SETUP_SCRIPT and writes the
         /// screen to SETUP_SCREENSHOT. Nothing is saved. Steps, separated by ';':
         /// line (one line on), end (to the end of the dialogue), press:hotspotId, move, go:locationId,
-        /// title (the title screen), notebook, questions (the notebook's questions page), question:id (open one to answer),
+        /// title (the title screen), flag:id (sets a flag, to skip ahead), notebook, questions (the notebook's questions page), question:id (open one to answer),
         /// place:evidenceId, answer, endchapter, pick:optionIndex (answer a pick_one puzzle), region:regionIndex (answer a
         /// spot_region puzzle), hint, solve (right answer to the open puzzle), next (next statement),
         /// present:evidenceId, mark (show the finished contradiction mark).
@@ -1513,6 +1520,7 @@ namespace Game.EditorTools
                 else if (step == "move") root.OpenMoveMenu();
                 else if (step == "notebook") root.OpenNotebook();
                 else if (step == "title") root.ShowTitle();
+                else if (step.StartsWith("flag:")) root.State.SetFlag(step.Substring(5));
                 else if (step == "questions") root.ShowNotebookQuestions();
                 else if (step.StartsWith("question:")) root.OpenQuestion(step.Substring(9));
                 else if (step.StartsWith("place:")) root.PlaceEvidence(step.Substring(6));

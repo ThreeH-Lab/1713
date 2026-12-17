@@ -16,6 +16,8 @@ namespace Game.Core
         public const string SfxMove = "sfx_move";
         /// <summary>One of several things found on a puzzle board.</summary>
         public const string SfxFind = "sfx_find";
+        // Sounds that belong to a moment of the story are named in the data, on the line they go with
+        // (sfx_knock, sfx_beep). Only the interface's own sounds are fixed here.
 
         /// <summary>
         /// The music to play now. "" means silence, null means leave whatever is playing.

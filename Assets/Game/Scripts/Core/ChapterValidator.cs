@@ -237,6 +237,7 @@ namespace Game.Core
             {
                 foreach (var loc in d.locations)
                 {
+                    if (loc.dark < 0f || loc.dark > 0.9f) Add($"장소 {loc.id}: dark는 0부터 0.9까지여야 한다. 그보다 어두우면 조사 지점이 보이지 않는다.");
                     string lw = $"장소 {loc.id}";
                     if (loc.name == "") Add($"{lw}: 이름이 없다.");
                     if (loc.background == "") Add($"{lw}: 배경 그림 이름이 없다.");
@@ -286,7 +287,12 @@ namespace Game.Core
                     string w = $"대화 {dlg.id}";
                     if (dlg.lines.Count == 0) Add($"{w}: 줄이 없다.");
                     foreach (var line in dlg.lines)
+                    {
                         if (string.IsNullOrWhiteSpace(line.text)) Add($"{w}: 본문이 빈 줄이 있다.");
+                        if (line.fx != "" && !LineFx.All.Contains(line.fx))
+                            Add($"{w}: 알 수 없는 연출 \"{line.fx}\". 쓸 수 있는 연출: {string.Join(", ", LineFx.All)}");
+                        if (line.pace != "" && line.pace != LineFx.SlowPace) Add($"{w}: 알 수 없는 속도 \"{line.pace}\". slow만 쓸 수 있다.");
+                    }
 
                     CheckActions(dlg.then, w);
                     CheckChoices(dlg, w);

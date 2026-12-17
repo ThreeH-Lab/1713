@@ -119,6 +119,8 @@ namespace Game.Core
         public string enterOnce = "";
         /// <summary>Music of this place. "" uses the chapter's.</summary>
         public string music = "";
+        /// <summary>How dark the place is, 0 (as drawn) to 0.9. A corridor at night is dim before anything happens.</summary>
+        public float dark;
         public List<HotspotDef> hotspots = new List<HotspotDef>();
     }
 
@@ -180,10 +182,40 @@ namespace Game.Core
         public string portrait;
         /// <summary>null means "normal".</summary>
         public string face;
+        /// <summary>A sound played as the line appears. null or "" plays none.</summary>
+        public string sfx;
+        /// <summary>
+        /// Music from this line to the end of the dialogue. null leaves it as it is, "" is silence:
+        /// the moment the piano stops.
+        /// </summary>
+        public string music;
+        /// <summary>What the scene does as the line appears: one of LineFx, or "" for nothing.</summary>
+        public string fx = "";
+        /// <summary>"slow" lets the words come out slowly. "" is the usual pace.</summary>
+        public string pace = "";
 
         /// <summary>Image name for the portrait on this line, or null when the line does not set one.</summary>
         public string PortraitImage =>
             string.IsNullOrEmpty(portrait) ? null : portrait + "_" + (string.IsNullOrEmpty(face) ? "normal" : face);
+    }
+
+    /// <summary>What a line of dialogue can do to the scene (the "fx" of a line).</summary>
+    public static class LineFx
+    {
+        /// <summary>The lights stutter once.</summary>
+        public const string Flicker = "flicker";
+        /// <summary>The scene jolts, as when something lands.</summary>
+        public const string Jolt = "jolt";
+        /// <summary>The scene dims and stays dim until the dialogue ends or a line says "light".</summary>
+        public const string Dark = "dark";
+        /// <summary>Back to how bright the place is by itself.</summary>
+        public const string Light = "light";
+        /// <summary>The scene is black for this one line. Only the words are left.</summary>
+        public const string Black = "black";
+
+        public const string SlowPace = "slow";
+
+        public static readonly string[] All = { Flicker, Jolt, Dark, Light, Black };
     }
 
     public sealed class ActionDef

@@ -48,6 +48,7 @@ namespace Game.Core
         [SerializeField] TMP_Text locationLabel;
         [SerializeField] AudioPlayer sound;
         [SerializeField] ImpactEffect impact;
+        [SerializeField] SceneMood mood;
 
         public ChapterData Data { get; private set; }
         public GameState State { get; private set; }
@@ -60,6 +61,7 @@ namespace Game.Core
         GameMode mode;
         public AudioPlayer Sound => sound;
         public ImpactEffect Impact => impact;
+        public SceneMood Mood => mood;
         /// <summary>True while the card about the next chapter is up.</summary>
         public bool ShowingPreview { get; private set; }
         DialogueDef playing;
@@ -255,6 +257,7 @@ namespace Game.Core
             afterEndingCard = null;
             ShowingPreview = false;
             Mode = GameMode.Ending;
+            mood.SetBlack(false);
             explore.Hide();
             choices.Clear();
             puzzle.Hide();
@@ -294,6 +297,8 @@ namespace Game.Core
             chapterLabel.text = $"{Data.chapter.number}장 {Data.chapter.title}";
             locationLabel.text = "";
             dialogue.BackgroundChanged = ShowWhereTheSceneIs;
+            dialogue.LineShown = StageLine;
+            mood.ResetAll();
             explore.Hide();
             choices.Clear();
             puzzle.Hide();
@@ -320,7 +325,30 @@ namespace Game.Core
         void ShowWhereTheSceneIs(string backgroundImage)
         {
             var location = State != null ? Data.FindLocation(State.location) : null;
-            locationLabel.text = location != null && location.background == backgroundImage ? location.name : "";
+            bool here = location != null && location.background == backgroundImage;
+            locationLabel.text = here ? location.name : "";
+            // The place brings its own darkness; a cut to somewhere else is lit as drawn.
+            mood.SetLevel(here ? location.dark : 0f);
+        }
+
+        /// <summary>How dark a line that says "dark" makes the scene, when the place is not darker already.</summary>
+        const float DarkLine = 0.6f;
+
+        // What a line does besides being read: a sound, the music, the lights (game-spec 4.3).
+        void StageLine(LineDef line)
+        {
+            if (!string.IsNullOrEmpty(line.sfx)) PlaySfx(line.sfx);
+            if (line.music != null && sound != null) sound.PlayMusic(line.music);
+
+            // A blackout is for one line: the next one brings the scene back.
+            mood.SetBlack(line.fx == LineFx.Black);
+            switch (line.fx)
+            {
+                case LineFx.Flicker: mood.Flicker(); break;
+                case LineFx.Jolt: if (impact != null) impact.Play(0.6f); break;
+                case LineFx.Dark: mood.SetLevel(Mathf.Max(mood.Level, DarkLine)); break;
+                case LineFx.Light: mood.SetLevel(CurrentLocation != null ? CurrentLocation.dark : 0f); break;
+            }
         }
 
         // ---- dialogue ----
@@ -961,6 +989,8 @@ namespace Game.Core
             }
 
             Mode = GameMode.Explore;
+            mood.SetBlack(false);
+            mood.SetLevel(CurrentLocation.dark);
             // Also saved here, so flags set at the end of a dialogue are kept.
             AutoSave();
             var location = CurrentLocation;

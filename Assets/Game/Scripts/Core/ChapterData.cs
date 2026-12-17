@@ -242,6 +242,7 @@ namespace Game.Core
                 lockedLabel = Str(o, "lockedLabel", w),
                 enterOnce = Str(o, "enterOnce", w),
                 music = Str(o, "music", w),
+                dark = Get(o, "dark") is double shade ? (float)shade : 0f,
             };
             foreach (object n in Arr(Get(o, "hotspots"), w + " hotspots"))
             {
@@ -282,6 +283,10 @@ namespace Game.Core
                     background = StrOrNull(l, "background", w),
                     portrait = StrOrNull(l, "portrait", w),
                     face = StrOrNull(l, "face", w),
+                    sfx = StrOrNull(l, "sfx", w),
+                    music = StrOrNull(l, "music", w),
+                    fx = Str(l, "fx", w),
+                    pace = Str(l, "pace", w),
                 });
             }
             def.then.AddRange(ParseActions(o, w));

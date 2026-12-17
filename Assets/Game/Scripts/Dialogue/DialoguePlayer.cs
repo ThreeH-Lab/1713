@@ -29,6 +29,9 @@ namespace Game.Dialogue
         /// <summary>Called with the image name whenever a line changes the background.</summary>
         public Action<string> BackgroundChanged;
 
+        /// <summary>Called with each line as it appears, after its background and portrait are in place.</summary>
+        public Action<LineDef> LineShown;
+
         public void Play(DialogueDef dialogue, Action finished)
         {
             current = dialogue;
@@ -67,7 +70,8 @@ namespace Game.Dialogue
                 if (line.portrait == "") portrait.Hide();
                 else portrait.Show(line.PortraitImage);
             }
-            view.ShowLine(line.who, line.text);
+            view.ShowLine(line.who, line.text, line.pace == LineFx.SlowPace);
+            LineShown?.Invoke(line);
         }
 
         void Finish()

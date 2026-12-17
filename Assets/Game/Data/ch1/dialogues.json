@@ -119,7 +119,9 @@
 
   "corr_enter": {
     "lines": [
-      { "who": "", "text": "밤 10시. 엘리베이터에서 내린다. 17층 복도에는 아무도 없다.", "background": "bg_corr", "portrait": "" }
+      { "who": "", "text": "밤 10시. 엘리베이터에서 내린다. 17층 복도에는 아무도 없다.", "background": "bg_corr", "portrait": "" },
+      { "who": "", "text": "등 뒤에서 문이 닫힌다. 엘리베이터가 내려가는 소리는 들리지 않는다.", "pace": "slow" },
+      { "who": "", "text": "복도의 등은 절반만 켜져 있다. 끝으로 갈수록 어둡다.", "fx": "flicker" }
     ]
   },
   "corr_door": {
@@ -135,9 +137,11 @@
   "corr_wall": {
     "lines": [
       { "who": "", "text": "복도 끝. 1712호 다음에는 문이 없다. 벽뿐이다." },
-      { "who": "", "text": "쪽지에 적힌 대로 벽을 두드린다. 속이 빈 소리가 난다." },
-      { "who": "", "text": "삑. 목에 건 사원증이 벽에서 인식된다." },
-      { "who": "", "text": "벽 안쪽에서 들리던 피아노 소리가 멎는다." }
+      { "who": "", "text": "가까이 가자 소리가 들린다. 벽 안쪽에서. 피아노다.", "music": "bgm_room", "pace": "slow" },
+      { "who": "", "text": "쪽지에 적힌 대로 벽을 두드린다. 속이 빈 소리가 난다.", "sfx": "sfx_knock", "fx": "jolt" },
+      { "who": "", "text": "삑. 목에 건 사원증이 벽에서 인식된다.", "sfx": "sfx_beep" },
+      { "who": "", "text": "피아노가 멎는다.", "music": "", "fx": "flicker", "pace": "slow" },
+      { "who": "", "text": "벽 안쪽에서 누군가, 건반에서 손을 뗀 채 이쪽을 듣고 있다.", "fx": "black", "pace": "slow" }
     ],
     "then": [ { "do": "endChapter" } ]
   },
