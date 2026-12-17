@@ -149,6 +149,19 @@ namespace Game.Tests
             Assert.That(root.State.HasEvidence("caretaker"), Is.True);
         }
 
+        [Test]
+        public void GoingOutsideAndComingBackIsNotARide()
+        {
+            EnterChapter3();
+            foreach (string id in new[] { "former_talk", "driver", "caretaker" }) root.State.AddEvidence(id);
+            Go("sec");
+            int before = root.Ride.PlayCount;
+            Go("street");
+            Assert.That(root.State.location, Is.EqualTo("street"));
+            Go("sec");
+            Assert.That(root.Ride.PlayCount, Is.EqualTo(before));
+        }
+
         // The second half up to the cemetery gate.
         void BeRecognised()
         {

@@ -167,12 +167,23 @@ namespace Game.Tests
         // ---- gates ----
 
         [Test]
+        public void RideToTheBasementShowsB1()
+        {
+            EnterChapter2();
+            Assert.That(root.State.location, Is.EqualTo("desk"));
+            root.OpenMoveMenu();
+            Assert.That(root.MoveTo("guard"), Is.True);
+            Assert.That(root.Ride.From, Is.EqualTo("12"));
+            Assert.That(root.Ride.To, Is.EqualTo("B1"));
+        }
+
+        [Test]
         public void MailRoomOpensOnlyAfterHearingAboutTheParcel()
         {
             EnterChapter2();
             root.OpenMoveMenu();
             Assert.That(root.MoveTo("mail"), Is.False);
-            Assert.That(root.Choices.Current.Any(c => c.Label.Contains("갈 이유가 없다")), Is.True);
+            Assert.That(root.Floors.PlaceLabels.Any(l => l.Contains("갈 이유가 없다")), Is.True);
             root.MoveTo("common");
             PressToEnd();
             Read("common", "water");

@@ -423,15 +423,15 @@ namespace Game.Tests
         {
             HoldThree();
             root.OpenMoveMenu();
-            Assert.That(root.Choices.Current.Select(c => c.Label),
-                Is.EqualTo(new[] { "내 자리", "12층 공용 공간", "17층 복도 (답하지 못한 물음이 있다)" }));
+            Assert.That(root.Floors.PlaceLabels,
+                Is.EqualTo(new[] { "17층 복도 (답하지 못한 물음이 있다)", "내 자리", "12층 공용 공간" }));
             Assert.That(root.MoveTo("corr"), Is.False);
             Assert.That(root.MoveTo("common"), Is.True);
 
             AnswerQuestion("corridor");
             PressToEnd();
             root.OpenMoveMenu();
-            Assert.That(root.Choices.Current.Select(c => c.Label), Does.Contain("17층 복도"));
+            Assert.That(root.Floors.PlaceLabels, Does.Contain("17층 복도"));
             Assert.That(root.MoveTo("corr"), Is.True);
         }
 

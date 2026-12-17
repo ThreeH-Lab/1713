@@ -92,6 +92,35 @@ namespace Game.Tests
             Assert.That(data.chapter.id, Is.EqualTo(folder), "chapter.json의 id는 폴더 이름과 같아야 한다.");
         }
 
+        [TestCase("")]
+        [TestCase("17층")]
+        [TestCase("b1")]
+        public void LocationNeedsAFloor(string floor)
+        {
+            var files = Ch1Files();
+            files.locations = Replace(files.locations, @"""id"": ""desk"", ""name"": ""내 자리"", ""floor"": ""12""",
+                $@"""id"": ""desk"", ""name"": ""내 자리"", ""floor"": ""{floor}""");
+            Assert.That(Errors(files), Has.Some.StartsWith("장소 desk: floor(층)가 없거나 형식이 틀리다."));
+        }
+
+        [Test]
+        public void EveryShippedLocationHasItsFloor()
+        {
+            var expected = new Dictionary<string, string>
+            {
+                ["desk"] = "12", ["common"] = "12",
+                ["sec"] = "17", ["chair"] = "17", ["corr"] = "17", ["night"] = "17", ["room"] = "17",
+                ["advisor"] = "20", ["mail"] = "1", ["lobby"] = "1", ["guard"] = "B1",
+                ["street"] = "out", ["grave"] = "out",
+            };
+            foreach (var folder in ChapterFolders())
+                foreach (var loc in ChapterLoader.LoadFolder(Path.Combine(DataRoot, folder)).locations)
+                {
+                    Assert.That(expected.ContainsKey(loc.id), Is.True, $"{folder} {loc.id}: 층을 정하지 않은 장소다.");
+                    Assert.That(loc.floor, Is.EqualTo(expected[loc.id]), $"{folder} {loc.id}");
+                }
+        }
+
         [Test]
         public void ChaptersChainTogether()
         {

@@ -241,6 +241,7 @@ namespace Game.Core
                     string lw = $"장소 {loc.id}";
                     if (loc.name == "") Add($"{lw}: 이름이 없다.");
                     if (loc.background == "") Add($"{lw}: 배경 그림 이름이 없다.");
+                    if (!FloorRules.IsValid(loc.floor)) Add($"{lw}: floor(층)가 없거나 형식이 틀리다. \"17\", \"B1\", \"out\"처럼 적는다.");
                     CheckCondition(loc.unlock, $"{lw} unlock");
                     if (!string.IsNullOrWhiteSpace(loc.unlock) && loc.lockedLabel == "")
                         Add($"{lw}: 잠금 조건이 있으면 lockedLabel(잠긴 이유)이 있어야 한다.");

@@ -237,6 +237,7 @@ namespace Game.Core
             {
                 id = Str(o, "id", w),
                 name = Str(o, "name", w),
+                floor = Str(o, "floor", w),
                 background = Str(o, "background", w),
                 unlock = Str(o, "unlock", w),
                 lockedLabel = Str(o, "lockedLabel", w),

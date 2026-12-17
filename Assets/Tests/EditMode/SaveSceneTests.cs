@@ -56,6 +56,25 @@ namespace Game.Tests
         }
 
         [Test]
+        public void RideAfterContinueStartsFromTheSavedPlacesFloor()
+        {
+            PressToEnd();
+            root.State.SetFlag("answered_corridor");
+            root.OpenMoveMenu();
+            Assert.That(root.MoveTo("corr"), Is.True);
+            PressToEnd();
+
+            RestartGame();
+            root.ContinueGame();
+            Assert.That(root.State.location, Is.EqualTo("corr"));
+            Assert.That(root.Ride.PlayCount, Is.EqualTo(0), "이어하기는 전환 없이 그 자리에서 시작한다.");
+            root.OpenMoveMenu();
+            Assert.That(root.MoveTo("desk"), Is.True);
+            Assert.That(root.Ride.From, Is.EqualTo("17"));
+            Assert.That(root.Ride.To, Is.EqualTo("12"));
+        }
+
+        [Test]
         public void FlagsSetAtTheEndOfADialogueAreKept()
         {
             root.State.AddEvidence("note");

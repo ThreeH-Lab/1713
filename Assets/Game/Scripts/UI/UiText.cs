@@ -13,6 +13,7 @@ namespace Game.UI
         public const string ExploreCanAnswer = "수첩의 물음에 답할 수 있다. 수첩을 연다.";
         public const string MovePrompt = "어디로 갈까?";
         public const string Move = "이동";
+        public const string FloorOutside = "밖";
 
         public const string Notebook = "수첩";
         /// <summary>{0} is the number of pieces of evidence.</summary>
