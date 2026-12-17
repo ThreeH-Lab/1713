@@ -57,3 +57,6 @@ crashlytics-build.properties
 # OS
 .DS_Store
 Thumbs.db
+
+# Left at the project root by a Web build (Burst)
+/Data/

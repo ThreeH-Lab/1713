@@ -17,7 +17,26 @@ namespace Game.Core
         /// </summary>
         public const int Version = 2;
 
-        public static string DefaultPath => Path.Combine(Application.persistentDataPath, FileName);
+        /// <summary>
+        /// Whether an old save is swapped for the new one in a single step. A browser's file system
+        /// cannot do that, so there the new file is copied over the old one instead.
+        /// </summary>
+        public static bool SwapsInOneStep = Application.platform != RuntimePlatform.WebGLPlayer;
+
+        public static string DefaultPath => PathOn(Application.platform, Application.persistentDataPath);
+
+        /// <summary>
+        /// Where the save is kept. In a browser the engine's own folder is named after the page's
+        /// address, which changes with every upload, so a folder of the game's own is used there:
+        /// a tester's save then outlives a new build.
+        /// </summary>
+        public static string PathOn(RuntimePlatform platform, string persistentDataPath) =>
+            platform == RuntimePlatform.WebGLPlayer
+                ? WebFolder + "/" + FileName
+                : Path.Combine(persistentDataPath, FileName);
+
+        /// <summary>Under /idbfs, the one place a browser keeps between visits.</summary>
+        public const string WebFolder = "/idbfs/1713ho";
 
         public string FilePath { get; }
 
@@ -40,8 +59,15 @@ namespace Game.Core
                 string temp = FilePath + ".tmp";
                 File.WriteAllText(temp, JsonUtility.ToJson(state, true));
                 // In one step where the old file exists, so there is no moment without a save.
-                if (File.Exists(FilePath)) File.Replace(temp, FilePath, null);
-                else File.Move(temp, FilePath);
+                if (!File.Exists(FilePath)) File.Move(temp, FilePath);
+                else if (SwapsInOneStep) File.Replace(temp, FilePath, null);
+                else
+                {
+                    // The copy that was being written is kept until the new save is in place:
+                    // Load reads it if the game stops in between.
+                    File.Copy(temp, FilePath, true);
+                    File.Delete(temp);
+                }
             }
             catch (Exception e)
             {

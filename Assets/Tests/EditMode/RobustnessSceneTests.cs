@@ -157,6 +157,39 @@ namespace Game.Tests
         }
 
         [Test]
+        public void InABrowserTheSaveHasAPlaceOfItsOwn()
+        {
+            // The engine's folder there is named after the page's address and changes with each upload.
+            Assert.That(SaveStore.PathOn(RuntimePlatform.WebGLPlayer, "/idbfs/0123abcd"), Is.EqualTo("/idbfs/1713ho/save.json"));
+            Assert.That(SaveStore.PathOn(RuntimePlatform.WindowsPlayer, "C:/saves"), Is.EqualTo(Path.Combine("C:/saves", "save.json")));
+        }
+
+        [Test]
+        public void WhereFilesCannotBeSwappedTheNewestSaveStillWins()
+        {
+            // A browser's file system has no one-step swap. The save must work without it.
+            bool before = SaveStore.SwapsInOneStep;
+            SaveStore.SwapsInOneStep = false;
+            try
+            {
+                var store = new SaveStore(TestSavePath);
+                var state = new GameState { chapter = "ch1", location = "desk" };
+                store.Save(state);
+                state.AddEvidence("memo");
+                store.Save(state);
+                state.location = "common";
+                store.Save(state);
+
+                var found = store.Load();
+                Assert.That(found, Is.Not.Null);
+                Assert.That(found.location, Is.EqualTo("common"));
+                Assert.That(found.HasEvidence("memo"), Is.True);
+                Assert.That(File.Exists(TestSavePath + ".tmp"), Is.False, "쓰던 파일이 남으면 안 된다.");
+            }
+            finally { SaveStore.SwapsInOneStep = before; }
+        }
+
+        [Test]
         public void ABlackoutIsNotUndoneByAFlickerStillRunning()
         {
             root.Mood.Flicker();

@@ -64,6 +64,8 @@ namespace Game.UI
                 Load();
                 muted = value;
                 PlayerPrefs.SetInt(MutedKey, value ? 1 : 0);
+                // A browser tab is closed without warning: written at once, not when the game quits.
+                PlayerPrefs.Save();
                 Apply();
             }
         }
