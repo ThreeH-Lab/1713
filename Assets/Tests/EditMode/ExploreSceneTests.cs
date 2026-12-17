@@ -141,6 +141,98 @@ namespace Game.Tests
             Assert.That(root.Floors.IsVisible, Is.False);
         }
 
+        // ---- the ride between floors ----
+
+        // Opens the 17th floor the short way. In chapter 1 the desk and the common space are on 12.
+        void UnlockCorridor() => root.State.SetFlag("answered_corridor");
+
+        [Test]
+        public void SameFloorMoveHasNoRide()
+        {
+            root.OpenMoveMenu();
+            Assert.That(root.MoveTo("common"), Is.True);
+            Assert.That(root.Ride.PlayCount, Is.EqualTo(0));
+            Assert.That(root.Ride.IsPlaying, Is.False);
+        }
+
+        [Test]
+        public void RefusedMoveHasNoRide()
+        {
+            root.OpenMoveMenu();
+            Assert.That(root.MoveTo("corr"), Is.False);
+            Assert.That(root.Ride.PlayCount, Is.EqualTo(0));
+            Assert.That(root.Ride.IsPlaying, Is.False);
+        }
+
+        [Test]
+        public void MovingToAnotherFloorPlaysTheRideOverTheNewPlace()
+        {
+            UnlockCorridor();
+            root.OpenMoveMenu();
+            Assert.That(root.MoveTo("corr"), Is.True);
+            // The place has already changed: the ride is only drawn over it.
+            Assert.That(root.State.location, Is.EqualTo("corr"));
+            Assert.That(root.Floors.IsVisible, Is.False);
+            Assert.That(root.Ride.IsPlaying, Is.True);
+            Assert.That(root.Ride.From, Is.EqualTo("12"));
+            Assert.That(root.Ride.To, Is.EqualTo("17"));
+            Assert.That(root.Ride.Shown, Is.EqualTo("12"));
+            Assert.That(root.Ride.PlayCount, Is.EqualTo(1));
+        }
+
+        [Test]
+        public void RideShowsTheArrivalFloorHalfwayThenEndsByItself()
+        {
+            UnlockCorridor();
+            root.OpenMoveMenu();
+            root.MoveTo("corr");
+            root.Ride.Tick(FloorRide.Seconds * 0.4f);
+            Assert.That(root.Ride.Shown, Is.EqualTo("12"));
+            root.Ride.Tick(FloorRide.Seconds * 0.2f);
+            Assert.That(root.Ride.Shown, Is.EqualTo("17"));
+            Assert.That(root.Ride.IsPlaying, Is.True);
+            root.Ride.Tick(FloorRide.Seconds * 0.5f);
+            Assert.That(root.Ride.IsPlaying, Is.False);
+            Assert.That(root.Ride.IsVisible, Is.False);
+        }
+
+        [Test]
+        public void PressingTheRideEndsIt()
+        {
+            UnlockCorridor();
+            root.OpenMoveMenu();
+            root.MoveTo("corr");
+            Assert.That(root.Ride.IsVisible, Is.True);
+            root.Ride.Skip();
+            Assert.That(root.Ride.IsPlaying, Is.False);
+            Assert.That(root.Ride.IsVisible, Is.False);
+            Assert.That(root.State.location, Is.EqualTo("corr"));
+            // Ticks after the end change nothing.
+            root.Ride.Tick(FloorRide.Seconds);
+            Assert.That(root.Ride.IsVisible, Is.False);
+        }
+
+        [Test]
+        public void ASecondRideReplacesTheFirst()
+        {
+            UnlockCorridor();
+            root.OpenMoveMenu();
+            root.MoveTo("corr");
+            PressToEnd();
+            root.Ride.Tick(FloorRide.Seconds * 0.7f);
+
+            // Back down while the first ride is still on screen.
+            root.OpenMoveMenu();
+            Assert.That(root.MoveTo("desk"), Is.True);
+            Assert.That(root.Ride.From, Is.EqualTo("17"));
+            Assert.That(root.Ride.To, Is.EqualTo("12"));
+            Assert.That(root.Ride.Shown, Is.EqualTo("17"), "새 전환은 처음부터 다시 돈다.");
+            Assert.That(root.Ride.PlayCount, Is.EqualTo(2));
+            Assert.That(root.Ride.IsPlaying, Is.True);
+            root.Ride.Tick(FloorRide.Seconds * 1.1f);
+            Assert.That(root.Ride.IsPlaying, Is.False);
+        }
+
         [Test]
         public void CanGoBackAndForthBetweenDeskAndCommonSpace()
         {

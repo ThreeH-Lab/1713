@@ -109,6 +109,22 @@ namespace Game.Tests
             new UnityEngine.Rect(rt.anchoredPosition.x, -rt.anchoredPosition.y, rt.sizeDelta.x, rt.sizeDelta.y);
 
         [Test]
+        public void TheLiftInTheStoryIsNotARide()
+        {
+            EnterChapter4();
+            WaitForTheNight();
+            Go("lobby");
+            int before = root.Ride.PlayCount;
+            Assert.That(before, Is.GreaterThan(0), "17층에서 로비로 내려올 때는 전환이 나온다.");
+
+            // The lift she takes at night is a scene of its own: the dialogue moves her, no ride over it.
+            root.PressHotspot("elevator");
+            PressToEnd();
+            Assert.That(root.State.location, Is.EqualTo("night"));
+            Assert.That(root.Ride.PlayCount, Is.EqualTo(before));
+        }
+
+        [Test]
         public void EachPlaceOpensOnlyAfterTheOneBefore()
         {
             EnterChapter4();

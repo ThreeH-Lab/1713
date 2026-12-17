@@ -38,6 +38,7 @@ namespace Game.Core
         [SerializeField] ExploreView explore;
         [SerializeField] ChoiceBar choices;
         [SerializeField] FloorPanel floors;
+        [SerializeField] FloorRide ride;
         [SerializeField] PuzzleView puzzle;
         [SerializeField] ContradictionMark mark;
         [SerializeField] NotebookView notebook;
@@ -102,6 +103,8 @@ namespace Game.Core
         public ChoiceBar Choices => choices;
         /// <summary>The move list: the places of this chapter by floor.</summary>
         public FloorPanel Floors => floors;
+        /// <summary>The second in the lift when a move changes floors.</summary>
+        public FloorRide Ride => ride;
         public PuzzleView Puzzle => puzzle;
         /// <summary>The puzzle being solved, or null.</summary>
         public PuzzleDef CurrentPuzzle { get; private set; }
@@ -1124,6 +1127,11 @@ namespace Game.Core
             if (option == null || !option.Unlocked) return false;
             PlaySfx(SoundRules.SfxMove);
             floors.Hide();
+            // Between two floors of the building the lift is shown. It is drawn over the new place
+            // and holds nothing up. A dialogue's goTo never comes this way: its scene is its own.
+            string from = CurrentLocation != null ? CurrentLocation.floor : "";
+            string to = option.Location.floor;
+            if (FloorRules.RidesElevator(from, to)) ride.Play(FloorRules.Label(from), FloorRules.Label(to));
             EnterLocation(locationId);
             return true;
         }

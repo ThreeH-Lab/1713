@@ -582,6 +582,15 @@ namespace Game.EditorTools
             unseenDot.anchoredPosition = new Vector2(-12, -10);
             unseenDot.gameObject.SetActive(false);
 
+            // The ride between floors: over everything below the notices. A press ends it.
+            var rideVeil = MakePanel("FloorRide", canvas, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero, Night, true);
+            var rideFade = rideVeil.gameObject.AddComponent<CanvasGroup>();
+            var rideButton = rideVeil.gameObject.AddComponent<Button>();
+            rideButton.transition = Selectable.Transition.None;
+            var rideLabel = MakeText("Floor", rideVeil, bold, 260, Paper, TextAlignmentOptions.Center);
+            rideLabel.textWrappingMode = TextWrappingModes.NoWrap;
+            rideVeil.gameObject.SetActive(false);
+
             // Notice for new evidence: top of the scene area.
             var toastLayer = MakeRect("Toast", canvas, new Vector2(0.5f, 1), new Vector2(0.5f, 1), Vector2.zero, Vector2.zero);
             toastLayer.pivot = new Vector2(0.5f, 1);
@@ -800,6 +809,12 @@ namespace Game.EditorTools
             SetColor(floors, "currentFloorColor", Accent);
             SetColor(floors, "otherFloorColor", Muted);
 
+            var ride = game.AddComponent<FloorRide>();
+            Set(ride, "veil", rideVeil.gameObject);
+            Set(ride, "fade", rideFade);
+            Set(ride, "label", rideLabel);
+            UnityEventTools.AddPersistentListener(rideButton.onClick, ride.Skip);
+
             var puzzle = game.AddComponent<PuzzleView>();
             Set(puzzle, "panel", puzzlePanel.gameObject);
             Set(puzzle, "numberText", puzzleNumber);
@@ -908,6 +923,7 @@ namespace Game.EditorTools
             Set(root, "explore", explore);
             Set(root, "choices", choices);
             Set(root, "floors", floors);
+            Set(root, "ride", ride);
             Set(root, "chapterLabel", chapterLabel);
             Set(root, "locationLabel", locationLabel);
 
@@ -920,7 +936,7 @@ namespace Game.EditorTools
             {
                 if (pressable.GetComponent<HoverTint>() != null) continue;
                 // The whole screen pressed to read on is not a button: no veil over the scene, no click.
-                if (pressable.name == "PressArea" || pressable.name == "ChatPressArea") continue;
+                if (pressable.name == "PressArea" || pressable.name == "ChatPressArea" || pressable.name == "FloorRide") continue;
                 var hover = pressable.gameObject.AddComponent<HoverTint>();
                 bool large = pressable.GetComponent<QuestionCard>() != null || pressable.GetComponent<PaperCard>() != null ||
                              pressable.GetComponent<RegionButton>() != null;

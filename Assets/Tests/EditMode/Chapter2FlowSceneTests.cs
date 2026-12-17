@@ -167,6 +167,17 @@ namespace Game.Tests
         // ---- gates ----
 
         [Test]
+        public void RideToTheBasementShowsB1()
+        {
+            EnterChapter2();
+            Assert.That(root.State.location, Is.EqualTo("desk"));
+            root.OpenMoveMenu();
+            Assert.That(root.MoveTo("guard"), Is.True);
+            Assert.That(root.Ride.From, Is.EqualTo("12"));
+            Assert.That(root.Ride.To, Is.EqualTo("B1"));
+        }
+
+        [Test]
         public void MailRoomOpensOnlyAfterHearingAboutTheParcel()
         {
             EnterChapter2();
