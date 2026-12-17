@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 
 namespace Game.Core
 {
@@ -8,6 +9,17 @@ namespace Game.Core
         public bool Unlocked;
         /// <summary>Text for the list. A locked place shows its reason: "17층 복도 (단서 부족)".</summary>
         public string Label;
+    }
+
+    /// <summary>One floor of the move list with the places on it.</summary>
+    public sealed class FloorRow
+    {
+        public string Floor;
+        /// <summary>The floor's name tag: "17", "B1", "밖".</summary>
+        public string Label;
+        /// <summary>True for the floor the player is on.</summary>
+        public bool Current;
+        public List<MoveOption> Options = new List<MoveOption>();
     }
 
     /// <summary>Rules of the explore screen that depend only on data and state.</summary>
@@ -42,6 +54,30 @@ namespace Game.Core
                 });
             }
             return options;
+        }
+
+        /// <summary>
+        /// The move list by floor, top floor first. Places on a floor keep their data order.
+        /// </summary>
+        public static List<FloorRow> MoveFloors(ChapterData data, GameState state)
+        {
+            var rows = new List<FloorRow>();
+            foreach (var option in MoveOptions(data, state))
+            {
+                string floor = option.Location.floor ?? "";
+                var row = rows.Find(r => r.Floor == floor);
+                if (row == null)
+                {
+                    row = new FloorRow { Floor = floor, Label = FloorRules.Label(floor) };
+                    rows.Add(row);
+                }
+                row.Options.Add(option);
+                if (option.Location.id == state.location) row.Current = true;
+            }
+            // A stable sort: floors of the same rank stay in the order they first appear.
+            return rows.Select((row, index) => (row, index))
+                .OrderBy(x => FloorRules.Rank(x.row.Floor)).ThenBy(x => x.index)
+                .Select(x => x.row).ToList();
         }
 
         /// <summary>

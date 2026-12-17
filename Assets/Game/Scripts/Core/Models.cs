@@ -113,6 +113,8 @@ namespace Game.Core
     {
         public string id = "";
         public string name = "";
+        /// <summary>Where in the building: "17", "B1", or "out" for outside. See FloorRules.</summary>
+        public string floor = "";
         public string background = "";
         public string unlock = "";
         public string lockedLabel = "";
