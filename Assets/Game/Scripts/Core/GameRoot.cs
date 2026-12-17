@@ -966,7 +966,7 @@ namespace Game.Core
             CloseNotebook();
             var stage = CurrentStage;
 
-            if (CurrentStatement.contradiction != evidenceId)
+            if (!CurrentStatement.Contradicts(evidenceId))
             {
                 PlaySfx(SoundRules.SfxWrong);
                 if (stage.wrongEvidence != "") PlayDialogue(stage.wrongEvidence, ShowStatement);

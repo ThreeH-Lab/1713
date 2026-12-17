@@ -559,6 +559,8 @@ namespace Game.Core
                             if (st.text == "") Add($"{sw}: 본문이 빈 문장이 있다.");
                             NeedDialogue(st.press, $"{sw} press");
                             if (st.contradiction != "") NeedEvidence(st.contradiction, $"{sw} contradiction");
+                            foreach (string other in st.also) NeedEvidence(other, $"{sw} also");
+                            if (st.contradiction == "" && st.also.Count > 0) Add($"{sw}: 모순이 없는 문장에 also가 있다.");
                         }
                     }
                 }
@@ -719,7 +721,7 @@ namespace Game.Core
                             foreach (var st in stage.statements) Play(r, st.press, skipOptional);
                             Play(r, stage.wrongEvidence, skipOptional);
                             // Later stages open only after this one is won.
-                            if (!stage.statements.Any(st => st.contradiction != "" && r.evidence.Contains(st.contradiction)))
+                            if (!stage.statements.Any(st => r.evidence.Any(st.Contradicts)))
                                 break;
                             Play(r, stage.win, skipOptional);
                         }

@@ -294,7 +294,9 @@ namespace Game.Tests
             // The memo and directive 「나」 are Haewon's: her signature ends in a dot, it does not rise.
             var hand = ChapterLoader.LoadFolder(Path.Combine(DataRoot, "ch1")).FindQuestion("hand");
             Assert.That(hand.scene.lines.Any(l => l.text.Contains("올려 긋는")), Is.False);
-            Assert.That(hand.scene.lines.Any(l => l.text == "글자가 누운 각도가 같다. 서명 끝을 점으로 찍는 버릇도 같다."), Is.True);
+            Assert.That(hand.scene.lines.Any(l => l.text == "서명 끝을 점으로 찍는 버릇이 같다. 획을 위로 올려 긋지 않는다."), Is.True);
+            // The pictures differ only in how the signature ends: nothing may say the letters lean.
+            Assert.That(hand.scene.lines.Any(l => l.text.Contains("누운") || l.text.Contains("누워")), Is.False);
         }
     }
 }

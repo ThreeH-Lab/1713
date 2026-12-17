@@ -467,12 +467,14 @@ namespace Game.Core
                 foreach (object sn in Arr(Get(s, "statements"), w + " statements"))
                 {
                     var st = Obj(sn, w + " statements");
-                    stage.statements.Add(new StatementDef
+                    var statement = new StatementDef
                     {
                         text = Str(st, "text", w),
                         press = Str(st, "press", w),
                         contradiction = Str(st, "contradiction", w),
-                    });
+                    };
+                    foreach (object a in Arr(Get(st, "also"), w + " also")) statement.also.Add(AsString(a, w + " also"));
+                    stage.statements.Add(statement);
                 }
                 def.stages.Add(stage);
             }

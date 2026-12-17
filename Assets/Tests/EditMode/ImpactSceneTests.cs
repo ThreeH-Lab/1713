@@ -25,6 +25,29 @@ namespace Game.Tests
         }
 
         [Test]
+        public void AStatementCanBeExposedByMoreThanOnePieceOfEvidence()
+        {
+            HoldMemoAndOrder();
+            root.OpenMoveMenu();
+            root.MoveTo("common");
+            root.PressHotspot("senior");
+            PressToEnd();
+            Assert.That(root.Mode, Is.EqualTo(GameMode.Confront));
+
+            var stage = root.CurrentConfront.stages[0];
+            int at = stage.statements.FindIndex(s => s.contradiction != "");
+            // Another thing the player holds says the same: it has to be taken as well.
+            string other = stage.statements[at].contradiction == "memo" ? "order" : "memo";
+            stage.statements[at].also.Add(other);
+            for (int i = 0; i < at; i++) root.NextStatement();
+            int jolts = root.Impact.PlayCount;
+            root.PresentEvidence(other);
+
+            Assert.That(root.Mark.IsPlaying, Is.True, "같은 것을 말해 주는 다른 증거도 받아들여야 한다.");
+            Assert.That(root.Impact.PlayCount, Is.EqualTo(jolts + 1));
+        }
+
+        [Test]
         public void CatchingAContradictionJoltsTheScreenAndChangesTheFace()
         {
             HoldMemoAndOrder();

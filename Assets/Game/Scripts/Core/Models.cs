@@ -408,5 +408,10 @@ namespace Game.Core
         public string press = "";
         /// <summary>Evidence id that exposes this statement. Empty when there is none.</summary>
         public string contradiction = "";
+        /// <summary>Other evidence that exposes it just as well. The player is never told "no" for a right answer.</summary>
+        public List<string> also = new List<string>();
+
+        public bool Contradicts(string evidenceId) =>
+            contradiction != "" && (contradiction == evidenceId || also.Contains(evidenceId));
     }
 }

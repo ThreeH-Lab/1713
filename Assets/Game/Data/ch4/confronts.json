@@ -13,7 +13,7 @@
         "win": "c_advisor_win1" },
       { "statements": [
           { "text": "수사는 절차대로 했네. 신원도 절차대로 확인했고.",
-            "press": "c_advisor_press21", "contradiction": "sister" },
+            "press": "c_advisor_press21", "contradiction": "sister", "also": ["files"] },
           { "text": "원인은 아이들 불장난으로 정리됐네. 기록이 그래.",
             "press": "c_advisor_press22" },
           { "text": "다 끝난 일이야. 시효도 지났고.",

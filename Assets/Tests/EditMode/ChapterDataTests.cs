@@ -217,6 +217,8 @@ namespace Game.Tests
             Assert.That(confront.stages.Count, Is.EqualTo(2));
             Assert.That(confront.stages[0].statements.Single(s => s.contradiction != "").contradiction, Is.EqualTo("files"));
             Assert.That(confront.stages[1].statements.Single(s => s.contradiction != "").contradiction, Is.EqualTo("sister"));
+            // The father's files say the same thing as the grave: either is taken.
+            Assert.That(confront.stages[1].statements.Single(s => s.contradiction != "").also, Is.EqualTo(new[] { "files" }));
 
             // The only ending that can be seen here is a card, and the game comes back from it.
             Assert.That(data.chapter.endings.Select(e => e.id), Is.EqualTo(new[] { "dropout" }));
