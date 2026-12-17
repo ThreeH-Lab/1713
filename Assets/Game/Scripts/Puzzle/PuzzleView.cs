@@ -37,10 +37,11 @@ namespace Game.Puzzle
             return board != null && board.Supports(puzzle);
         }
 
-        public void Show(PuzzleDef puzzle, Action<PuzzleAnswer> answered)
+        public void Show(PuzzleDef puzzle, Action<PuzzleAnswer> answered, Action progressed = null)
         {
             Hide();
             active = BoardFor(puzzle);
+            active.Progressed = progressed;
             numberText.text = string.Format(UiText.PuzzleNumber, puzzle.number);
             titleText.text = puzzle.title;
             panel.SetActive(true);

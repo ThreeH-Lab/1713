@@ -369,6 +369,20 @@ namespace Game.Core
                 }
                 def.papers.Add(sheet);
             }
+            foreach (object n in Arr(Get(o, "spots"), w + " spots"))
+            {
+                var s = Obj(n, w + " spots");
+                var spot = new SpotDef();
+                foreach (object rn in Arr(Get(s, "rects"), w + " spots rects"))
+                {
+                    var numbers = Arr(rn, w + " spots rects");
+                    var rect = new float[numbers.Count];
+                    for (int i = 0; i < numbers.Count; i++)
+                        rect[i] = numbers[i] is double d ? (float)d : throw new DataException($"{w}: rects에는 숫자만 올 수 있다.");
+                    spot.rects.Add(rect);
+                }
+                def.spots.Add(spot);
+            }
             foreach (object n in Arr(Get(o, "reference"), w + " reference"))
             {
                 var p = Obj(n, w + " reference");

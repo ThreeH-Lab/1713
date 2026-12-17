@@ -104,7 +104,13 @@ namespace Game.Tests
         {
             Assert.That(root.Mode, Is.EqualTo(GameMode.Puzzle), "열린 퍼즐이 없다.");
             var puzzle = root.CurrentPuzzle;
-            if (puzzle.type == PuzzleDef.EnterNumber)
+            if (puzzle.type == PuzzleDef.FindDifferences)
+            {
+                var differences = root.Puzzle.Board<FindDifferencesBoard>();
+                foreach (var spot in puzzle.spots)
+                    differences.Press(spot.rects[0][0] + spot.rects[0][2] / 2f, spot.rects[0][1] + spot.rects[0][3] / 2f);
+            }
+            else if (puzzle.type == PuzzleDef.EnterNumber)
             {
                 var number = root.Puzzle.Board<EnterNumberBoard>();
                 while (number.Entry != "") number.Erase();

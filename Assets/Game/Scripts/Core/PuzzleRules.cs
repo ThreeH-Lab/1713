@@ -36,6 +36,19 @@ namespace Game.Core
             !string.IsNullOrEmpty(own) ? own : puzzle.wrong;
 
         /// <summary>
+        /// find_differences: which difference lies under this point of the picture, or -1 when the
+        /// two pictures agree there. x runs from the left edge and y from the top, both 0 to 1.
+        /// </summary>
+        public static int SpotAt(PuzzleDef puzzle, float x, float y)
+        {
+            for (int i = 0; i < puzzle.spots.Count; i++)
+                foreach (var rect in puzzle.spots[i].rects)
+                    if (rect.Length == 4 && x >= rect[0] && x <= rect[0] + rect[2] && y >= rect[1] && y <= rect[1] + rect[3])
+                        return i;
+            return -1;
+        }
+
+        /// <summary>
         /// enter_number: what the entry reads after one more digit is pressed. No more digits than
         /// the puzzle allows, and no zero in front of another digit.
         /// </summary>

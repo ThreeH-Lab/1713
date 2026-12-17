@@ -19,6 +19,12 @@ namespace Game.Puzzle
 
         public abstract void Show(PuzzleDef puzzle, Action<PuzzleAnswer> answered);
 
+        /// <summary>
+        /// Called when the player gets part of the way: one of several things found. The frame
+        /// answers with a sound and a word. Set by PuzzleView; a board with one answer never calls it.
+        /// </summary>
+        public Action Progressed;
+
         public abstract void Hide();
     }
 }

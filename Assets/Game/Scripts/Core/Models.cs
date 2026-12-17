@@ -246,6 +246,7 @@ namespace Game.Core
         public const string FillBlanks = "fill_blanks";
         public const string EnterNumber = "enter_number";
         public const string PickPart = "pick_part";
+        public const string FindDifferences = "find_differences";
 
         public string id = "";
         public int number;
@@ -283,7 +284,19 @@ namespace Game.Core
         public int digits;
         /// <summary>The sheets whose parts can be pressed (pick_part). Reference papers are in "reference".</summary>
         public List<PaperDef> papers = new List<PaperDef>();
+        /// <summary>The places where the pressable picture differs from the one beside it (find_differences).</summary>
+        public List<SpotDef> spots = new List<SpotDef>();
         public List<string> hints = new List<string>();
+    }
+
+    /// <summary>
+    /// One difference between two pictures. Usually one place; a thing that has moved leaves two,
+    /// where it was and where it is, and pressing either finds it.
+    /// </summary>
+    public sealed class SpotDef
+    {
+        /// <summary>Each is left, top, width, height as fractions of the picture that is pressed.</summary>
+        public List<float[]> rects = new List<float[]>();
     }
 
     public sealed class PairDef

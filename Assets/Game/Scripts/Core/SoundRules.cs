@@ -14,6 +14,8 @@ namespace Game.Core
         public const string SfxWrong = "sfx_wrong";
         public const string SfxContradiction = "sfx_contradiction";
         public const string SfxMove = "sfx_move";
+        /// <summary>One of several things found on a puzzle board.</summary>
+        public const string SfxFind = "sfx_find";
 
         /// <summary>
         /// The music to play now. "" means silence, null means leave whatever is playing.

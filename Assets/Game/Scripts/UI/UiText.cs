@@ -35,6 +35,8 @@ namespace Game.UI
         public const string Later = "나중에 푼다";
         /// <summary>Takes back the last digit on the number pad.</summary>
         public const string Erase = "지움";
+        /// <summary>Said when one difference is found and more are left. How many is not said.</summary>
+        public const string DifferenceFound = "찾았다. 다른 곳이 더 있다.";
 
         /// <summary>{0} is who is being questioned, {1} the statement's number, {2} how many there are.</summary>
         public const string StatementTag = "{0}의 말 {1}/{2}";

@@ -367,8 +367,8 @@ namespace Game.Tests
         public void CatchesANumberThatDoesNotFitItsDigits()
         {
             var f = Ch1Files();
-            f.puzzles = Replace(f.puzzles, "\"answer\": 3,", "\"answer\": 300,");
-            AssertHasError(f, "퍼즐 p03: 정답 300이 2자리에 들어가지 않는다");
+            f.puzzles = Replace(f.puzzles, "\"answer\": 380,", "\"answer\": 38000,");
+            AssertHasError(f, "퍼즐 p02: 정답 38000이 4자리에 들어가지 않는다");
         }
 
         [Test]
@@ -384,9 +384,9 @@ namespace Game.Tests
         public void ChapterOnePuzzlesDoNotSayHowToSolveThem()
         {
             var data = ChapterLoader.LoadFolder(Path.Combine(DataRoot, "ch1"));
-            Assert.That(data.puzzles.Select(p => p.type), Is.EqualTo(new[] { PuzzleDef.PickPart, PuzzleDef.EnterNumber, PuzzleDef.EnterNumber }));
+            Assert.That(data.puzzles.Select(p => p.type), Is.EqualTo(new[] { PuzzleDef.PickPart, PuzzleDef.EnterNumber, PuzzleDef.FindDifferences }));
             Assert.That(data.FindPuzzle("p02").answer, Is.EqualTo(380));
-            Assert.That(data.FindPuzzle("p03").answer, Is.EqualTo(3));
+            Assert.That(data.FindPuzzle("p03").spots.Count, Is.EqualTo(5));
             foreach (var p in data.puzzles)
             {
                 Assert.That(p.hints.Count, Is.EqualTo(3), p.id + ": 힌트는 세 단계다.");
@@ -467,6 +467,23 @@ namespace Game.Tests
             Assert.That(data.FindEvidence("plan").desc, Does.Not.Contain("방 하나"));
             Assert.That(data.FindLocation("corr").unlock, Is.EqualTo("flag:answered_corridor"));
             Assert.That(data.FindLocation("corr").lockedLabel, Is.EqualTo("답하지 못한 물음이 있다"));
+        }
+
+        [Test]
+        public void CatchesDifferencesThatShareAPlace()
+        {
+            var f = Ch1Files();
+            f.puzzles = Replace(f.puzzles, "[0.276, 0.47, 0.06, 0.12]", "[0.20, 0.47, 0.06, 0.12]");
+            AssertHasError(f, "퍼즐 p03: 다른 곳의 자리가 서로 겹친다");
+        }
+
+        [Test]
+        public void TheFloorPlanDoesNotNameTheHiddenRoomAsAConclusion()
+        {
+            var data = ChapterLoader.LoadFolder(Path.Combine(DataRoot, "ch1"));
+            // The plan says what is on paper: a room below, a wall above. What that means is the player's to say.
+            Assert.That(data.FindEvidence("plan").desc, Does.Contain("1613호").And.Contain("3m"));
+            Assert.That(data.FindEvidence("plan").desc, Does.Not.Contain("방이 있다").And.Not.Contain("숨"));
         }
     }
 }

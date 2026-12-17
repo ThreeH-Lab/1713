@@ -46,6 +46,7 @@
 |---|---|---|
 | `sfx_evidence` | 수첩에 증거를 적을 때 | 연필로 종이에 짧게 긋는 소리, 또는 수첩을 덮는 소리 |
 | `sfx_solved` | 퍼즐을 풀었을 때 | 피아노 두세 음이 위로 올라간다. 짧고 작다 |
+| `sfx_find` | 퍼즐에서 여럿 가운데 하나를 찾았을 때 (2026-12-17 더함. 파일이 아직 없어 조용하다) | 펜이 종이를 긋는 소리에 낮은 음 하나. 아주 짧다. 여러 번 들어도 거슬리지 않게 |
 | `sfx_wrong` | 퍼즐을 틀렸을 때, 추궁에서 맞지 않는 증거를 냈을 때 | 낮은 한 음. 벌주는 소리가 아니라 "아니다" 정도 |
 | `sfx_contradiction` | 추궁에서 모순을 짚었을 때 | 도장을 찍는 소리처럼 짧고 단단한 한 번. 길게 끌지 않는다 |
 | `sfx_move` | 장소를 옮길 때 | 엘리베이터 도착음 한 번, 또는 문 여닫는 소리 |
@@ -164,6 +165,7 @@ The same gentle piano waltz as a lonely solo piano piece, now in D major and no 
 |---|---|
 | `sfx_evidence` | `A quick pencil stroke on notebook paper followed by a tiny soft bell ting. Dry, close, 0.5 seconds. UI sound for writing a clue into a notebook.` |
 | `sfx_solved` | `Three soft vibraphone notes rising quickly, gentle and satisfying, short tail. 1 second. UI sound for solving a puzzle. Not a fanfare.` |
+| `sfx_find` | `A felt-tip pen drawing one quick stroke on paper, with a single low soft vibraphone note under it. 0.5 seconds. UI sound for finding one of several things. Quiet, pleasant when heard five times in a row.` |
 | `sfx_wrong` | `One low plucked double bass note, slightly flat, soft. 0.5 seconds. UI sound for a wrong answer: a quiet "no", not a buzzer, not punishing.` |
 | `sfx_contradiction` | `A single hard rubber stamp hitting a wooden desk, with a short sharp string stab on top. Dry, punchy, 0.6 seconds. The moment a lie is caught.` |
 | `sfx_move` | `A soft two-tone office elevator arrival chime, clean and polite. 1 second.` |

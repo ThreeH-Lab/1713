@@ -747,7 +747,7 @@ namespace Game.Core
             CurrentPuzzle = def;
             hintsShown = 0;
             explore.Hide();
-            puzzle.Show(def, AnswerPuzzle);
+            puzzle.Show(def, AnswerPuzzle, PuzzleProgressed);
             dialogue.View.ShowPrompt(def.question);
             choices.Show(new[] { new Choice(UiText.Later, LeavePuzzle), new Choice(UiText.Hint, ShowPuzzleHint) });
         }
@@ -773,6 +773,15 @@ namespace Game.Core
             CurrentPuzzle = null;
             puzzle.Hide();
             ShowExplore();
+        }
+
+        // Part of the way there: one of several things found. A small jolt and a sound; the board stays open.
+        void PuzzleProgressed()
+        {
+            if (Mode != GameMode.Puzzle) return;
+            PlaySfx(SoundRules.SfxFind);
+            if (impact != null) impact.Play(0.3f);
+            dialogue.View.ShowPrompt(UiText.DifferenceFound, CurrentPuzzle.question);
         }
 
         // A wrong answer only says why and leaves the board open. A right one plays the solved dialogue.

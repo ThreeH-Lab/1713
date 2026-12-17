@@ -35,6 +35,10 @@ namespace Game.EditorTools
             // Haewon's hand: the signature ends flat, with a dot.
             WriteSheet("p01_b", true);
             WritePlan("p03_plan");
+            // Puzzle 03: the floor below and the 17th floor, to be told apart. The 16th is drawn
+            // flipped left to right, as a sheet copied from its back.
+            WriteFloor("p03_floor16", 16, true);
+            WriteFloor("p03_floor17", 17, false);
             AssetDatabase.Refresh();
             Debug.Log("[Setup] Placeholder art built.");
         }
@@ -140,6 +144,120 @@ namespace Game.EditorTools
             }
         }
 
+        // One floor of the head office as a plan. The two floors are the same building, so they
+        // agree in everything but five things: the end of the corridor (a room on 16, a wall on
+        // 17), where the camera hangs, a pillar, a window and a door. puzzles.json marks the
+        // same five places on the 17th floor's plan; the fractions here are what it copies.
+        static void WriteFloor(string name, int floor, bool mirrored)
+        {
+            var regular = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>("Assets/Game/Fonts/Pretendard-Regular SDF.asset");
+            var bold = AssetDatabase.LoadAssetAtPath<TMP_FontAsset>("Assets/Game/Fonts/Pretendard-Bold SDF.asset");
+            if (regular == null || bold == null) throw new Exception("Font assets missing. Run Build Fonts And Title Scene first.");
+            bool top17 = floor == 17;
+
+            var target = new RenderTexture(PlanWidth, PlanHeight, 24);
+            var camGo = new GameObject("PlanCamera") { hideFlags = HideFlags.HideAndDontSave };
+            var canvasGo = new GameObject("PlanCanvas", typeof(Canvas)) { hideFlags = HideFlags.HideAndDontSave };
+            try
+            {
+                var cam = camGo.AddComponent<Camera>();
+                cam.orthographic = true;
+                cam.clearFlags = CameraClearFlags.SolidColor;
+                cam.backgroundColor = Sheet;
+                cam.transform.position = new Vector3(0, 0, -10);
+                cam.targetTexture = target;
+
+                var canvas = canvasGo.GetComponent<Canvas>();
+                canvas.renderMode = RenderMode.ScreenSpaceCamera;
+                canvas.worldCamera = cam;
+                canvas.planeDistance = 5;
+                var root = canvasGo.transform;
+
+                Color room = new Color32(0xEF, 0xE8, 0xD6, 0xFF);
+                Color core = new Color32(0xD5, 0xDD, 0xE2, 0xFF);
+                Color hall = new Color32(0xFB, 0xF8, 0xEE, 0xFF);
+                Color wall = new Color32(0x3A, 0x40, 0x4C, 0xFF);
+                Color glass = new Color32(0x4F, 0x86, 0xB8, 0xFF);
+                Color door = new Color32(0xA8, 0x6B, 0x32, 0xFF);
+
+                // Everything is placed by its left edge; a flipped sheet places it from the right instead.
+                float X(float left, float width) => mirrored ? 1f - left - width : left;
+
+                const float rowTop = 0.24f, rowHeight = 0.22f, corridorTop = 0.46f, corridorHeight = 0.14f;
+                const float rowBottom = corridorTop + corridorHeight, cell = 0.12f, first = 0.17f, end = 0.89f, endWidth = 0.06f;
+
+                Label(Area(root, 0.05f, 0.015f, 0.30f, 0.10f), floor + "층 평면도", bold, 40);
+
+                // Lift and stairs.
+                Label(Box(root, X(0.05f, cell), rowTop, cell, 0.29f, core), "승강기", regular, 28);
+                Label(Box(root, X(0.05f, cell), rowTop + 0.29f, cell, 0.29f, core), "계단", regular, 28);
+
+                Box(root, X(first, end - first), corridorTop, end - first, corridorHeight, hall);
+                for (int i = 0; i < 6; i++)
+                {
+                    float left = first + cell * i;
+                    Label(Box(root, X(left, cell), rowTop, cell, rowHeight, room), (floor * 100 + 1 + i).ToString(), regular, 32);
+                    Label(Box(root, X(left, cell), rowBottom, cell, rowHeight, room), (floor * 100 + 7 + i).ToString(), regular, 32);
+
+                    // A window in the outer wall of every room. On 17, room 1704 has none.
+                    const float pane = 0.06f, paneThick = 0.014f;
+                    if (!(top17 && i == 3))
+                        Fill(root, X(left + (cell - pane) / 2f, pane), rowTop - paneThick / 2f, pane, paneThick, glass);
+                    Fill(root, X(left + (cell - pane) / 2f, pane), rowBottom + rowHeight - paneThick / 2f, pane, paneThick, glass);
+
+                    // A door onto the corridor near the lift side of each room. On 17, room 1709's is at the far side.
+                    const float leaf = 0.03f, leafThick = 0.016f;
+                    Fill(root, X(left + 0.015f, leaf), corridorTop - leafThick / 2f, leaf, leafThick, door);
+                    float bottomDoor = top17 && i == 2 ? cell - 0.015f - leaf : 0.015f;
+                    Fill(root, X(left + bottomDoor, leaf), rowBottom - leafThick / 2f, leaf, leafThick, door);
+                }
+
+                // The end of the corridor: a small room on 16, solid wall on 17.
+                if (top17) Box(root, X(end, endWidth), rowTop, endWidth, rowHeight * 2 + corridorHeight, wall);
+                else
+                {
+                    Label(Box(root, X(end, endWidth), rowTop, endWidth, rowHeight * 2 + corridorHeight, room), "1613", regular, 26);
+                    Fill(root, X(end - 0.004f, 0.008f), corridorTop + 0.045f, 0.008f, 0.05f, door);
+                }
+
+                // The camera: at the far end looking down the corridor on 16, by the lift on 17.
+                float camLeft = top17 ? first + 0.008f : end - 0.008f - 0.04f;
+                Label(Box(root, X(camLeft, 0.04f), corridorTop + 0.03f, 0.04f, 0.08f, Ink), "CAM", bold, 17, Sheet);
+
+                // A pillar in the corridor, on 17 only.
+                if (top17) Fill(root, X(0.30f, 0.012f), corridorTop + 0.055f, 0.012f, 0.03f, Ink);
+
+                // Measurement line over the whole building, with a tick at each end.
+                Fill(root, 0.05f, 0.165f, 0.90f, 0.006f, Ink);
+                Fill(root, 0.05f, 0.14f, 0.003f, 0.056f, Ink);
+                Fill(root, 0.947f, 0.14f, 0.003f, 0.056f, Ink);
+                Label(Area(root, 0.40f, 0.03f, 0.20f, 0.11f), "45m", bold, 34);
+
+                // Widths under each bay. The end of 16 is 3m wide; the plan of 17 gives no width there.
+                const float dimTop = 0.84f, dimHeight = 0.09f;
+                Label(Area(root, X(0.05f, cell), dimTop, cell, dimHeight), "6m", regular, 26);
+                for (int i = 0; i < 6; i++) Label(Area(root, X(first + cell * i, cell), dimTop, cell, dimHeight), "6m", regular, 26);
+                if (!top17) Label(Area(root, X(end, endWidth), dimTop, endWidth, dimHeight), "3m", regular, 26);
+
+                Canvas.ForceUpdateCanvases();
+                cam.Render();
+                RenderTexture.active = target;
+                var texture = new Texture2D(PlanWidth, PlanHeight, TextureFormat.RGBA32, false);
+                texture.ReadPixels(new Rect(0, 0, PlanWidth, PlanHeight), 0, 0);
+                texture.Apply();
+                RenderTexture.active = null;
+                cam.targetTexture = null;
+                SaveSprite(name, texture);
+            }
+            finally
+            {
+                UnityEngine.Object.DestroyImmediate(canvasGo);
+                UnityEngine.Object.DestroyImmediate(camGo);
+                target.Release();
+                UnityEngine.Object.DestroyImmediate(target);
+            }
+        }
+
         // left, top, width, height as fractions of the picture.
         static RectTransform Area(Transform parent, float left, float top, float width, float height)
         {
@@ -170,13 +288,16 @@ namespace Game.EditorTools
             return inside;
         }
 
-        static void Label(RectTransform area, string text, TMP_FontAsset font, float size)
+        static void Label(RectTransform area, string text, TMP_FontAsset font, float size) =>
+            Label(area, text, font, size, Ink);
+
+        static void Label(RectTransform area, string text, TMP_FontAsset font, float size, Color color)
         {
             var rt = Area(area, 0, 0, 1, 1);
             var label = rt.gameObject.AddComponent<TextMeshProUGUI>();
             label.font = font;
             label.fontSize = size;
-            label.color = Ink;
+            label.color = color;
             label.alignment = TextAlignmentOptions.Center;
             label.textWrappingMode = TextWrappingModes.NoWrap;
             label.text = text;

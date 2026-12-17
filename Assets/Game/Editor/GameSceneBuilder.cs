@@ -265,6 +265,53 @@ namespace Game.EditorTools
             Set(enterNumber, "confirmGroup", confirmKey.gameObject.AddComponent<CanvasGroup>());
             numberContent.gameObject.SetActive(false);
 
+            // find_differences: two pictures side by side, a row of marks over them. The second is pressed.
+            var diffContent = MakeRect("FindDifferences", puzzlePanel, Vector2.zero, Vector2.one, Vector2.zero, new Vector2(0, -PuzzleHeader));
+            var tallyRow = MakeRect("Tally", diffContent, new Vector2(0.5f, 1), new Vector2(0.5f, 1), Vector2.zero, Vector2.zero);
+            tallyRow.pivot = new Vector2(0.5f, 1);
+            tallyRow.sizeDelta = new Vector2(600, 30);
+            tallyRow.anchoredPosition = new Vector2(0, -34);
+            var tallyLayout = tallyRow.gameObject.AddComponent<HorizontalLayoutGroup>();
+            tallyLayout.childAlignment = TextAnchor.MiddleCenter;
+            tallyLayout.spacing = 16;
+            tallyLayout.childControlWidth = false;
+            tallyLayout.childControlHeight = false;
+            tallyLayout.childForceExpandWidth = false;
+            tallyLayout.childForceExpandHeight = false;
+            var tallyMark = MakePanel("MarkTemplate", tallyRow, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.zero, Line);
+            tallyMark.sizeDelta = new Vector2(26, 26);
+            tallyMark.gameObject.SetActive(false);
+
+            // The plans are 1400 x 600. Two of them fit across the screen at 900 wide.
+            var diffSize = new Vector2(916, 402);
+            var diffFirst = MakePanel("First", diffContent, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.zero, Line);
+            diffFirst.sizeDelta = diffSize;
+            diffFirst.anchoredPosition = new Vector2(-474, -30);
+            var diffFirstPicture = MakeArtSlot("Picture", diffFirst, catalog, 30);
+            Stretch((RectTransform)diffFirstPicture.transform, 8, 8, 8, 8);
+            // The one that is pressed carries the amber frame.
+            var diffSecond = MakePanel("Second", diffContent, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, Vector2.zero, Accent);
+            diffSecond.sizeDelta = diffSize;
+            diffSecond.anchoredPosition = new Vector2(474, -30);
+            var diffSecondPicture = MakeArtSlot("Picture", diffSecond, catalog, 30);
+            Stretch((RectTransform)diffSecondPicture.transform, 8, 8, 8, 8);
+            diffSecondPicture.GetComponent<Image>().raycastTarget = true;
+            var ringLayer = MakeRect("Rings", diffSecond, Vector2.zero, Vector2.one, new Vector2(8, 8), new Vector2(-8, -8));
+            var ring = MakeRing(ringLayer);
+
+            var findDifferences = diffContent.gameObject.AddComponent<FindDifferencesBoard>();
+            Set(findDifferences, "content", diffContent.gameObject);
+            Set(findDifferences, "first", diffFirstPicture);
+            Set(findDifferences, "second", diffSecondPicture);
+            Set(findDifferences, "layer", ringLayer);
+            Set(findDifferences, "ringTemplate", ring.gameObject);
+            Set(findDifferences, "tally", tallyRow);
+            Set(findDifferences, "tallyTemplate", tallyMark.GetComponent<Image>());
+            SetColor(findDifferences, "foundColor", RedPen);
+            SetColor(findDifferences, "openColor", Line);
+            Set(diffSecondPicture.gameObject.AddComponent<PicturePress>(), "board", findDifferences);
+            diffContent.gameObject.SetActive(false);
+
             // pick_part: sheets side by side, each divided into parts that can be pressed.
             var partContent = MakeRect("PickPart", puzzlePanel, Vector2.zero, Vector2.one, new Vector2(40, 24), new Vector2(-40, -(PuzzleHeader + 6)));
             var partRowLayout = partContent.gameObject.AddComponent<HorizontalLayoutGroup>();
@@ -722,7 +769,7 @@ namespace Game.EditorTools
             Set(puzzle, "panel", puzzlePanel.gameObject);
             Set(puzzle, "numberText", puzzleNumber);
             Set(puzzle, "titleText", puzzleTitle);
-            SetList(puzzle, "boards", pickOne, spotRegion, orderCards, matchPairs, fillBlanks, enterNumber, pickPart);
+            SetList(puzzle, "boards", pickOne, spotRegion, orderCards, matchPairs, fillBlanks, enterNumber, pickPart, findDifferences);
 
             var mark = game.AddComponent<ContradictionMark>();
             Set(mark, "layer", markLayer);
@@ -1140,6 +1187,20 @@ namespace Game.EditorTools
             return region;
         }
 
+        // A red pen box around something found on a picture: four strokes, set a little askew as a hand draws.
+        static RectTransform MakeRing(Transform parent)
+        {
+            var rt = MakeRect("RingTemplate", parent, Vector2.zero, Vector2.zero, Vector2.zero, Vector2.zero);
+            rt.localRotation = Quaternion.Euler(0, 0, -1.5f);
+            const float pen = 5f;
+            MakePanel("Top", rt, new Vector2(0, 1), new Vector2(1, 1), new Vector2(0, -pen), Vector2.zero, RedPen).GetComponent<Image>().sprite = null;
+            MakePanel("Bottom", rt, new Vector2(0, 0), new Vector2(1, 0), Vector2.zero, new Vector2(0, pen), RedPen).GetComponent<Image>().sprite = null;
+            MakePanel("Left", rt, new Vector2(0, 0), new Vector2(0, 1), Vector2.zero, new Vector2(pen, 0), RedPen).GetComponent<Image>().sprite = null;
+            MakePanel("Right", rt, new Vector2(1, 0), new Vector2(1, 1), new Vector2(-pen, 0), Vector2.zero, RedPen).GetComponent<Image>().sprite = null;
+            rt.gameObject.SetActive(false);
+            return rt;
+        }
+
         // One key of the number pad.
         static Button MakeKey(Transform parent, string text, Color fill, Color ink)
         {
@@ -1462,6 +1523,18 @@ namespace Game.EditorTools
                 else if (step == "hint") root.ShowPuzzleHint();
                 else if (step.StartsWith("digit:")) root.Puzzle.Board<EnterNumberBoard>().PressDigit(int.Parse(step.Substring(6)));
                 else if (step == "confirm") root.Puzzle.Board<EnterNumberBoard>().Confirm();
+                else if (step.StartsWith("spot:"))
+                {
+                    // spot:index finds that difference; spot:x,y presses that point of the picture.
+                    string[] at = step.Substring(5).Split(',');
+                    var differences = root.Puzzle.Board<FindDifferencesBoard>();
+                    if (at.Length == 1)
+                    {
+                        var r = root.CurrentPuzzle.spots[int.Parse(at[0])].rects[0];
+                        differences.Press(r[0] + r[2] / 2f, r[1] + r[3] / 2f);
+                    }
+                    else differences.Press(float.Parse(at[0], System.Globalization.CultureInfo.InvariantCulture), float.Parse(at[1], System.Globalization.CultureInfo.InvariantCulture));
+                }
                 else if (step.StartsWith("part:"))
                 {
                     string[] at = step.Substring(5).Split(',');
@@ -1470,7 +1543,12 @@ namespace Game.EditorTools
                 else if (step == "solve")
                 {
                     var open = root.CurrentPuzzle;
-                    if (open.type == PuzzleDef.EnterNumber)
+                    if (open.type == PuzzleDef.FindDifferences)
+                    {
+                        foreach (var spot in open.spots)
+                            root.Puzzle.Board<FindDifferencesBoard>().Press(spot.rects[0][0] + spot.rects[0][2] / 2f, spot.rects[0][1] + spot.rects[0][3] / 2f);
+                    }
+                    else if (open.type == PuzzleDef.EnterNumber)
                     {
                         var number = root.Puzzle.Board<EnterNumberBoard>();
                         foreach (char c in open.answer.ToString()) number.PressDigit(c - '0');

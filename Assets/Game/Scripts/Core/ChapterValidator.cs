@@ -19,7 +19,7 @@ namespace Game.Core
         /// <summary>Longest fill_blanks sentence, not counting its blanks. It has to fit on one row.</summary>
         public const int MaxFillLine = 30;
 
-        static readonly HashSet<string> PuzzleTypes = new HashSet<string> { PuzzleDef.PickOne, PuzzleDef.SpotRegion, PuzzleDef.OrderCards, PuzzleDef.MatchPairs, PuzzleDef.FillBlanks, PuzzleDef.EnterNumber, PuzzleDef.PickPart };
+        static readonly HashSet<string> PuzzleTypes = new HashSet<string> { PuzzleDef.PickOne, PuzzleDef.SpotRegion, PuzzleDef.OrderCards, PuzzleDef.MatchPairs, PuzzleDef.FillBlanks, PuzzleDef.EnterNumber, PuzzleDef.PickPart, PuzzleDef.FindDifferences };
 
         /// <summary>
         /// Whether the chapter cannot be finished without getting this piece of evidence.
@@ -447,6 +447,27 @@ namespace Game.Core
                         if (p.digits < 1 || p.digits > 6) Add($"{w}: digits는 1부터 6까지여야 한다.");
                         else if (p.answer < 0 || p.answer.ToString().Length > p.digits)
                             Add($"{w}: 정답 {p.answer}이 {p.digits}자리에 들어가지 않는다.");
+                        continue;
+                    }
+
+                    if (p.type == PuzzleDef.FindDifferences)
+                    {
+                        if (p.wrong == "") Add($"{w}: 틀렸을 때 보여줄 문구가 없다.");
+                        if (p.image == "") Add($"{w}: 누를 그림(image)이 없다.");
+                        if (p.reference.Count != 1 || p.reference[0].image == "") Add($"{w}: 견줄 그림(reference)이 정확히 한 장 있어야 한다.");
+                        if (p.spots.Count < 3) Add($"{w}: 다른 곳이 세 군데 이상 있어야 한다.");
+                        var all = new List<float[]>();
+                        foreach (var spot in p.spots)
+                        {
+                            if (spot.rects.Count == 0) Add($"{w}: 자리가 없는 다른 곳이 있다.");
+                            foreach (var rect in spot.rects)
+                            {
+                                CheckRect(rect, w);
+                                // A press has to mean one difference, never two.
+                                if (rect.Length == 4 && all.Any(other => Overlap(rect, other))) Add($"{w}: 다른 곳의 자리가 서로 겹친다.");
+                                if (rect.Length == 4) all.Add(rect);
+                            }
+                        }
                         continue;
                     }
 

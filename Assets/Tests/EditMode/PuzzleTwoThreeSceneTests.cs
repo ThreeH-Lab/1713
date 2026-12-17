@@ -6,10 +6,11 @@ using NUnit.Framework;
 
 namespace Game.Tests
 {
-    /// <summary>Puzzles 02 and 03, where a number is worked out and entered, and what the three puzzles open together.</summary>
+    /// <summary>Puzzle 02 (a number worked out and entered), puzzle 03 (two floor plans told apart) and what the three puzzles open together.</summary>
     public class PuzzleTwoThreeSceneTests : SceneTestBase
     {
         EnterNumberBoard Pad => root.Puzzle.Board<EnterNumberBoard>();
+        FindDifferencesBoard Plans => root.Puzzle.Board<FindDifferencesBoard>();
 
         void GoToCommon()
         {
@@ -124,22 +125,27 @@ namespace Game.Tests
         }
 
         [Test]
-        public void ThePadStartsEmptyOnTheNextPuzzle()
+        public void ThePadStartsEmptyWhenAPuzzleIsOpenedAgain()
         {
             GoToCommon();
             OpenPuzzle("board");
             Enter("58");
-            SolveOpenPuzzle();
+            root.LeavePuzzle();
 
-            OpenPuzzle("copier");
+            OpenPuzzle("board");
             Assert.That(Pad.Entry, Is.EqualTo(""));
-            Assert.That(Pad.Table.IsVisible, Is.False);
-            Assert.That(Pad.PictureName, Is.EqualTo("p03_plan"));
-            Assert.That(Pad.Unit, Is.EqualTo("m"));
+            Assert.That(Pad.CanConfirm, Is.False);
+        }
+
+        // The middle of one of the places where the two plans differ.
+        void Find(int spot, int place = 0)
+        {
+            var rect = root.CurrentPuzzle.spots[spot].rects[place];
+            Plans.Press(rect[0] + rect[2] / 2f, rect[1] + rect[3] / 2f);
         }
 
         [Test]
-        public void CopierOpensPuzzle03WithThePlanAndNothingToPressOnIt()
+        public void CopierOpensPuzzle03WithTwoPlansAndFiveMarksToFill()
         {
             GoToCommon();
             OpenPuzzle("copier");
@@ -147,13 +153,17 @@ namespace Game.Tests
 
             Assert.That(root.CurrentPuzzle, Is.SameAs(def));
             Assert.That(root.Puzzle.Number, Is.EqualTo("퍼즐 03"));
-            Assert.That(root.Puzzle.Title, Is.EqualTo("도면의 빈자리"));
+            Assert.That(root.Puzzle.Title, Is.EqualTo("두 장의 도면"));
             Assert.That(root.Dialogue.View.Body, Is.EqualTo(def.question));
-            Assert.That(Pad.PictureName, Is.EqualTo("p03_plan"));
-            Assert.That(root.Puzzle.Board<SpotRegionBoard>().Buttons.Any(b => b != null && b.gameObject.activeInHierarchy), Is.False);
+            Assert.That(root.Choices.Current.Select(c => c.Label), Is.EqualTo(new[] { UiText.Later, UiText.Hint }));
 
-            Enter("123");
-            Assert.That(Pad.Entry, Is.EqualTo("12"), "두 자리까지만 들어간다.");
+            Assert.That(Plans.FirstPicture, Is.EqualTo("p03_floor16"));
+            Assert.That(Plans.SecondPicture, Is.EqualTo("p03_floor17"));
+            Assert.That(Plans.PicturesAreStandIns, Is.False, "두 층의 평면도 그림 파일이 없다.");
+            Assert.That(Plans.Total, Is.EqualTo(5));
+            Assert.That(Plans.Found, Is.Empty);
+            Assert.That(Plans.FilledMarks, Is.EqualTo(0));
+            Assert.That(Plans.RingCount, Is.EqualTo(0));
         }
 
         [Test]
@@ -162,7 +172,7 @@ namespace Game.Tests
             GoToCommon();
             root.PressHotspot("copier");
             PressThroughLine();
-            Assert.That(root.Dialogue.View.Body, Does.Contain("한번 따져 보자"));
+            Assert.That(root.Dialogue.View.Body, Is.EqualTo("같은 건물의 위아래 층이다. 사수가 멈추지 말라던 17층은 어디가 다를까."));
             PressToEnd();
             root.LeavePuzzle();
 
@@ -170,29 +180,81 @@ namespace Game.Tests
             SolveOpenPuzzle();
             root.PressHotspot("copier");
             PressThroughLine();
-            Assert.That(root.Dialogue.View.Body, Is.EqualTo("전기는 방 하나만큼 남는다. 그 방이 들어갈 자리가 이 도면에 있을까."));
+            Assert.That(root.Dialogue.View.Body, Is.EqualTo("전기는 방 하나만큼 남는다. 아래층과 견주면 그 방이 들어갈 자리가 보일까."));
         }
 
         [Test]
-        public void Puzzle03WrongWidthsCostNothingAndThreeGivesThePlan()
+        public void EachDifferenceFoundIsRingedAndAnsweredWithAJolt()
+        {
+            GoToCommon();
+            OpenPuzzle("copier");
+            var def = root.CurrentPuzzle;
+            int jolts = root.Impact.PlayCount;
+
+            Find(2);
+            Assert.That(Plans.Found, Is.EquivalentTo(new[] { 2 }));
+            Assert.That(Plans.RingCount, Is.EqualTo(1));
+            Assert.That(Plans.FilledMarks, Is.EqualTo(1));
+            Assert.That(root.Dialogue.View.Body, Is.EqualTo(UiText.DifferenceFound));
+            Assert.That(root.Dialogue.View.Note, Is.EqualTo(def.question));
+            Assert.That(root.Impact.PlayCount, Is.EqualTo(jolts + 1));
+            Assert.That(root.Sound.LastSfx, Is.EqualTo(SoundRules.SfxFind));
+            Assert.That(root.Mode, Is.EqualTo(GameMode.Puzzle));
+
+            // The same place again is not found twice.
+            Find(2);
+            Assert.That(Plans.Found.Count, Is.EqualTo(1));
+            Assert.That(Plans.RingCount, Is.EqualTo(1));
+            Assert.That(root.Impact.PlayCount, Is.EqualTo(jolts + 1));
+        }
+
+        [Test]
+        public void TheCameraThatMovedIsFoundAtEitherEndAndRingedAtBoth()
+        {
+            GoToCommon();
+            OpenPuzzle("copier");
+            Find(1, place: 1);
+            Assert.That(Plans.Found, Is.EquivalentTo(new[] { 1 }));
+            Assert.That(Plans.RingCount, Is.EqualTo(2), "있던 자리와 옮겨 간 자리에 둘 다 표시한다.");
+            Assert.That(Plans.FilledMarks, Is.EqualTo(1), "하나로 센다.");
+
+            Find(1, place: 0);
+            Assert.That(Plans.Found.Count, Is.EqualTo(1));
+        }
+
+        [Test]
+        public void APlaceWhereTheFloorsAgreeOnlyGetsANo()
         {
             GoToCommon();
             OpenPuzzle("copier");
             var def = root.CurrentPuzzle;
 
-            foreach (string wrong in new[] { "6", "42", "45" })
+            // The middle of a room, and the room number, which the question rules out.
+            foreach (var at in new[] { new[] { 0.23f, 0.35f }, new[] { 0.71f, 0.70f }, new[] { 0.5f, 0.05f } })
             {
-                Enter(wrong);
-                Pad.Confirm();
-                Assert.That(root.Dialogue.View.Body, Is.EqualTo(def.wrong));
-                Assert.That(root.Mode, Is.EqualTo(GameMode.Puzzle));
+                Plans.Press(at[0], at[1]);
+                Assert.That(root.Dialogue.View.Body, Is.EqualTo("여기는 두 층이 같다."));
+                Assert.That(root.Dialogue.View.Note, Is.EqualTo(def.question));
+                Assert.That(root.Sound.LastSfx, Is.EqualTo(SoundRules.SfxWrong));
             }
-            Assert.That(root.State.evidence, Is.Empty);
+            Assert.That(Plans.Found, Is.Empty);
+            Assert.That(root.Mode, Is.EqualTo(GameMode.Puzzle));
+        }
 
-            Enter("3");
-            Pad.Confirm();
+        [Test]
+        public void FindingAllFiveGivesThePlan()
+        {
+            GoToCommon();
+            OpenPuzzle("copier");
+            foreach (int spot in new[] { 3, 1, 4, 2 }) Find(spot);
+            Assert.That(root.Mode, Is.EqualTo(GameMode.Puzzle));
+            Assert.That(Plans.FilledMarks, Is.EqualTo(4));
+
+            // The end of the corridor, last.
+            Find(0);
             Assert.That(root.Puzzle.IsOpen, Is.False);
             Assert.That(root.Dialogue.View.Body, Is.EqualTo(FirstLineOf("p03_solved")));
+            Assert.That(root.Sound.LastSfx, Is.EqualTo(SoundRules.SfxSolved));
             PressToEnd();
             Assert.That(root.State.HasEvidence("plan"), Is.True);
             Assert.That(root.Mode, Is.EqualTo(GameMode.Explore));
@@ -202,13 +264,28 @@ namespace Game.Tests
         }
 
         [Test]
-        public void ThePadDoesNotReactWhileTheNotebookIsOpen()
+        public void WhatWasFoundIsForgottenWhenThePuzzleIsLeft()
         {
             GoToCommon();
             OpenPuzzle("copier");
-            Enter("3");
+            Find(0);
+            root.LeavePuzzle();
+
+            OpenPuzzle("copier");
+            Assert.That(Plans.Found, Is.Empty);
+            Assert.That(Plans.RingCount, Is.EqualTo(0));
+            Assert.That(Plans.FilledMarks, Is.EqualTo(0));
+        }
+
+        [Test]
+        public void ThePlansDoNotReactWhileTheNotebookIsOpen()
+        {
+            GoToCommon();
+            OpenPuzzle("copier");
+            foreach (int spot in new[] { 0, 1, 2, 3 }) Find(spot);
             root.OpenNotebook();
-            Pad.Confirm();
+            Plans.Press(0.5f, 0.05f);
+            Assert.That(root.Dialogue.View.Body, Is.EqualTo(UiText.DifferenceFound), "수첩이 열려 있는 동안에는 틀렸다는 말도 나오지 않는다.");
             Assert.That(root.Mode, Is.EqualTo(GameMode.Puzzle));
             Assert.That(root.Dialogue.IsPlaying, Is.False);
         }

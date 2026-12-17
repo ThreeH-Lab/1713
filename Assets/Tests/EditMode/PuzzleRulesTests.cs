@@ -66,5 +66,20 @@ namespace Game.Tests
             Assert.That(PuzzleRules.IsRightNumber(puzzle, ""), Is.False);
             Assert.That(PuzzleRules.IsRightNumber(new PuzzleDef { answer = 0, digits = 1 }, ""), Is.False, "아무것도 넣지 않은 것은 0이 아니다.");
         }
+
+        [Test]
+        public void APressFindsTheDifferenceItLandsOn()
+        {
+            var puzzle = new PuzzleDef();
+            puzzle.spots.Add(new SpotDef { rects = { new[] { 0.1f, 0.1f, 0.2f, 0.2f } } });
+            // Something that moved: where it was and where it is are the same difference.
+            puzzle.spots.Add(new SpotDef { rects = { new[] { 0.5f, 0.5f, 0.1f, 0.1f }, new[] { 0.8f, 0.5f, 0.1f, 0.1f } } });
+
+            Assert.That(PuzzleRules.SpotAt(puzzle, 0.2f, 0.2f), Is.EqualTo(0));
+            Assert.That(PuzzleRules.SpotAt(puzzle, 0.55f, 0.55f), Is.EqualTo(1));
+            Assert.That(PuzzleRules.SpotAt(puzzle, 0.85f, 0.55f), Is.EqualTo(1));
+            Assert.That(PuzzleRules.SpotAt(puzzle, 0.7f, 0.55f), Is.EqualTo(-1), "두 자리 사이는 같은 곳이다.");
+            Assert.That(PuzzleRules.SpotAt(puzzle, 0.2f, 0.9f), Is.EqualTo(-1));
+        }
     }
 }
