@@ -1,5 +1,5 @@
 [
-  { "id": "sec", "name": "비서실", "background": "bg_sec", "ambience": "amb_office",
+  { "id": "sec", "name": "비서실", "floor": "17", "background": "bg_sec", "ambience": "amb_office",
     "unlock": "", "lockedLabel": "",
     "enterOnce": "",
     "hotspots": [
@@ -29,7 +29,7 @@
         ] }
     ] },
 
-  { "id": "common", "name": "12층 공용 공간", "background": "bg_common", "ambience": "amb_office",
+  { "id": "common", "name": "12층 공용 공간", "floor": "12", "background": "bg_common", "ambience": "amb_office",
     "unlock": "", "lockedLabel": "",
     "enterOnce": "",
     "hotspots": [
@@ -55,7 +55,7 @@
         ] }
     ] },
 
-  { "id": "guard", "dark": 0.3, "name": "지하 1층 경비실", "background": "bg_guard", "ambience": "amb_machine",
+  { "id": "guard", "dark": 0.3, "name": "지하 1층 경비실", "floor": "B1", "background": "bg_guard", "ambience": "amb_machine",
     "unlock": "", "lockedLabel": "",
     "enterOnce": "",
     "hotspots": [
@@ -81,7 +81,7 @@
         ] }
     ] },
 
-  { "id": "corr", "dark": 0.2, "name": "17층 복도", "background": "bg_corr_cart", "ambience": "amb_corridor", "music": "bgm_corridor",
+  { "id": "corr", "dark": 0.2, "name": "17층 복도", "floor": "17", "background": "bg_corr_cart", "ambience": "amb_corridor", "music": "bgm_corridor",
     "unlock": "", "lockedLabel": "",
     "enterOnce": "",
     "hotspots": [
@@ -105,7 +105,7 @@
         ] }
     ] },
 
-  { "id": "street", "name": "본사 정문 앞", "background": "bg_street", "ambience": "amb_outside", "music": "bgm_grave",
+  { "id": "street", "name": "본사 정문 앞", "floor": "out", "background": "bg_street", "ambience": "amb_outside", "music": "bgm_grave",
     "unlock": "has:former_talk & has:driver & has:caretaker", "lockedLabel": "나갈 일이 없다",
     "enterOnce": "street_enter",
     "hotspots": [
@@ -123,7 +123,7 @@
         ] }
     ] },
 
-  { "id": "grave", "name": "묘지", "background": "bg_grave", "ambience": "amb_outside", "music": "bgm_grave",
+  { "id": "grave", "name": "묘지", "floor": "out", "background": "bg_grave", "ambience": "amb_outside", "music": "bgm_grave",
     "unlock": "flag:chairman_knows & has:transfer", "lockedLabel": "일요일에",
     "enterOnce": "grave_enter",
     "hotspots": [

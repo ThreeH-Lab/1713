@@ -19,7 +19,7 @@ namespace Game.Tests
    ""lines"": [ { ""who"": """", ""text"": ""x"" } ] } ]";
 
         const string Locations = @"[
- { ""id"": ""desk"", ""name"": ""내 자리"", ""background"": ""bg"", ""hotspots"": [
+ { ""id"": ""desk"", ""name"": ""내 자리"", ""floor"": ""12"", ""background"": ""bg"", ""hotspots"": [
    { ""id"": ""next"", ""label"": ""옆자리"", ""rect"": [0, 0, 0.1, 0.1],
      ""reactions"": [ { ""if"": ""flag:answered_room"", ""dialogue"": ""after"" }, { ""if"": """", ""dialogue"": ""before"" } ] },
    { ""id"": ""tray"", ""label"": ""결재함"", ""rect"": [0.5, 0, 0.1, 0.1],
