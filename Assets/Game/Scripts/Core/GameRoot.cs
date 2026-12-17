@@ -149,6 +149,8 @@ namespace Game.Core
             ShowingPreview = false;
             ListenForButtons();
             Mode = GameMode.Title;
+            floors.Hide();
+            ride.Cancel();
             ending.Hide();
             title.Show(CanContinue);
             title.ShowSound(sound == null || !sound.Muted);
@@ -331,6 +333,7 @@ namespace Game.Core
             mood.ResetAll();
             explore.Hide();
             floors.Hide();
+            ride.Cancel();
             choices.Clear();
             puzzle.Hide();
             CurrentPuzzle = null;
@@ -1122,17 +1125,22 @@ namespace Game.Core
         /// <summary>Goes to a place from the move list. A locked place is refused.</summary>
         public bool MoveTo(string locationId)
         {
-            if (Mode != GameMode.Move) return false;
+            if (Mode != GameMode.Move || ride.IsPlaying) return false;
             var option = ExploreRules.MoveOptions(Data, State).Find(o => o.Location.id == locationId);
             if (option == null || !option.Unlocked) return false;
             PlaySfx(SoundRules.SfxMove);
             floors.Hide();
-            // Between two floors of the building the lift is shown. It is drawn over the new place
-            // and holds nothing up. A dialogue's goTo never comes this way: its scene is its own.
+            // Between two floors of the building the lift is shown first, and the place opens when
+            // the ride is over: its first scene is not played behind the veil. Until then the player
+            // is still where they were. A dialogue's goTo never comes this way: its scene is its own.
             string from = CurrentLocation != null ? CurrentLocation.floor : "";
             string to = option.Location.floor;
-            if (FloorRules.RidesElevator(from, to)) ride.Play(FloorRules.Label(from), FloorRules.Label(to));
-            EnterLocation(locationId);
+            if (FloorRules.RidesElevator(from, to))
+                ride.Play(FloorRules.Label(from), FloorRules.Label(to), () =>
+                {
+                    if (Mode == GameMode.Move) EnterLocation(locationId);
+                });
+            else EnterLocation(locationId);
             return true;
         }
     }

@@ -135,9 +135,9 @@ namespace Game.Tests
             Assert.That(root.Floors.IsVisible, Is.False);
             Assert.That(root.Mode, Is.EqualTo(GameMode.Explore));
 
-            // Starting over from the title leaves nothing of the list behind.
+            // The end of the chapter closes it too.
             root.OpenMoveMenu();
-            RestartGame();
+            root.EndChapter();
             Assert.That(root.Floors.IsVisible, Is.False);
         }
 
@@ -165,72 +165,159 @@ namespace Game.Tests
         }
 
         [Test]
-        public void MovingToAnotherFloorPlaysTheRideOverTheNewPlace()
+        public void InTheEditorARideEndsAsItStarts()
         {
+            // No frames run here, so nothing would ever end a ride: it is over at once and the place opens.
             UnlockCorridor();
             root.OpenMoveMenu();
             Assert.That(root.MoveTo("corr"), Is.True);
-            // The place has already changed: the ride is only drawn over it.
             Assert.That(root.State.location, Is.EqualTo("corr"));
-            Assert.That(root.Floors.IsVisible, Is.False);
-            Assert.That(root.Ride.IsPlaying, Is.True);
+            Assert.That(root.Ride.PlayCount, Is.EqualTo(1));
             Assert.That(root.Ride.From, Is.EqualTo("12"));
             Assert.That(root.Ride.To, Is.EqualTo("17"));
-            Assert.That(root.Ride.Shown, Is.EqualTo("12"));
-            Assert.That(root.Ride.PlayCount, Is.EqualTo(1));
+            Assert.That(root.Ride.IsPlaying, Is.False);
+            Assert.That(root.Ride.IsVisible, Is.False);
+        }
+
+        // The ride as the player gets it: it stays on screen until time passes or a press ends it.
+        void RideToTheCorridor()
+        {
+            UnlockCorridor();
+            root.Ride.Stepped = true;
+            root.OpenMoveMenu();
+            Assert.That(root.MoveTo("corr"), Is.True);
         }
 
         [Test]
-        public void RideShowsTheArrivalFloorHalfwayThenEndsByItself()
+        public void ThePlaceOpensWhenTheRideIsOver()
         {
-            UnlockCorridor();
-            root.OpenMoveMenu();
-            root.MoveTo("corr");
+            RideToTheCorridor();
+            Assert.That(root.Floors.IsVisible, Is.False);
+            Assert.That(root.Ride.IsPlaying, Is.True);
+            Assert.That(root.Ride.IsVisible, Is.True);
+            Assert.That(root.Ride.Shown, Is.EqualTo("12"));
+            Assert.That(root.State.location, Is.EqualTo("desk"), "전환이 끝나기 전에는 아직 떠난 곳이다.");
+            Assert.That(root.Dialogue.IsPlaying, Is.False, "도착한 곳의 첫 장면은 막 뒤에서 시작하지 않는다.");
+
             root.Ride.Tick(FloorRide.Seconds * 0.4f);
             Assert.That(root.Ride.Shown, Is.EqualTo("12"));
             root.Ride.Tick(FloorRide.Seconds * 0.2f);
             Assert.That(root.Ride.Shown, Is.EqualTo("17"));
-            Assert.That(root.Ride.IsPlaying, Is.True);
+            Assert.That(root.State.location, Is.EqualTo("desk"));
+
             root.Ride.Tick(FloorRide.Seconds * 0.5f);
             Assert.That(root.Ride.IsPlaying, Is.False);
             Assert.That(root.Ride.IsVisible, Is.False);
+            Assert.That(root.State.location, Is.EqualTo("corr"));
+            // The corridor's opening scene starts now, in sight.
+            Assert.That(root.Dialogue.IsPlaying, Is.True);
+            Assert.That(root.Dialogue.View.Body, Is.EqualTo(FirstLineOf(root.CurrentLocation.enterOnce)));
         }
 
         [Test]
-        public void PressingTheRideEndsIt()
+        public void PressingTheRideEndsItAndOpensThePlace()
         {
-            UnlockCorridor();
-            root.OpenMoveMenu();
-            root.MoveTo("corr");
-            Assert.That(root.Ride.IsVisible, Is.True);
+            RideToTheCorridor();
             root.Ride.Skip();
             Assert.That(root.Ride.IsPlaying, Is.False);
             Assert.That(root.Ride.IsVisible, Is.False);
             Assert.That(root.State.location, Is.EqualTo("corr"));
-            // Ticks after the end change nothing.
+            Assert.That(root.Dialogue.IsPlaying, Is.True);
+            // Nothing happens twice: more time, or another press, changes nothing.
             root.Ride.Tick(FloorRide.Seconds);
-            Assert.That(root.Ride.IsVisible, Is.False);
+            root.Ride.Skip();
+            Assert.That(root.Ride.PlayCount, Is.EqualTo(1));
+            Assert.That(root.Dialogue.View.Body, Is.EqualTo(FirstLineOf(root.CurrentLocation.enterOnce)));
         }
 
         [Test]
-        public void ASecondRideReplacesTheFirst()
+        public void ALongFrameDoesNotSwallowTheRide()
         {
-            UnlockCorridor();
-            root.OpenMoveMenu();
-            root.MoveTo("corr");
-            PressToEnd();
-            root.Ride.Tick(FloorRide.Seconds * 0.7f);
-
-            // Back down while the first ride is still on screen.
-            root.OpenMoveMenu();
-            Assert.That(root.MoveTo("desk"), Is.True);
-            Assert.That(root.Ride.From, Is.EqualTo("17"));
-            Assert.That(root.Ride.To, Is.EqualTo("12"));
-            Assert.That(root.Ride.Shown, Is.EqualTo("17"), "새 전환은 처음부터 다시 돈다.");
-            Assert.That(root.Ride.PlayCount, Is.EqualTo(2));
+            RideToTheCorridor();
+            // The frame in which the new picture loads can be long. The ride still gets its time.
+            root.Ride.Tick(5f);
             Assert.That(root.Ride.IsPlaying, Is.True);
-            root.Ride.Tick(FloorRide.Seconds * 1.1f);
+            Assert.That(root.Ride.Shown, Is.EqualTo("12"));
+        }
+
+        [Test]
+        public void NoOtherMoveDuringARide()
+        {
+            RideToTheCorridor();
+            Assert.That(root.MoveTo("common"), Is.False);
+            Assert.That(root.Ride.PlayCount, Is.EqualTo(1));
+            root.Ride.Skip();
+            Assert.That(root.State.location, Is.EqualTo("corr"));
+        }
+
+        [Test]
+        public void TheTitleLeavesNothingOfTheMoveBehind()
+        {
+            root.OpenMoveMenu();
+            root.ShowTitle();
+            Assert.That(root.Floors.IsVisible, Is.False);
+
+            // A ride cut short by the title goes nowhere.
+            RestartGame();
+            root.NewGame();
+            PressToEnd();
+            RideToTheCorridor();
+            root.ShowTitle();
+            Assert.That(root.Ride.IsVisible, Is.False);
             Assert.That(root.Ride.IsPlaying, Is.False);
+            Assert.That(root.State.location, Is.EqualTo("desk"));
+        }
+
+        [Test]
+        public void TheVeilOfTheRideIsPressedToEndIt()
+        {
+            var veil = root.gameObject.scene.GetRootGameObjects()
+                .SelectMany(go => go.GetComponentsInChildren<UnityEngine.UI.Button>(true)).Single(b => b.name == "FloorRide");
+            Assert.That(veil.onClick.GetPersistentEventCount(), Is.EqualTo(1));
+            Assert.That(veil.onClick.GetPersistentMethodName(0), Is.EqualTo(nameof(FloorRide.Skip)));
+        }
+
+        [Test]
+        public void ManyLongPlacesOnOneFloorWrapAndStayInsideThePanel()
+        {
+            // Chapter 5 has five places on the 17th floor, most with a reason after the name.
+            MoveOption Option(string id, string label, bool unlocked) =>
+                new MoveOption { Location = new LocationDef { id = id, name = label, floor = "17" }, Unlocked = unlocked, Label = label };
+            var rows = new[] { "20", "17", "12", "1", "B1", "out" }.Select(f => new FloorRow { Floor = f, Label = FloorRules.Label(f) }).ToList();
+            rows[1].Current = true;
+            rows[1].Options.AddRange(new[]
+            {
+                Option("sec", "비서실", true), Option("corr", "17층 복도", true),
+                Option("chair", "회장실 (회장님이 부르시면)", false), Option("night", "17층 복도, 밤 (회장님을 만난 뒤에)", false),
+                Option("room", "1713호 (17층으로 올라가야)", false),
+            });
+            foreach (var row in rows.Where(r => r.Options.Count == 0))
+                row.Options.Add(Option("p" + row.Floor, "아주 긴 이름을 가진 어느 장소 (아직 갈 이유가 없다고 길게 적은 이유)", false));
+
+            root.Floors.Show(rows, _ => { });
+            var area = root.Floors.Area.rect.size;
+            var pieces = root.Floors.Pieces.ToList();
+            Assert.That(pieces.Count, Is.EqualTo(6 + 10));
+            var rects = pieces.Select(p => new UnityEngine.Rect(p.anchoredPosition.x, -p.anchoredPosition.y, p.sizeDelta.x, p.sizeDelta.y)).ToList();
+            for (int i = 0; i < rects.Count; i++)
+            {
+                Assert.That(rects[i].xMin >= 0 && rects[i].yMin >= 0 && rects[i].xMax <= area.x && rects[i].yMax <= area.y, Is.True,
+                    $"{pieces[i].name}이 버튼판 밖으로 나갔다: {rects[i]}");
+                for (int j = i + 1; j < rects.Count; j++)
+                    Assert.That(rects[i].Overlaps(rects[j]), Is.False, $"{pieces[i].name}과 {pieces[j].name}이 겹친다.");
+            }
+            // Every button is as wide as its words need.
+            foreach (var button in pieces.Skip(6))
+            {
+                var label = button.GetComponentInChildren<TMPro.TMP_Text>();
+                Assert.That(label.preferredWidth, Is.GreaterThan(40f), button.name + "의 글자 폭을 잴 수 없다.");
+                Assert.That(button.sizeDelta.x, Is.GreaterThanOrEqualTo(label.preferredWidth), button.name);
+            }
+            // The 17th floor went on to a second line under its one tag.
+            Assert.That(root.Floors.FloorTags.Count(t => t == "17"), Is.EqualTo(1));
+            var seventeenth = pieces.Where(p => new[] { "sec", "corr", "chair", "night", "room" }.Contains(p.name))
+                .Select(p => p.anchoredPosition.y).Distinct().Count();
+            Assert.That(seventeenth, Is.EqualTo(2));
         }
 
         [Test]

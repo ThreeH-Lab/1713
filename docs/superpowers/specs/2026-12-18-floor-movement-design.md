@@ -73,7 +73,7 @@
 
 - `Models.cs`, `ChapterData.cs`: `floor` 읽기.
 - `ExploreRules.cs`: 이동 항목을 층별로 묶고 정렬하는 순수 함수. 다른 층인지 판정.
-- `ExploreView.cs`: 이동 목록을 층 줄로 그리기, 층 전환 연출.
+- `UI/FloorPanel.cs`(층 버튼판), `UI/FloorRide.cs`(층 전환), `GameRoot.cs`(이동 화면 열기와 이동), `Editor/GameSceneBuilder.cs`(장면에 두 뷰를 만든다).
 - `ChapterValidator.cs`: 모든 장소에 `floor`가 있고 위 형식(숫자, `B`+숫자, `out`)인지 검사.
 - EditMode 테스트: 묶기와 정렬, 검증 규칙.
 - `docs/game-spec.md` 3.3 이동과 장소 데이터 형식, `prototype/`은 고치지 않는다(참고용).
